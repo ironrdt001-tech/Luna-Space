@@ -1,0 +1,143 @@
+/*
+ * Luna DS tokens — "Mauve" (ADR 0010, supersedes ADR 0007 "Aurora glass").
+ * A framed dashboard: deep plum canvas, near-black cards with soft mauve glows, pill controls.
+ * Dark is the default. Light applies with <html data-theme="light">, or with
+ * data-theme="system" when the OS prefers light.
+ */
+:root {
+  color-scheme: dark;
+
+  /* Canvas, frame and surfaces */
+  --color-bg: #120e12;
+  --page-glow: radial-gradient(1200px 720px at 50% -12%, #3b2e37 0%, transparent 70%);
+  --frame-fill: linear-gradient(165deg, #4a3d46 0%, #2b2229 42%, #1a1519 100%);
+  --color-sidebar: #0b090b;
+  --color-surface: #0f0c0f;
+  --color-surface-raised: #1d181c;
+  --color-border: rgb(255 255 255 / 0.15);
+  --color-hairline: rgb(255 255 255 / 0.08);
+
+  /* Text */
+  --color-text: #f5eff3;
+  --color-text-muted: #a99aa4;
+
+  /* Accents: dusty mauve, a soft pink highlight */
+  --color-primary: #d7a6c6;
+  --color-primary-hover: #e6bcd8;
+  --color-primary-subtle: rgb(215 166 198 / 0.14);
+  --color-on-primary: #ffffff;
+  --color-accent: #bba5b5;
+  --color-highlight: #ebb6d8;
+  --color-rose: #f0a6c8;
+
+  /* Semantic */
+  --color-success: #6fdc9a;
+  --color-info: #9cc3f5;
+  --color-warning: #f2c27a;
+  --color-danger: #f39aa8;
+  --color-neutral: #8c7f88;
+
+  /* Glows and gradients */
+  --glow-card: radial-gradient(120% 95% at 50% 125%, rgb(205 140 188 / 0.42), transparent 62%);
+  --glow-corner: radial-gradient(90% 80% at 85% 0%, rgb(205 140 188 / 0.22), transparent 60%);
+  --gradient-primary: linear-gradient(180deg, #b78ca8 0%, #7a5a6f 100%);
+  --glow-primary: 0 10px 28px -10px rgb(205 140 188 / 0.7);
+  --nav-active: linear-gradient(90deg, #8d6c82 0%, #59455a 100%);
+  --nav-active-glow:
+    inset 0 1px 0 rgb(255 255 255 / 0.14), 0 8px 24px -10px rgb(205 140 188 / 0.65);
+  --control-fill: rgb(0 0 0 / 0.38);
+
+  /* Elevation */
+  --shadow-1: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 12px 32px rgb(0 0 0 / 0.35);
+  --shadow-2: 0 18px 44px rgb(0 0 0 / 0.5);
+  --shadow-3: 0 28px 70px rgb(0 0 0 / 0.62);
+
+  /* Motion */
+  --motion-fast: 120ms;
+  --motion-base: 200ms;
+  --motion-slow: 320ms;
+  --ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Light: the same frame and pills on a pale mauve-grey canvas with white cards */
+:root[data-theme='light'] {
+  color-scheme: light;
+  --color-bg: #e8e1e6;
+  --page-glow: radial-gradient(1200px 720px at 50% -12%, #f6eef3 0%, transparent 70%);
+  --frame-fill: linear-gradient(165deg, #faf6f9 0%, #efe7ed 45%, #e4dae1 100%);
+  --color-sidebar: #ffffff;
+  --color-surface: #ffffff;
+  --color-surface-raised: #ffffff;
+  --color-border: rgb(70 35 60 / 0.16);
+  --color-hairline: rgb(70 35 60 / 0.09);
+  --color-text: #1f1620;
+  --color-text-muted: #6f616d;
+  --color-primary: #8c4d7b;
+  --color-primary-hover: #783f68;
+  --color-primary-subtle: rgb(140 77 123 / 0.1);
+  --color-on-primary: #ffffff;
+  --color-accent: #7c6a77;
+  --color-highlight: #a3518a;
+  --color-rose: #b4427f;
+  --color-success: #1d8a5c;
+  --color-info: #2f62c4;
+  --color-warning: #b45f0a;
+  --color-danger: #c0364f;
+  --color-neutral: #998a96;
+  --glow-card: radial-gradient(120% 95% at 50% 125%, rgb(190 120 170 / 0.22), transparent 62%);
+  --glow-corner: radial-gradient(90% 80% at 85% 0%, rgb(190 120 170 / 0.14), transparent 60%);
+  --gradient-primary: linear-gradient(180deg, #a8698f 0%, #7c4a6b 100%);
+  --glow-primary: 0 10px 24px -12px rgb(140 77 123 / 0.6);
+  --nav-active: linear-gradient(90deg, rgb(140 77 123 / 0.2) 0%, rgb(140 77 123 / 0.07) 100%);
+  --nav-active-glow: inset 0 0 0 1px rgb(140 77 123 / 0.18);
+  --control-fill: #ffffff;
+  --shadow-1: 0 1px 2px rgb(60 30 55 / 0.05), 0 10px 28px rgb(60 30 55 / 0.07);
+  --shadow-2: 0 14px 36px rgb(60 30 55 / 0.13);
+  --shadow-3: 0 26px 64px rgb(60 30 55 / 0.2);
+}
+
+@media (prefers-color-scheme: light) {
+  :root[data-theme='system'] {
+    color-scheme: light;
+    --color-bg: #e8e1e6;
+    --page-glow: radial-gradient(1200px 720px at 50% -12%, #f6eef3 0%, transparent 70%);
+    --frame-fill: linear-gradient(165deg, #faf6f9 0%, #efe7ed 45%, #e4dae1 100%);
+    --color-sidebar: #ffffff;
+    --color-surface: #ffffff;
+    --color-surface-raised: #ffffff;
+    --color-border: rgb(70 35 60 / 0.16);
+    --color-hairline: rgb(70 35 60 / 0.09);
+    --color-text: #1f1620;
+    --color-text-muted: #6f616d;
+    --color-primary: #8c4d7b;
+    --color-primary-hover: #783f68;
+    --color-primary-subtle: rgb(140 77 123 / 0.1);
+    --color-on-primary: #ffffff;
+    --color-accent: #7c6a77;
+    --color-highlight: #a3518a;
+    --color-rose: #b4427f;
+    --color-success: #1d8a5c;
+    --color-info: #2f62c4;
+    --color-warning: #b45f0a;
+    --color-danger: #c0364f;
+    --color-neutral: #998a96;
+    --glow-card: radial-gradient(120% 95% at 50% 125%, rgb(190 120 170 / 0.22), transparent 62%);
+    --glow-corner: radial-gradient(90% 80% at 85% 0%, rgb(190 120 170 / 0.14), transparent 60%);
+    --gradient-primary: linear-gradient(180deg, #a8698f 0%, #7c4a6b 100%);
+    --glow-primary: 0 10px 24px -12px rgb(140 77 123 / 0.6);
+    --nav-active: linear-gradient(90deg, rgb(140 77 123 / 0.2) 0%, rgb(140 77 123 / 0.07) 100%);
+    --nav-active-glow: inset 0 0 0 1px rgb(140 77 123 / 0.18);
+    --control-fill: #ffffff;
+    --shadow-1: 0 1px 2px rgb(60 30 55 / 0.05), 0 10px 28px rgb(60 30 55 / 0.07);
+    --shadow-2: 0 14px 36px rgb(60 30 55 / 0.13);
+    --shadow-3: 0 26px 64px rgb(60 30 55 / 0.2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-fast: 0ms;
+    --motion-base: 0ms;
+    --motion-slow: 0ms;
+  }
+}
