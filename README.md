@@ -1,77 +1,101 @@
 # Luna Space
 
-Luna Space is a shared workspace for opportunities, projects, deadlines, notes, chat and a
-knowledge vault.
+A private multi-workspace hub where student teams and friend groups track hackathons, opportunities, projects, deadlines, notes, chat, and shared resources—all in one place.
 
-**Current mode:** Local UI development with a sample workspace. Sign-in and hosted backend services are bypassed; changes stay in this browser.
+![React 19](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black)
+![TypeScript 6](https://img.shields.io/badge/TypeScript-6-3178C6?style=flat-square&logo=typescript&logoColor=white)
+![Vite 8](https://img.shields.io/badge/Vite-8-646CFF?style=flat-square&logo=vite&logoColor=white)
+![Tailwind CSS 4](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)
+![Supabase RLS](https://img.shields.io/badge/Supabase-Postgres_RLS-3ECF8E?style=flat-square&logo=supabase&logoColor=white)
+![Tests](https://img.shields.io/badge/Tests-Vitest_%7C_Playwright_%7C_pgTAP-2EA043?style=flat-square)
 
-## Specifications
+---
 
-| #   | Document                      | Source                                             |
-| --- | ----------------------------- | -------------------------------------------------- |
-| 01  | Product Requirements          | [docs/specs/01_prd.md](docs/specs/01_prd.md)       |
-| 02  | Application Flow & Navigation | [docs/specs/02_flow.md](docs/specs/02_flow.md)     |
-| 03  | Implementation Plan           | [docs/specs/03_impl.md](docs/specs/03_impl.md)     |
-| 04  | Technical Requirements        | [docs/specs/04_trd.md](docs/specs/04_trd.md)       |
-| 05  | UI/UX Specification           | [docs/specs/05_uiux.md](docs/specs/05_uiux.md)     |
-| 06  | Backend Schema                | [docs/specs/06_schema.md](docs/specs/06_schema.md) |
+## Visual Preview
 
-PDF versions: `cd tools/docs-pdf && npm install && npm run build` (output in `planning/`).
-Decisions that change the specs are recorded in [docs/adr](docs/adr).
+| Home Dashboard | Project Rooms |
+| :---: | :---: |
+| ![Luna Space Home dashboard](assets/screenshots/home-dashboard.png) | ![Luna Space Projects view](assets/screenshots/projects-view.png) |
 
-## Getting started locally
+*Shown in local browser prototype mode using the built-in sample workspace (`Team Luna`). No account, Docker, or `.env` setup is required to try the UI.*
 
-Prerequisite: Node.js ≥ 22. The app runs in local mode by default: no environment file, account,
-Supabase project, or Docker setup is needed. It opens with a sample workspace and saves edits in
-this browser's local storage.
+---
+
+## What is this? (Explain it like I'm 12)
+
+When you and your friends build something together—a hackathon, a research application, or a weekend project—everything usually ends up scattered across five apps: links in a group chat, deadlines in someone's head, tasks in a doc, and notes lost somewhere else.
+
+Luna Space puts all of that inside one calm, shared room. You can even belong to several separate friend groups at the same time, and each group's projects, chats, and deadlines stay completely separate so nothing leaks or gets mixed up.
+
+---
+
+## How it works (Step-by-step)
+
+```mermaid
+flowchart LR
+    A["Open or Switch Workspace"] --> B["Track Opportunities & Deadlines"]
+    B --> C["Spin Up Project Rooms & Tasks"]
+    C --> D["Coordinate in Calendar, Notes, Chat & Vault"]
+    D --> E["Data Isolated by Workspace (Local Storage / Postgres RLS)"]
+```
+
+1. **Pick a workspace** — Switch between separate groups from the sidebar; each workspace keeps its own members, projects, and activity.
+2. **Track opportunities** — Collect hackathons, fellowships, and competitions in one shared pipeline (`Interested` → `Applied` → `Submitted` → `Won`) and celebrate wins on the Trophy Wall.
+3. **Run project rooms** — Turn any opportunity or idea into a project with progress rings, phase steppers, tasks, checklists, and optional guest-only access.
+4. **Stay in sync** — Use the shared calendar, notes, chat, team finder, global search (`Ctrl K`), and knowledge vault without jumping between apps.
+5. **Keep boundaries strict** — In local prototype mode, changes stay inside your browser's `localStorage`; in the Supabase backend reference, PostgreSQL Row Level Security isolates every table by `workspace_id`.
+
+---
+
+## The Nerdy Details (For Developers)
+
+### Verified Tech Stack
+- **Frontend:** React 19.3, TypeScript 6 (`strict` + `noUncheckedIndexedAccess`), Vite 8, Tailwind CSS 4 (CSS custom-property design tokens in `src/styles/tokens.css`), React Router 8, TanStack Query 5
+- **UI & Forms:** Radix UI (`@radix-ui/react-dialog`, `@radix-ui/react-dropdown-menu`), `@dnd-kit` (sortable boards), React Hook Form + Zod 4, `lucide-react`, `@fontsource-variable/inter` & `jetbrains-mono`
+- **Backend Reference & Database:** `@supabase/supabase-js` 2, Supabase CLI 3 (Postgres 17), 25 SQL migrations in `supabase/migrations/`
+- **Testing & Guardrails:** Vitest 5 + Testing Library (24 test files in `src/`), Playwright + `@axe-core/playwright` (17 E2E specs in `tests/e2e/`), pgTAP (20 SQL test suites in `supabase/tests/database/`), plus `scripts/check-bundle-secrets.mjs` and `scripts/check-bundle-size.mjs`
+
+### Architecture & Engineering Decisions
+- **14 isolated feature modules (`src/features/`):** `auth`, `calendar`, `chat`, `dashboard`, `data`, `mission`, `notes`, `notifications`, `opportunities`, `profile`, `projects`, `search`, `vault`, and `workspace`. Cross-feature imports go strictly through each module's `index.ts` (enforced by ESLint), and `src/app/App.tsx` lazy-loads routes with `React.lazy` (ADR 0022).
+- **Multi-workspace PostgreSQL RLS (`supabase/migrations/`):** Every content table scopes access with `workspace_id = (select private.current_workspace_id())` driven by the `x-workspace-id` header (ADR 0018). Default grants are revoked and applied explicitly (`20261118000012_explicit_grants.sql`), content uses soft deletes (`deleted_at`) with no hard `DELETE` policies, and `supabase/tests/database/0000_rls_coverage.test.sql` fails CI if any `public` table lacks RLS.
+- **Spec-first repository:** 6 Markdown specifications in `docs/specs/` (PRD, Flow, Implementation, TRD, UI/UX, Schema) and 22 Architecture Decision Records in `docs/adr/` document design trade-offs alongside the code.
+- **Accessibility & bundle checks:** `tests/e2e/a11y.spec.ts` runs `@axe-core/playwright` across views, Playwright covers desktop + Android profiles, and `npm run check:bundle-secrets` scans `dist/` to ensure no server secrets reach the browser.
+
+### Honest Limitations
+- **Local browser prototype mode by default:** The app currently boots straight into a built-in sample workspace persisted in `localStorage` so anyone can explore the UI without Supabase credentials, Docker, or a `.env` file.
+- **Hosted-only features need the backend wired up:** Push delivery, URL metadata extraction, and live calendar sync feeds require hosted Supabase services. The full schema, migrations, and pgTAP tests remain in `supabase/` as the backend reference.
+
+---
+
+## Run it yourself
+
+Prerequisite: **Node.js ≥ 22**. No `.env` file or API keys are needed to run the app locally (`.env.example` confirms local browser mode needs zero variables).
 
 ```bash
+# 1. Install dependencies
 npm install
-npm run dev                   # http://localhost:5173
+
+# 2. Start the dev server (http://localhost:5173)
+npm run dev
 ```
 
-To start over, clear this site's local storage in the browser. Local-only actions such as push
-delivery, URL extraction, and calendar feed links need hosted services and are unavailable here;
-manual entry and the rest of the workspace continue to work.
-
-The Supabase schema, migrations, and database scripts remain in the repository as reference for
-future backend work; they are not part of the local startup path.
-
-Database development commands (not needed for UI work):
+### Verification & Build Commands
 
 ```bash
-npm run db:start              # starts Postgres, Auth, Studio; prints the local URL and anon key
-npm run db:test               # pgTAP tests
+npm run lint && npm run typecheck && npm test
+npm run build && npm run check:bundle-secrets
+npm run e2e
 ```
 
-## Scripts
+### Optional: Local Supabase Reference (Requires Docker Desktop)
 
-| Script                                      | What it does                                        |
-| ------------------------------------------- | --------------------------------------------------- |
-| `npm run dev`                               | Vite dev server                                     |
-| `npm run build`                             | Type-check and production build to `dist/`          |
-| `npm run lint` / `npm run format`           | ESLint / Prettier                                   |
-| `npm run typecheck`                         | TypeScript project build (no emit)                  |
-| `npm test`                                  | Vitest unit and component tests                     |
-| `npm run e2e`                               | Playwright smoke tests (desktop + Android profiles) |
-| `npm run check:bundle-secrets`              | Fails if `dist/` contains server secrets            |
-| `npm run db:start` / `db:test` / `db:types` | Local Supabase, pgTAP tests, generated types        |
-
-## Project structure
-
-```text
-src/app/            router, app shell
-src/features/       one folder per module (auth, dashboard, opportunities, …)
-src/components/     ui/ primitives and patterns/ shared across features
-src/lib/            env, Supabase client, utilities
-src/styles/         Tailwind entry and design tokens
-supabase/           config, migrations, pgTAP tests, seed (local only)
-tests/e2e/          Playwright specs
-docs/specs/         the six specifications (Markdown)
-tools/docs-pdf/     PDF builder for the specifications
+```bash
+npm run db:start              # Starts local Postgres, Auth, and Studio
+npm run db:test               # Runs the 20 pgTAP database test suites
 ```
 
-## Backend reference
+---
 
-The project specifications, schema, migrations, CI, and hosting files describe the earlier hosted
-architecture. They are kept for reference but are not needed to run the current local prototype.
+## What I learned / What's next
+
+Writing the specs, ADRs, and pgTAP RLS coverage tests alongside the UI taught me how clean boundaries save tons of debugging time—especially when one user can belong to multiple workspaces. Next, I want to finish wiring the hosted Supabase backend, web push notifications, and URL extraction onto this audited UI.
