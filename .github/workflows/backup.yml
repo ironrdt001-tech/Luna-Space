@@ -59,7 +59,7 @@ jobs:
             --symmetric --cipher-algo AES256 -o "luna-space-$stamp.tar.gz.gpg" "luna-space-$stamp.tar.gz"
           rm -rf backup "luna-space-$stamp.tar.gz"
           echo "STAMP=$stamp" >> "$GITHUB_ENV"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: steps.ready.outputs.ok == 'true'
         with:
           name: luna-space-db-${{ env.STAMP }}
