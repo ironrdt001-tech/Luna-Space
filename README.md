@@ -13,11 +13,13 @@ A private multi-workspace hub where student teams and friend groups track hackat
 
 ## Visual Preview
 
-| Home Dashboard | Project Rooms |
-| :---: | :---: |
-| ![Luna Space Home dashboard](assets/screenshots/home-dashboard.png) | ![Luna Space Projects view](assets/screenshots/projects-view.png) |
+![Luna Space hero landing page](assets/screenshots/hero-landing.png)
 
-*Shown in local browser prototype mode using the built-in sample workspace (`Team Luna`). No account, Docker, or `.env` setup is required to try the UI.*
+| How It Works | Features Overview |
+| :---: | :---: |
+| ![Luna Space How It Works section](assets/screenshots/how-it-works.png) | ![Luna Space Features section](assets/screenshots/hero-features.png) |
+
+*Previews captured from the updated **Luna Space** landing experience (`feat/makeover` makeover).*
 
 ---
 
