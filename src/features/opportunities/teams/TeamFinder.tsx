@@ -510,13 +510,13 @@ export function TeamFinderPage() {
                 >
                   Invite
                 </Button>
-                <Link to="/chat">
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    icon={<MessageCircle className="size-3.5" aria-hidden />}
-                    title={`Message ${b.name}`}
-                  />
+                <Link
+                  to="/chat"
+                  aria-label={`Message ${b.name}`}
+                  title={`Message ${b.name}`}
+                  className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-muted transition-colors hover:bg-surface-raised hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                >
+                  <MessageCircle className="size-3.5" aria-hidden />
                 </Link>
               </div>
             </article>

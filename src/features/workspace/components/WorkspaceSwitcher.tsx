@@ -381,6 +381,7 @@ export function WorkspaceSwitcher() {
                 role="menu"
                 aria-label="Your teams and workspaces"
                 aria-hidden={menuMotion['aria-hidden']}
+                inert={menuMotion.inert}
                 data-testid="workspace-switcher-menu"
                 initial={menuMotion.initial}
                 animate={menuMotion.animate}

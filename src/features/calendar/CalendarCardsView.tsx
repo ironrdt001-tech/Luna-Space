@@ -430,7 +430,7 @@ export function CalendarCardsView({
                   aria-label={`${formatDateOnly(d, { weekday: true })}, ${dayItems.length} ${dayItems.length === 1 ? 'item' : 'items'}`}
                   className={`flex min-h-[54px] flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer ${
                     isToday
-                      ? 'bg-btn-primary/15 text-btn-primary border border-btn-primary/35'
+                      ? 'bg-btn-primary/15 text-warning border border-btn-primary/35'
                       : isSelected
                         ? 'bg-surface-raised text-text border border-border'
                         : 'text-muted hover:bg-surface hover:text-text border border-transparent'
@@ -438,7 +438,7 @@ export function CalendarCardsView({
                 >
                   <span className="text-[11px] font-medium leading-none">{WEEKDAYS_SHORT[idx]}</span>
                   <span
-                    className={`text-body-sm font-semibold leading-none ${isToday ? 'text-btn-primary' : 'text-text'}`}
+                    className={`text-body-sm font-semibold leading-none ${isToday ? 'text-warning' : 'text-text'}`}
                   >
                     {Number(d.slice(8))}
                   </span>
@@ -469,7 +469,7 @@ export function CalendarCardsView({
                   data-testid="up-next-badge"
                   className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-caption font-semibold ${
                     formatCountdown(upNext.primary.atMs, nowMs, upNext.primary.isDeadline).urgent
-                      ? 'bg-btn-primary/15 text-btn-primary'
+                      ? 'bg-btn-primary/15 text-warning'
                       : 'bg-surface-raised text-muted'
                   }`}
                 >
@@ -509,7 +509,7 @@ export function CalendarCardsView({
                 <p className="text-body-sm text-muted">
                   {upNext.primary.kind === 'allDay'
                     ? `${formatShortDayHeader(upNext.primary.targetDate, today)} · All day`
-                    : `${formatShortDayHeader(upNext.primary.localDate, today)} · ${itemTime(upNext.primary.item, tz)}`}
+                    : `${formatShortDayHeader(upNext.primary.localDate, today)} · ${itemTime(upNext.primary.item, tz) ?? 'All day'}`}
                 </p>
               </button>
 
@@ -638,7 +638,7 @@ export function CalendarCardsView({
                     <h2
                       id={`day-heading-${block.day}`}
                       className={`text-body-sm font-semibold ${
-                        block.day === today ? 'text-btn-primary' : 'text-text'
+                        block.day === today ? 'text-warning' : 'text-text'
                       }`}
                     >
                       {dayLabel}
@@ -758,7 +758,7 @@ export function CalendarCardsView({
           data-testid="calendar-closing-soon"
         >
           <div className="flex items-center gap-2">
-            <Sparkles className="size-4 text-btn-primary" aria-hidden />
+            <Sparkles className="size-4 text-warning" aria-hidden />
             <h2 id="closing-soon-title" className="text-body-sm font-semibold text-text">
               Closing soon
             </h2>
@@ -782,7 +782,7 @@ export function CalendarCardsView({
                       </span>
                       <span
                         className={`text-caption ${
-                          cd.urgent ? 'font-semibold text-btn-primary' : 'text-muted'
+                          cd.urgent ? 'font-semibold text-warning' : 'text-muted'
                         }`}
                       >
                         {cd.urgent
@@ -931,7 +931,7 @@ function DayItemRow({
           {deadline && countdown ? (
             <span
               className={`text-caption ${
-                countdown.urgent ? 'font-semibold text-btn-primary' : 'text-muted'
+                countdown.urgent ? 'font-semibold text-warning' : 'text-muted'
               }`}
             >
               {countdown.urgent ? countdown.text : formatDateOnly(day)}

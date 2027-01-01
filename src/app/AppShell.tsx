@@ -19,7 +19,7 @@ import {
 } from 'lucide-react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { AccountMenuDropdown } from '@/components/patterns/AccountMenuDropdown'
-import { iconVariants, itemVariants, wrapperVariants } from '@/components/ui/staggered-variants'
+import { useMenuMotion, iconVariants } from '@/components/ui/staggered-variants'
 import { ErrorBoundary } from '@/components/patterns/ErrorBoundary'
 import { MoonDot } from '@/components/patterns/MoonDot'
 import { MoonLogo } from '@/components/patterns/MoonLogo'
@@ -172,21 +172,15 @@ export function AppShell() {
         <div
           className={`flex min-w-0 flex-1 flex-col ${isChat ? 'h-full max-h-full min-h-0 overflow-hidden' : ''}`}
         >
-          <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between gap-3 border-b border-border bg-[var(--navbar-bg)] px-[var(--page-px)] backdrop-blur-[20px] backdrop-saturate-[180%] lg:hidden">
-            <Link
-              to="/"
-              className="flex items-center gap-2 text-[17px] font-semibold tracking-[-0.02em]"
-            >
-              <MoonLogo className="size-7" />
-              Luna Space
-            </Link>
-            <div className="flex items-center gap-3">
-              <NotificationBell />
-              <AccountMenu />
-            </div>
-          </header>
-          <header className="sticky top-0 z-30 hidden h-16 shrink-0 items-center border-b border-border bg-[var(--navbar-bg)] backdrop-blur-[20px] backdrop-saturate-[180%] lg:flex">
-            <div className="mx-auto flex w-full max-w-[1184px] items-center justify-end gap-4 px-[var(--page-px)]">
+          <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center border-b border-border bg-[var(--navbar-bg)] backdrop-blur-[20px] backdrop-saturate-[180%] lg:h-16">
+            <div className="mx-auto flex w-full max-w-[1184px] items-center justify-between gap-3 px-[var(--page-px)] lg:justify-end lg:gap-4">
+              <Link
+                to="/"
+                className="flex items-center gap-2 text-[17px] font-semibold tracking-[-0.02em] lg:hidden"
+              >
+                <MoonLogo className="size-7" />
+                Luna Space
+              </Link>
               <div className="flex items-center gap-3">
                 <NotificationBell />
                 <AccountMenu wide />
@@ -362,7 +356,16 @@ function LiveMeetIndicatorDot() {
 }
 
 function AccountMenu({ wide = false }: { wide?: boolean }) {
-  return <AccountMenuDropdown wide={wide} />
+  const [isWide, setIsWide] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 1024 : wide,
+  )
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 1024px)')
+    const onChange = (e: MediaQueryListEvent) => setIsWide(e.matches)
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [])
+  return <AccountMenuDropdown wide={wide && isWide} />
 }
 
 function HeroTeamSelect() {
@@ -380,17 +383,23 @@ function HeroTeamSelect() {
       }
     }
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false)
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        e.stopPropagation()
+        setOpen(false)
+      }
     }
     if (open) {
       document.addEventListener('mousedown', handleClickOutside)
-      document.addEventListener('keydown', handleKeyDown)
+      document.addEventListener('keydown', handleKeyDown, true)
     }
     return () => {
       document.removeEventListener('mousedown', handleClickOutside)
-      document.removeEventListener('keydown', handleKeyDown)
+      document.removeEventListener('keydown', handleKeyDown, true)
     }
   }, [open])
+
+  const heroMotion = useMenuMotion(open, { originY: 0 })
 
   return (
     <div ref={ref} className="relative inline-block text-left">
@@ -412,17 +421,16 @@ function HeroTeamSelect() {
         </button>
 
         <motion.div
-          initial="closed"
-          animate={open ? 'open' : 'closed'}
-          variants={wrapperVariants}
-          style={{
-            originY: 0,
-            pointerEvents: open ? 'auto' : 'none',
-          }}
-          className="absolute left-0 top-full mt-2 z-50 w-72 overflow-hidden rounded-[20px] border border-border bg-surface/98 p-1.5 shadow-2xl backdrop-blur-2xl"
+          initial={heroMotion.initial}
+          animate={heroMotion.animate}
+          variants={heroMotion.wrapperVariants}
+          aria-hidden={heroMotion['aria-hidden']}
+          inert={heroMotion.inert}
+          style={heroMotion.style}
+          className="absolute left-0 top-full mt-2 z-50 w-72 max-w-[calc(100vw-3rem)] overflow-hidden rounded-[20px] border border-border bg-surface/98 p-1.5 shadow-2xl backdrop-blur-2xl"
         >
           <motion.div
-            variants={itemVariants}
+            variants={heroMotion.itemVariants}
             className="px-2.5 pt-1.5 pb-1 text-[11px] font-semibold tracking-wider text-muted uppercase"
           >
             Your teams & workspaces
@@ -433,7 +441,7 @@ function HeroTeamSelect() {
               return (
                 <motion.button
                   key={ws.workspaceId}
-                  variants={itemVariants}
+                  variants={heroMotion.itemVariants}
                   type="button"
                   onClick={() => {
                     if (!isCurrent) void switchTo(ws.workspaceId)
@@ -464,9 +472,9 @@ function HeroTeamSelect() {
               )
             })}
           </div>
-          <motion.div variants={itemVariants} className="my-1 border-t border-border" />
+          <motion.div variants={heroMotion.itemVariants} className="my-1 border-t border-border" />
           <motion.button
-            variants={itemVariants}
+            variants={heroMotion.itemVariants}
             type="button"
             onClick={() => {
               setOpen(false)
@@ -477,7 +485,7 @@ function HeroTeamSelect() {
             <Plus className="size-4 text-muted" /> New team workspace
           </motion.button>
           <motion.button
-            variants={itemVariants}
+            variants={heroMotion.itemVariants}
             type="button"
             onClick={() => {
               setOpen(false)
@@ -522,6 +530,7 @@ export function MorePage() {
 
           {/* Moon Phase Sprint Track */}
           <div
+            role="img"
             className="absolute bottom-4 right-5 sm:right-6 z-10 flex items-center gap-1 sm:gap-1.5 rounded-full border border-black/10 dark:border-white/10 bg-black/40 px-3 py-1.5 backdrop-blur-md max-[480px]:scale-90 max-[480px]:origin-right"
             aria-label="Workspace Sprint Cycle"
           >
@@ -693,7 +702,7 @@ function MobileProjectsBadge() {
   if (!pending) return null
   return (
     <span
-      className="absolute -top-1.5 -right-2.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-surface-raised border border-border px-1 text-[9px] font-bold text-text leading-none shadow-sm"
+      className="absolute -top-1.5 -right-2.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-surface-raised border border-border px-1 text-[10px] font-bold text-text leading-none shadow-sm"
       aria-label={`${pending} actionable tasks`}
     >
       {pending > 9 ? '9+' : pending}

@@ -409,7 +409,7 @@ export function HomePage() {
                       className={`flex min-w-0 flex-1 items-center justify-between gap-1.5 py-1 text-body-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-md ${
                         step.done
                           ? 'text-muted line-through'
-                          : 'font-medium text-text hover:text-btn-primary'
+                          : 'font-medium text-text hover:text-warning'
                       }`}
                     >
                       <span className="truncate">{step.label}</span>

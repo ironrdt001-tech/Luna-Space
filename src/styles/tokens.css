@@ -44,7 +44,7 @@
 
   --color-text: #ffffff;
   --color-text-secondary: #a1a1aa;
-  --color-text-muted: #8e8e93;
+  --color-text-muted: #b0b0b8;
   --color-text-dim: #48484a;
 
   /* Primary Button Tokens (Amber in both themes) */
@@ -54,11 +54,11 @@
   --color-border-strong: rgba(255, 255, 255, 0.22);
 
   /* Primary Accent: iOS Blue (#0A84FF) */
-  --color-primary: #0a84ff;
-  --color-primary-hover: #409cff;
-  --color-primary-subtle: rgba(10, 132, 255, 0.16);
-  --color-on-primary: #ffffff;
-  --color-accent: #0a84ff;
+  --color-primary: #58a6ff;
+  --color-primary-hover: #79b8ff;
+  --color-primary-subtle: rgba(88, 166, 255, 0.16);
+  --color-on-primary: #071324;
+  --color-accent: #58a6ff;
   --color-highlight: var(--color-primary);
   --color-rose: #ff453a;
 
@@ -154,7 +154,7 @@
 
   --color-text: #111113;
   --color-text-secondary: #52525b;
-  --color-text-muted: #6b6b76;
+  --color-text-muted: #575762;
   --color-text-dim: #9ca3af;
 
   --color-primary: #b45309;
@@ -227,7 +227,7 @@
 
   --color-text: #ffffff;
   --color-text-secondary: #a1a1aa;
-  --color-text-muted: #8e8e93;
+  --color-text-muted: #b0b0b8;
   --color-text-dim: #48484a;
 
   /* Primary Button Tokens (Amber in both themes) */
@@ -236,11 +236,11 @@
   --color-on-btn-primary: #18181b;
   --color-border-strong: rgba(255, 255, 255, 0.22);
 
-  --color-primary: #0a84ff;
-  --color-primary-hover: #409cff;
-  --color-primary-subtle: rgba(10, 132, 255, 0.16);
-  --color-on-primary: #ffffff;
-  --color-accent: #0a84ff;
+  --color-primary: #58a6ff;
+  --color-primary-hover: #79b8ff;
+  --color-primary-subtle: rgba(88, 166, 255, 0.16);
+  --color-on-primary: #071324;
+  --color-accent: #58a6ff;
   --color-highlight: var(--color-primary);
   --color-rose: #ff453a;
 
@@ -299,7 +299,7 @@
 
     --color-text: #111113;
     --color-text-secondary: #52525b;
-    --color-text-muted: #6b6b76;
+    --color-text-muted: #575762;
     --color-text-dim: #9ca3af;
 
     --color-primary: #b45309;
@@ -436,20 +436,20 @@
 
 /* Palette 4: Blue */
 :root[data-palette='blue-moon'] {
-  --color-primary: #0a84ff;
-  --color-primary-hover: #409cff;
-  --color-primary-subtle: rgba(10, 132, 255, 0.16);
-  --color-on-primary: #ffffff;
-  --color-accent: #0a84ff;
+  --color-primary: #58a6ff;
+  --color-primary-hover: #79b8ff;
+  --color-primary-subtle: rgba(88, 166, 255, 0.16);
+  --color-on-primary: #071324;
+  --color-accent: #58a6ff;
   --color-highlight: #0a84ff;
   --color-secondary-tint: rgba(10, 132, 255, 0.08);
 }
 [data-theme='light'][data-palette='blue-moon'],
 .light[data-palette='blue-moon'] {
-  --color-primary: #0066cc;
-  --color-primary-hover: #0052a3;
-  --color-primary-subtle: rgba(0, 102, 204, 0.12);
+  --color-primary: #0052a3;
+  --color-primary-hover: #003d7a;
+  --color-primary-subtle: rgba(0, 82, 163, 0.12);
   --color-on-primary: #ffffff;
-  --color-accent: #0066cc;
-  --color-highlight: #0066cc;
+  --color-accent: #0052a3;
+  --color-highlight: #0052a3;
 }

@@ -199,7 +199,7 @@ export function NotificationBell({ to = '/notifications' }: { to?: string }) {
         <AppleBellIcon className="size-5 transition-colors" />
         {n > 0 ? (
           <span
-            className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold text-white ring-2 ring-[var(--navbar-bg)] leading-none select-none"
+            className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold text-on-primary ring-2 ring-[var(--navbar-bg)] leading-none select-none"
             aria-hidden="true"
           >
             {displayCount}
@@ -211,6 +211,7 @@ export function NotificationBell({ to = '/notifications' }: { to?: string }) {
         role="dialog"
         aria-label="Notifications feed"
         aria-hidden={bellMenuMotion['aria-hidden']}
+        inert={bellMenuMotion.inert}
         data-testid="notification-bell-menu"
         initial={bellMenuMotion.initial}
         animate={bellMenuMotion.animate}
@@ -256,6 +257,7 @@ export function NotificationBell({ to = '/notifications' }: { to?: string }) {
                   role="menu"
                   aria-label="Notification actions"
                   aria-hidden={kebabMenuMotion['aria-hidden']}
+                  inert={kebabMenuMotion.inert}
                   initial={kebabMenuMotion.initial}
                   animate={kebabMenuMotion.animate}
                   variants={kebabMenuMotion.wrapperVariants}
@@ -975,8 +977,6 @@ function NotificationRow({
 
       <motion.div
         ref={setRowRef}
-        role="button"
-        tabIndex={0}
         drag={reducedMotion ? false : 'x'}
         dragConstraints={{ left: -88, right: 88 }}
         dragElastic={0.2}
@@ -987,23 +987,28 @@ function NotificationRow({
         }}
         onMouseEnter={onFocusSelect}
         onFocus={onFocusSelect}
-        onClick={onOpen}
-        onKeyDown={onKeyDown}
-        className={`group relative flex w-full items-start gap-3 px-4 py-3.5 text-left transition-colors duration-120 hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary cursor-pointer ${
+        className={`group relative flex w-full items-start gap-3 px-4 py-3.5 text-left transition-colors duration-120 hover:bg-surface-raised focus-within:bg-surface-raised ${
           isUnread ? 'bg-surface-raised/65' : 'bg-surface'
         } ${isSelected ? 'xl:bg-surface-raised' : ''}`}
       >
+        <button
+          type="button"
+          onClick={onOpen}
+          onKeyDown={onKeyDown}
+          aria-label={`${isUnread ? 'Unread: ' : ''}${n.title}`}
+          className="absolute inset-0 z-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary cursor-pointer"
+        />
         {/* Left Unread Amber Dot */}
-        <div className="flex items-center pt-3 shrink-0">
+        <div className="pointer-events-none relative z-10 flex items-center pt-3 shrink-0">
           {isUnread ? (
-            <span className="size-1.5 rounded-full bg-btn-primary" aria-label="Unread" />
+            <span role="img" className="size-1.5 rounded-full bg-btn-primary" aria-label="Unread" />
           ) : (
             <span className="size-1.5 opacity-0" aria-hidden />
           )}
         </div>
 
         {/* Actor Avatar + Corner Type Badge */}
-        <div className="relative shrink-0">
+        <div className="pointer-events-none relative z-10 shrink-0">
           <Avatar
             src={actor?.avatarPath}
             name={actor?.displayName ?? chipLabel}
@@ -1011,6 +1016,7 @@ function NotificationRow({
             variant="soft"
           />
           <span
+            role="img"
             className={`absolute -right-1 -bottom-1 flex size-4 items-center justify-center rounded-full ring-2 ring-surface ${badge.bg}`}
             aria-label={badge.label}
           >
@@ -1019,7 +1025,7 @@ function NotificationRow({
         </div>
 
         {/* Middle: Title, 1-line preview, Workspace/Project chip */}
-        <div className="min-w-0 flex-1 space-y-1">
+        <div className="relative z-10 min-w-0 flex-1 space-y-1 pointer-events-none">
           <div className="flex items-baseline justify-between gap-2">
             <p
               className={`truncate text-body-sm leading-snug text-text ${
@@ -1047,7 +1053,7 @@ function NotificationRow({
 
             {/* Right Action Buttons (hover on desktop, always visible on touch) */}
             <div
-              className="flex items-center gap-1 shrink-0 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity duration-120"
+              className="pointer-events-auto relative z-20 flex items-center gap-1 shrink-0 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity duration-120"
               onClick={(e) => e.stopPropagation()}
             >
               <button

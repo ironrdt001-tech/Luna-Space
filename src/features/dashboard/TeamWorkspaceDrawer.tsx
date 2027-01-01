@@ -165,7 +165,7 @@ export function TeamWorkspaceDrawer({
                     <span
                       className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border transition ${
                         item.is_done
-                          ? 'border-primary bg-primary text-primary-fg'
+                          ? 'border-primary bg-primary text-on-primary'
                           : 'border-border bg-surface'
                       }`}
                     >
@@ -209,7 +209,7 @@ export function TeamWorkspaceDrawer({
                       <span
                         className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border transition ${
                           task.is_done
-                            ? 'border-primary bg-primary text-primary-fg'
+                            ? 'border-primary bg-primary text-on-primary'
                             : 'border-border bg-surface'
                         }`}
                       >
@@ -286,7 +286,7 @@ export function TeamWorkspaceDrawer({
               <button
                 type="submit"
                 disabled={!newTaskTitle.trim() || addTask.isPending}
-                className="inline-flex items-center gap-1 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-fg hover:opacity-90 disabled:opacity-50 cursor-pointer"
+                className="inline-flex items-center gap-1 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-on-primary hover:opacity-90 disabled:opacity-50 cursor-pointer"
               >
                 <Plus className="h-3.5 w-3.5" aria-hidden />
                 Add

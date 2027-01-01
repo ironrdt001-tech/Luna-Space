@@ -94,13 +94,18 @@ export function DateTimeInput({
       }
     }
     const handleEsc = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false)
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        e.stopPropagation()
+        e.stopImmediatePropagation()
+        setOpen(false)
+      }
     }
     document.addEventListener('mousedown', handleOutside)
-    document.addEventListener('keydown', handleEsc)
+    window.addEventListener('keydown', handleEsc, true)
     return () => {
       document.removeEventListener('mousedown', handleOutside)
-      document.removeEventListener('keydown', handleEsc)
+      window.removeEventListener('keydown', handleEsc, true)
     }
   }, [open])
 
@@ -171,6 +176,7 @@ export function DateTimeInput({
           role="dialog"
           aria-label="Choose date"
           aria-hidden={calendarMotion['aria-hidden']}
+          inert={calendarMotion.inert}
           initial={calendarMotion.initial}
           animate={calendarMotion.animate}
           variants={calendarMotion.wrapperVariants}

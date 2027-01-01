@@ -1653,10 +1653,15 @@ function rpc(name: string, args: Row, tables: Tables): unknown {
     case 'project_directory':
       return (tables.workspace_members ?? [])
         .filter((m) => m.workspace_id === LOCAL_WORKSPACE_ID)
-        .map((m) => ({
-          user_id: m.user_id,
-          profile: (tables.profiles ?? []).find((p) => p.id === m.user_id),
-        }))
+        .map((m) => {
+          const profile = (tables.profiles ?? []).find((p) => p.id === m.user_id)
+          return {
+            user_id: m.user_id,
+            display_name: typeof profile?.display_name === 'string' ? profile.display_name : 'Member',
+            kind: 'member',
+            role: null,
+          }
+        })
     default:
       return null
   }

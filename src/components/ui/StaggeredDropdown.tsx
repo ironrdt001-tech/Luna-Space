@@ -33,15 +33,19 @@ export function StaggeredDropdown({
       }
     }
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false)
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        e.stopPropagation()
+        setOpen(false)
+      }
     }
     if (open) {
       document.addEventListener('mousedown', handleClickOutside)
-      document.addEventListener('keydown', handleKeyDown)
+      document.addEventListener('keydown', handleKeyDown, true)
     }
     return () => {
       document.removeEventListener('mousedown', handleClickOutside)
-      document.removeEventListener('keydown', handleKeyDown)
+      document.removeEventListener('keydown', handleKeyDown, true)
     }
   }, [open])
 
@@ -70,10 +74,12 @@ export function StaggeredDropdown({
         )}
 
         <motion.ul
+          role="menu"
           initial={menuMotion.initial}
           animate={menuMotion.animate}
           variants={menuMotion.wrapperVariants}
           aria-hidden={menuMotion['aria-hidden']}
+          inert={menuMotion.inert}
           style={menuMotion.style}
           className={`absolute top-full z-50 mt-1.5 flex min-w-48 flex-col overflow-hidden rounded-2xl border border-border bg-[var(--glass-bg)] p-[6px] shadow-[var(--shadow-lg)] backdrop-blur-[20px] backdrop-saturate-[180%] ${alignmentClass}`}
         >
@@ -81,15 +87,17 @@ export function StaggeredDropdown({
             const Icon = opt.icon
             const isDanger = Boolean(opt.danger)
             return (
-              <div key={i}>
+              <li key={i} role="none" className="list-none">
                 {isDanger && i > 0 ? <div className="my-1.5 border-t border-border" /> : null}
-                <motion.li
+                <motion.button
+                  type="button"
+                  role="menuitem"
                   variants={menuMotion.itemVariants}
                   onClick={() => {
                     opt.onClick()
                     setOpen(false)
                   }}
-                  className={`flex cursor-pointer items-center gap-2.5 rounded-xl px-3 ${
+                  className={`flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 text-left ${
                     isDanger
                       ? 'py-2 text-[15px] font-medium text-danger transition-colors hover:bg-danger-subtle'
                       : 'py-2 text-body-sm font-medium text-text transition-colors hover:bg-surface-raised hover:text-text'
@@ -101,8 +109,8 @@ export function StaggeredDropdown({
                     </motion.span>
                   ) : null}
                   <span className="truncate">{opt.text}</span>
-                </motion.li>
-              </div>
+                </motion.button>
+              </li>
             )
           })}
         </motion.ul>

@@ -38,7 +38,7 @@ export function NotFoundPage() {
           <div className="pt-2">
             <Link
               to="/"
-              className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-primary px-8 text-sm font-semibold text-text-inverse shadow-sm transition-all duration-200 hover:brightness-105 active:scale-[0.97]"
+              className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-primary px-8 text-sm font-semibold text-on-primary shadow-sm transition-all duration-200 hover:brightness-105 active:scale-[0.97]"
             >
               Return Home
             </Link>

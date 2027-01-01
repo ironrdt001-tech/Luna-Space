@@ -65,7 +65,7 @@ export function CountdownRing({
           {label}
         </span>
         {sub ? (
-          <span className="block text-[9px] font-medium tracking-wider !text-white/60 uppercase mt-0.5">
+          <span className="block text-[10px] font-medium tracking-wider !text-white/60 uppercase mt-0.5">
             {sub}
           </span>
         ) : null}

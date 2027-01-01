@@ -97,6 +97,7 @@ export function AccountMenuDropdown({
           animate={menuMotion.animate}
           variants={menuMotion.wrapperVariants}
           aria-hidden={menuMotion['aria-hidden']}
+          inert={menuMotion.inert}
           style={menuMotion.style}
           className={`absolute z-[65] w-[290px] max-w-[calc(100vw-24px)] overflow-hidden rounded-[16px] border border-border bg-surface p-[10px] text-text shadow-2xl ${dropdownPositionClass}`}
         >
@@ -184,7 +185,7 @@ export function AccountMenuDropdown({
                 className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-[14px] font-medium text-text transition-colors hover:bg-surface-raised"
               >
                 <Gift className="size-4 text-muted" />
-                <span>Referral</span>
+                <span>Invite teammates</span>
               </button>
             </motion.div>
           </div>
@@ -245,7 +246,7 @@ export function AccountMenuDropdown({
                 await signOut()
                 void navigate('/auth/sign-in')
               }}
-              className="px-2 py-1.5 text-[14px] font-medium text-muted transition-colors hover:text-text"
+              className="rounded-lg px-2.5 py-1.5 text-[14px] font-medium text-danger transition-colors hover:bg-danger-subtle"
             >
               Log out
             </button>

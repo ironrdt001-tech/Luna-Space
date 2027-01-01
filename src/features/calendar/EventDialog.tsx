@@ -278,7 +278,7 @@ export function EventDialog({
           </div>
         ) : (
           <div className="space-y-3">
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 gap-3">
               <TextField
                 label="Starts"
                 type="datetime-local"

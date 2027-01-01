@@ -219,6 +219,7 @@ export function ProfileSettingsPage() {
         ref={fileInputRef}
         type="file"
         accept="image/png,image/jpeg,image/webp,image/gif"
+        aria-label="Upload profile photo"
         className="sr-only"
         onChange={handleFileChange}
         tabIndex={-1}

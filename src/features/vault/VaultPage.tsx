@@ -533,7 +533,11 @@ function ItemList({
                       {n.title}
                     </Link>
                     <p className="line-clamp-1 text-body-sm text-muted">
-                      {n.body_md.replace(/[#*`>[\]-]/g, '').trim() || 'Empty note'}
+                      {n.body_md
+                        .replace(/^\s*[-*]\s*\[[ xX]\]\s*/gm, '')
+                        .replace(/[#*`>[\]-]/g, '')
+                        .replace(/\s+/g, ' ')
+                        .trim() || 'Empty note'}
                     </p>
                     <TagList list={n.tags} onTag={onTag} />
                   </div>

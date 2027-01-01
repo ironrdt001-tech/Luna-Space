@@ -146,7 +146,7 @@ export function HackathonRadar() {
                   aria-selected={active}
                   onClick={() => setTab(item.id)}
                   className={`rounded-full px-3 py-1 text-xs font-medium transition cursor-pointer ${
-                    active ? 'bg-primary text-primary-fg shadow-sm' : 'text-muted hover:text-text'
+                    active ? 'bg-primary text-on-primary shadow-sm' : 'text-muted hover:text-text'
                   }`}
                 >
                   {item.label}
@@ -276,7 +276,7 @@ export function HackathonRadar() {
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={() => actionMutation.mutate({ hackathonId: h.id, action: 'clicked' })}
-                    className="inline-flex items-center gap-1 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-fg transition hover:opacity-90"
+                    className="inline-flex items-center gap-1 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-on-primary transition hover:opacity-90"
                   >
                     Explore
                     <ExternalLink className="h-3 w-3" aria-hidden />

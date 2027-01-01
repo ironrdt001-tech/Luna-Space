@@ -320,25 +320,29 @@ function SortableTask({
     <li
       ref={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition }}
-      className={isDragging ? 'opacity-40' : ''}
-      {...attributes}
-      {...listeners}
-      aria-roledescription="Draggable task"
-      onKeyDown={(e) => {
-        if (e.key === 'Enter') open()
-        listeners?.onKeyDown?.(e)
-      }}
-      onClick={open}
+      className={isDragging ? 'opacity-40 list-none' : 'list-none'}
       data-testid="task-card"
       data-task-id={task.id}
     >
-      <TaskCardView
-        task={task}
-        people={people}
-        viewerTz={viewerTz}
-        subtasks={subtasks}
-        marks={marks}
-      />
+      <div
+        {...attributes}
+        {...listeners}
+        aria-roledescription="Draggable task"
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') open()
+          listeners?.onKeyDown?.(e)
+        }}
+        onClick={open}
+        className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-[14px]"
+      >
+        <TaskCardView
+          task={task}
+          people={people}
+          viewerTz={viewerTz}
+          subtasks={subtasks}
+          marks={marks}
+        />
+      </div>
     </li>
   )
 }

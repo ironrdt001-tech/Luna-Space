@@ -9,19 +9,15 @@ export const wrapperVariants: Variants = {
     scaleY: 1,
     opacity: 1,
     transition: {
-      when: 'beforeChildren',
-      staggerChildren: 0.08,
+      staggerChildren: 0.015,
       duration: DROPDOWN_OPEN_DURATION,
       ease: DROPDOWN_EASE,
     },
   },
   closed: {
-    scaleY: 0,
+    scaleY: 0.96,
     opacity: 0,
     transition: {
-      when: 'afterChildren',
-      staggerChildren: 0.05,
-      staggerDirection: -1,
       duration: DROPDOWN_CLOSE_DURATION,
       ease: DROPDOWN_EASE,
     },
@@ -43,16 +39,15 @@ export const itemVariants: Variants = {
     opacity: 1,
     y: 0,
     transition: {
-      when: 'beforeChildren',
-      duration: 0.15,
+      duration: 0.12,
+      ease: DROPDOWN_EASE,
     },
   },
   closed: {
     opacity: 0,
-    y: -12,
+    y: -4,
     transition: {
-      when: 'afterChildren',
-      duration: 0.1,
+      duration: 0.08,
     },
   },
 }
@@ -70,7 +65,8 @@ export const actionIconVariants: Variants = {
 /**
  * Shared dropdown motion hook (single source of truth matching AccountMenuDropdown).
  * Keeps the surface mounted so open/close/rapid-toggle animations always play smoothly,
- * sets pointer-events: none immediately on close, and honors prefers-reduced-motion.
+ * disables interaction/focus immediately on close (`inert`, `visibility: hidden`, `pointer-events: none`),
+ * and honors prefers-reduced-motion.
  */
 export function useMenuMotion(
   open: boolean,
@@ -87,7 +83,9 @@ export function useMenuMotion(
     style: {
       originY,
       pointerEvents: (open ? 'auto' : 'none') as 'auto' | 'none',
+      visibility: (open ? 'visible' : 'hidden') as 'visible' | 'hidden',
     },
     'aria-hidden': !open,
+    inert: !open,
   }
 }

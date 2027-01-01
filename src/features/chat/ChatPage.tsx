@@ -603,10 +603,10 @@ export function ChatPage() {
   const unpinnedMembers = filteredMembers.filter((m) => !pinnedSet.has(m.userId))
 
   return (
-    <div className="flex h-full min-h-0 flex-1 w-full overflow-hidden bg-[#090A0D]">
+    <div className="flex h-full min-h-0 flex-1 w-full overflow-hidden bg-bg">
       {/* Telegram-style Left Sidebar: Chat list with Pinned All Members */}
       <aside
-        className={`flex w-full flex-col border-r border-border bg-[#0E1014] p-3 pb-[calc(var(--nav-h)+0.75rem)] lg:pb-3 sm:w-68 sm:flex lg:w-72 shrink-0 h-full min-h-0 ${
+        className={`flex w-full flex-col border-r border-border bg-sidebar p-3 pb-[calc(var(--nav-h)+0.75rem)] lg:pb-3 sm:w-68 sm:flex lg:w-72 shrink-0 h-full min-h-0 ${
           mobileThreadOpen ? 'hidden' : 'flex'
         }`}
       >
@@ -731,7 +731,7 @@ export function ChatPage() {
             <div className="mb-1 flex items-center justify-between px-1 text-[10px] font-semibold text-muted">
               <span>Frequent contacts</span>
               {searchLower ? (
-                <span className="text-[9px] text-primary">
+                <span className="text-[10px] text-primary">
                   {matchingFrequent.length + (showSavedInFrequent ? 1 : 0)} found
                 </span>
               ) : null}
@@ -751,7 +751,7 @@ export function ChatPage() {
                   className="group flex shrink-0 flex-col items-center gap-1 text-center select-none focus:outline-none"
                 >
                   <SavedMessagesIcon className="size-9 ring-1 ring-white/10 transition-all group-hover:scale-105" />
-                  <span className="w-12 truncate text-[9px] font-medium text-text">Saved</span>
+                  <span className="w-12 truncate text-[10px] font-medium text-text">Saved</span>
                 </button>
               ) : null}
 
@@ -774,12 +774,12 @@ export function ChatPage() {
                     <div className="relative flex size-9 items-center justify-center rounded-full bg-surface-raised font-semibold text-text shadow-sm ring-1 ring-border transition-all group-hover:scale-105">
                       <span className="text-xs">{m.displayName.slice(0, 1).toUpperCase()}</span>
                       <span
-                        className={`absolute -right-0.5 -bottom-0.5 size-2.5 rounded-full border-2 border-[#0E1014] ${
+                        className={`absolute -right-0.5 -bottom-0.5 size-2.5 rounded-full border-2 border-sidebar ${
                           isOnline ? 'bg-success' : 'bg-neutral'
                         }`}
                       />
                     </div>
-                    <span className="w-12 truncate text-[9px] font-medium text-text">
+                    <span className="w-12 truncate text-[10px] font-medium text-text">
                       {m.displayName}
                     </span>
                   </button>
@@ -793,7 +793,7 @@ export function ChatPage() {
         {isSearchActive ? (
           <div className="flex-1 space-y-2 overflow-y-auto pr-0.5 pb-20 lg:pb-2 [scrollbar-width:thin]">
             <div>
-              <div className="mb-1.5 flex items-center justify-between px-1.5 text-[9px] font-bold tracking-wider text-muted uppercase">
+              <div className="mb-1.5 flex items-center justify-between px-1.5 text-[10px] font-bold tracking-wider text-muted uppercase">
                 <span>{searchLower ? 'Suggested Profiles' : 'Teammates'}</span>
                 <span className="text-[10px] text-primary">{filteredMembers.length} found</span>
               </div>
@@ -826,7 +826,7 @@ export function ChatPage() {
                           size="sm"
                           nameClassName="text-xs font-semibold"
                           statusClassName="text-[10px]"
-                          cutoutClass="ring-2 ring-[#0E1014]"
+                          cutoutClass="ring-2 ring-sidebar"
                           className="w-full gap-2.5"
                         />
                       </button>
@@ -844,7 +844,7 @@ export function ChatPage() {
           <div className="flex-1 space-y-0.5 overflow-y-auto pr-0.5 pb-20 lg:pb-3 [scrollbar-width:thin]">
             {/* Pinned Group Chats: Studio Meeting Room, General, Saved Messages & Any Pinned Chats */}
             <div className="mb-1.5">
-              <div className="mb-0.5 flex items-center justify-between px-1.5 text-[9px] font-bold tracking-wider text-muted uppercase">
+              <div className="mb-0.5 flex items-center justify-between px-1.5 text-[10px] font-bold tracking-wider text-muted uppercase">
                 <span>Pinned</span>
                 <Pin className="size-2.5 text-primary" />
               </div>
@@ -874,7 +874,7 @@ export function ChatPage() {
                       Studio Meeting Room
                     </span>
                     {isMeetingActive && (
-                      <span className="text-[9px] font-bold text-emerald-400 shrink-0 uppercase tracking-wider">
+                      <span className="text-[10px] font-bold text-emerald-400 shrink-0 uppercase tracking-wider">
                         Live
                       </span>
                     )}
@@ -910,7 +910,7 @@ export function ChatPage() {
                       {channelTitle.replace(/^#+\s*/, '') || 'General'}
                     </span>
                     {latestMessage ? (
-                      <span className="text-[9px] text-muted shrink-0">
+                      <span className="text-[10px] text-muted shrink-0">
                         {format12HourTime(
                           utcIsoToZonedLocal(latestMessage.created_at, tz).slice(11),
                         )}
@@ -977,7 +977,7 @@ export function ChatPage() {
                         size="sm"
                         nameClassName="text-xs font-medium"
                         statusClassName="text-[10px]"
-                        cutoutClass="ring-2 ring-[#0E1014]"
+                        cutoutClass="ring-2 ring-sidebar"
                         className="w-full gap-2.5"
                       />
                     </button>
@@ -1000,7 +1000,7 @@ export function ChatPage() {
 
             {/* Direct Messages with Teammates */}
             <div className="pt-1">
-              <div className="mb-0.5 px-1.5 text-[9px] font-bold tracking-wider text-muted uppercase">
+              <div className="mb-0.5 px-1.5 text-[10px] font-bold tracking-wider text-muted uppercase">
                 Direct Messages
               </div>
               {unpinnedMembers.map((m) => {
@@ -1029,7 +1029,7 @@ export function ChatPage() {
                         size="sm"
                         nameClassName="text-xs font-medium"
                         statusClassName="text-[10px]"
-                        cutoutClass="ring-2 ring-[#0E1014]"
+                        cutoutClass="ring-2 ring-sidebar"
                         className="w-full gap-2.5"
                       />
                     </button>
@@ -1056,12 +1056,12 @@ export function ChatPage() {
       {/* Main Chat Thread Area: Full spacious canvas */}
       <section
         aria-labelledby="chat-title"
-        className={`flex min-w-0 flex-1 flex-col bg-[#090A0D] h-full min-h-0 ${
+        className={`flex min-w-0 flex-1 flex-col bg-bg h-full min-h-0 ${
           mobileThreadOpen ? 'flex' : 'hidden sm:flex'
         }`}
       >
         {/* Header: Chat info + Direct Google Meet Action */}
-        <header className="border-b border-border bg-[#0E1014] px-4 sm:px-6 sm:pr-[calc(1.5rem+10.4px)] py-3 shrink-0">
+        <header className="border-b border-border bg-sidebar px-4 sm:px-6 sm:pr-[calc(1.5rem+10.4px)] py-3 shrink-0">
           <div className="mx-auto flex w-full max-w-3xl items-center justify-between">
             <div className="flex items-center gap-3 min-w-0">
               {/* Mobile Back Button */}
@@ -1100,7 +1100,7 @@ export function ChatPage() {
                           value={editingTitleValue}
                           onChange={(e) => setEditingTitleValue(e.target.value)}
                           autoFocus
-                          className="rounded-md border border-primary/50 bg-[#16171d] px-2 py-0.5 text-body font-semibold text-text outline-none focus:ring-1 focus:ring-primary max-w-44 sm:max-w-xs"
+                          className="rounded-md border border-primary/50 bg-surface-raised px-2 py-0.5 text-body font-semibold text-text outline-none focus:ring-1 focus:ring-primary max-w-44 sm:max-w-xs"
                           placeholder="Group name"
                         />
                         <button
@@ -1187,7 +1187,7 @@ export function ChatPage() {
         </header>
 
         {/* Mobile Segmented [ Chat | Meet ] toggle directly under header */}
-        <div className="sm:hidden px-3 py-2 border-b border-border bg-[#0E1014] shrink-0">
+        <div className="sm:hidden px-3 py-2 border-b border-border bg-sidebar shrink-0">
           <ChatMeetSegmentedToggle
             view={view}
             onViewChange={setView}
@@ -1222,8 +1222,9 @@ export function ChatPage() {
           <div
             id="panel-chat"
             role="tabpanel"
-            aria-labelledby="tab-chat"
+            aria-label="Chat"
             aria-hidden={view !== 'chat'}
+            inert={view !== 'chat'}
             className={`absolute inset-0 flex flex-col transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] ${
               view === 'chat'
                 ? 'opacity-100 translate-x-0 pointer-events-auto z-10'
@@ -1336,7 +1337,7 @@ export function ChatPage() {
             </div>
 
             {/* Input Composer: aligned flush to bottom with clearance for bottom nav on mobile */}
-            <div className="border-t border-border bg-[#0E1014] p-3 sm:px-5 pb-[calc(var(--nav-h)+0.75rem)] lg:pb-3.5 shrink-0">
+            <div className="border-t border-border bg-sidebar p-3 sm:px-5 pb-[calc(var(--nav-h)+0.75rem)] lg:pb-3.5 shrink-0">
               <Composer
                 replyTo={replyTo}
                 editing={editing}
@@ -1366,8 +1367,9 @@ export function ChatPage() {
           <div
             id="panel-meet"
             role="tabpanel"
-            aria-labelledby="tab-meet"
+            aria-label="Meet"
             aria-hidden={view !== 'meet'}
+            inert={view !== 'meet'}
             className={`absolute inset-0 flex flex-col transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] ${
               view === 'meet'
                 ? 'opacity-100 translate-x-0 pointer-events-auto z-10'
@@ -1431,7 +1433,7 @@ export function ChatPage() {
                         </span>
                       )}
                       <span
-                        className={`rounded-full px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider ${
+                        className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
                           m.role === 'owner'
                             ? 'bg-amber-500/15 text-amber-400 border border-amber-500/30'
                             : 'bg-surface text-muted border border-border'
@@ -1968,12 +1970,12 @@ function Composer({
             disabled={!hasContent}
             className={`relative inline-flex size-[34px] min-h-[44px] min-w-[34px] items-center justify-center rounded-full transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 motion-reduce:transition-none motion-reduce:transform-none ${
               hasContent
-                ? 'bg-primary text-white shadow-md scale-100 opacity-100 active:scale-[0.90] cursor-pointer'
+                ? 'bg-primary text-on-primary shadow-md scale-100 opacity-100 active:scale-[0.90] cursor-pointer'
                 : 'bg-surface-raised/60 text-muted/30 opacity-40 cursor-not-allowed scale-[0.88] pointer-events-none'
             }`}
           >
             {send.isPending && file ? (
-              <Spinner className="size-3.5 text-white" />
+              <Spinner className="size-3.5 text-on-primary" />
             ) : (
               <svg
                 width="16"

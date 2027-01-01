@@ -1,6 +1,6 @@
 import { MessageSquare, Video } from 'lucide-react'
 import { motion, useReducedMotion } from 'motion/react'
-import { useRef } from 'react'
+import { useId, useRef } from 'react'
 
 export interface ChatMeetSegmentedToggleProps {
   view: 'chat' | 'meet'
@@ -15,9 +15,11 @@ export function ChatMeetSegmentedToggle({
   isMeetingActive = false,
   fullWidth = false,
 }: ChatMeetSegmentedToggleProps) {
+  const uid = useId()
   const chatRef = useRef<HTMLButtonElement>(null)
   const meetRef = useRef<HTMLButtonElement>(null)
   const prefersReducedMotion = useReducedMotion()
+  const thumbLayoutId = `chatMeetSegmentedThumb-${uid}`
 
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
@@ -45,7 +47,7 @@ export function ChatMeetSegmentedToggle({
         ref={chatRef}
         type="button"
         role="tab"
-        id="tab-chat"
+        id={`${uid}-tab-chat`}
         aria-selected={view === 'chat'}
         aria-controls="panel-chat"
         tabIndex={view === 'chat' ? 0 : -1}
@@ -58,7 +60,7 @@ export function ChatMeetSegmentedToggle({
       >
         {view === 'chat' && (
           <motion.div
-            layoutId="chatMeetSegmentedThumb"
+            layoutId={thumbLayoutId}
             className="absolute inset-0 rounded-full bg-white dark:bg-white/[0.14] border border-black/[0.08] dark:border-white/[0.12] shadow-[0_1px_3px_rgba(0,0,0,0.25)] pointer-events-none z-0"
             transition={
               prefersReducedMotion
@@ -86,7 +88,7 @@ export function ChatMeetSegmentedToggle({
         ref={meetRef}
         type="button"
         role="tab"
-        id="tab-meet"
+        id={`${uid}-tab-meet`}
         aria-selected={view === 'meet'}
         aria-controls="panel-meet"
         tabIndex={view === 'meet' ? 0 : -1}
@@ -99,7 +101,7 @@ export function ChatMeetSegmentedToggle({
       >
         {view === 'meet' && (
           <motion.div
-            layoutId="chatMeetSegmentedThumb"
+            layoutId={thumbLayoutId}
             className="absolute inset-0 rounded-full bg-white dark:bg-white/[0.14] border border-black/[0.08] dark:border-white/[0.12] shadow-[0_1px_3px_rgba(0,0,0,0.25)] pointer-events-none z-0"
             transition={
               prefersReducedMotion

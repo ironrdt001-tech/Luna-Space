@@ -74,7 +74,7 @@ export function TeamCard() {
             Your team
           </h2>
           <span
-            className="inline-flex h-[22px] min-w-[22px] items-center justify-center rounded-full border border-btn-primary/30 bg-btn-primary/15 px-1.5 text-[11px] font-semibold text-btn-primary"
+            className="inline-flex h-[22px] min-w-[22px] items-center justify-center rounded-full border border-btn-primary/30 bg-btn-primary/15 px-1.5 text-[11px] font-semibold text-warning"
             aria-label={`${totalCount} ${totalCount === 1 ? 'member' : 'members'}`}
           >
             {totalCount}
@@ -85,7 +85,7 @@ export function TeamCard() {
           <button
             type="button"
             onClick={openInvite}
-            className="inline-flex min-h-[44px] items-center rounded-lg px-2.5 text-body-sm font-medium text-btn-primary transition-colors hover:bg-hairline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="inline-flex min-h-[44px] items-center rounded-lg px-2.5 text-body-sm font-medium text-warning transition-colors hover:bg-hairline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             Invite
           </button>
@@ -159,7 +159,7 @@ export function TeamCard() {
                 onClick={openInvite}
                 aria-label="Invite a teammate"
                 title="Invite a teammate"
-                className="inline-flex size-11 items-center justify-center rounded-full border border-dashed border-border-strong text-muted transition-colors duration-150 hover:border-btn-primary hover:text-btn-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+                className="inline-flex size-11 items-center justify-center rounded-full border border-dashed border-border-strong text-muted transition-colors duration-150 hover:border-btn-primary hover:text-warning focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
               >
                 <Plus className="size-4" aria-hidden />
               </button>
