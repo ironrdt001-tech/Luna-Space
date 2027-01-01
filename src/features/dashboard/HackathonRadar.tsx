@@ -187,12 +187,12 @@ export function HackathonRadar() {
             return (
               <Card
                 key={h.id}
-                className="group relative flex flex-col justify-between gap-3.5 border border-cyan-500/30 bg-surface p-4 transition hover:border-cyan-400/50"
+                className="group relative flex flex-col justify-between gap-3.5 border border-cyan-600/30 dark:border-cyan-500/30 bg-surface p-4 transition hover:border-cyan-600/50 dark:hover:border-cyan-400/50"
               >
                 <div className="space-y-2.5">
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="inline-flex items-center gap-1 rounded-full border border-cyan-500/30 bg-cyan-500/10 px-2 py-0.5 text-[11px] font-semibold text-cyan-300">
+                      <span className="inline-flex items-center gap-1 rounded-full border border-cyan-600/30 dark:border-cyan-500/30 bg-cyan-500/12 dark:bg-cyan-500/10 px-2 py-0.5 text-[11px] font-semibold text-cyan-800 dark:text-cyan-300">
                         <Sparkles className="h-3 w-3" aria-hidden />
                         {h.match_score}% · {h.match_reason}
                       </span>
@@ -223,7 +223,7 @@ export function HackathonRadar() {
                   </div>
 
                   <div className="flex flex-wrap items-center gap-3 text-caption text-muted">
-                    <span className="inline-flex items-center gap-1 text-amber-300 font-medium">
+                    <span className="inline-flex items-center gap-1 text-amber-800 dark:text-amber-300 font-medium">
                       <Trophy className="h-3.5 w-3.5" aria-hidden />
                       {h.prize_label}
                     </span>

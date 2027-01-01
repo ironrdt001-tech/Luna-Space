@@ -108,13 +108,12 @@ export async function listProjectTasks(projectId: string): Promise<Task[]> {
   return data
 }
 
-/** All non-deleted tasks across projects in the active workspace (for Home single-project scoping). */
+/** All non-deleted tasks in the active workspace (includes standalone tasks with no project). */
 export async function listWorkspaceTasks(): Promise<Task[]> {
   const { data, error } = await db()
     .from('tasks')
     .select(TASK_COLUMNS)
     .is('deleted_at', null)
-    .not('project_id', 'is', null)
     .limit(1000)
   if (error) throw toAppError(error)
   return data
@@ -153,7 +152,7 @@ export async function listMyCompletedTasks(userId: string): Promise<MyTask[]> {
 export interface NewTask {
   workspaceId: string
   ownerId: string
-  projectId: string
+  projectId: string | null
   parentTaskId?: string | null
   title: string
   status?: Task['status']

@@ -734,7 +734,7 @@ export function CalendarCardsView({
                       : isSelected
                         ? 'bg-surface-raised font-semibold text-text'
                         : outside
-                          ? 'text-muted/40 hover:bg-hairline'
+                          ? 'text-muted hover:bg-hairline'
                           : 'text-text hover:bg-hairline'
                   }`}
                 >

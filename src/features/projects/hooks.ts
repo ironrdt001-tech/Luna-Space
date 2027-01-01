@@ -132,47 +132,53 @@ interface CreateTaskArgs {
   title: string
   status?: Task['status']
   parentTaskId?: string
+  assigneeId?: string | null
+  projectId?: string | null
 }
 
 /**
  * Adds a task at the end of its column (or subtask list). The card appears at once with a
  * temporary id, and its position is taken from what is already on screen, so several quick
- * adds keep the order they were typed in.
+ * adds keep the order they were typed in. Supports standalone workspace tasks (`projectId: null`).
  */
-export function useCreateTask(projectId: string) {
+export function useCreateTask(projectId: string | null) {
   const qc = useQueryClient()
   const { user } = useAuth()
   const room = useOptionalRoom()
   const { workspaceId: currentWsId } = useCurrentWorkspace()
   const workspaceId = room?.workspaceId ?? currentWsId
-  const key = projectKeys.tasks(projectId)
+  const workspaceTasksKey = ['projects', 'workspace-tasks'] as const
   const tempId = (clientId: string) => `temp-${clientId}`
   const mutation = useMutation({
-    mutationFn: (args: CreateTaskArgs & { position: number; clientId: string }) =>
-      createTask({
+    mutationFn: (args: CreateTaskArgs & { position: number; clientId: string }) => {
+      const targetProjectId = args.projectId !== undefined ? args.projectId : projectId
+      return createTask({
         workspaceId,
         ownerId: user!.id,
-        projectId,
+        projectId: targetProjectId,
         title: args.title,
         status: args.status ?? 'todo',
         position: args.position,
         parentTaskId: args.parentTaskId ?? null,
+        assigneeId: args.assigneeId ?? null,
         clientId: args.clientId,
-      }),
+      })
+    },
     onMutate: (args) => {
+      const targetProjectId = args.projectId !== undefined ? args.projectId : projectId
       const now = new Date().toISOString()
       const temp: Task = {
         id: tempId(args.clientId),
         workspace_id: workspaceId,
         owner_id: user?.id ?? null,
-        visibility: 'shared',
-        project_id: projectId,
+        visibility: targetProjectId ? 'shared' : 'shared',
+        project_id: targetProjectId,
         parent_task_id: args.parentTaskId ?? null,
         title: args.title,
         description: null,
         status: args.status ?? 'todo',
         priority: 'medium',
-        assignee_id: null,
+        assignee_id: args.assigneeId ?? null,
         due_date: null,
         due_at: null,
         due_timezone: null,
@@ -186,24 +192,48 @@ export function useCreateTask(projectId: string) {
         deleted_at: null,
         deleted_by: null,
       }
-      qc.setQueryData<Task[]>(key, (old) => [...(old ?? []), temp])
+      if (targetProjectId) {
+        const key = projectKeys.tasks(targetProjectId)
+        qc.setQueryData<Task[]>(key, (old) => [...(old ?? []), temp])
+      }
+      qc.setQueryData<Task[]>(workspaceTasksKey, (old) => [...(old ?? []), temp])
     },
     onSuccess: (task, args) => {
-      qc.setQueryData<Task[]>(key, (old) => [
+      const targetProjectId = args.projectId !== undefined ? args.projectId : projectId
+      if (targetProjectId) {
+        const key = projectKeys.tasks(targetProjectId)
+        qc.setQueryData<Task[]>(key, (old) => [
+          ...(old ?? []).filter((t) => t.id !== tempId(args.clientId) && t.id !== task.id),
+          task,
+        ])
+        void qc.invalidateQueries({ queryKey: projectKeys.activity(targetProjectId) })
+      }
+      qc.setQueryData<Task[]>(workspaceTasksKey, (old) => [
         ...(old ?? []).filter((t) => t.id !== tempId(args.clientId) && t.id !== task.id),
         task,
       ])
-      void qc.invalidateQueries({ queryKey: projectKeys.activity(projectId) })
-      void qc.invalidateQueries({ queryKey: ['projects', 'workspace-tasks'] })
+      void qc.invalidateQueries({ queryKey: workspaceTasksKey })
+      void qc.invalidateQueries({ queryKey: projectKeys.myTasks() })
       void qc.invalidateQueries({ queryKey: ['projects', 'open-task-counts'] })
     },
     onError: (_e, args) => {
-      qc.setQueryData<Task[]>(key, (old) => old?.filter((t) => t.id !== tempId(args.clientId)))
+      const targetProjectId = args.projectId !== undefined ? args.projectId : projectId
+      if (targetProjectId) {
+        const key = projectKeys.tasks(targetProjectId)
+        qc.setQueryData<Task[]>(key, (old) => old?.filter((t) => t.id !== tempId(args.clientId)))
+      }
+      qc.setQueryData<Task[]>(workspaceTasksKey, (old) =>
+        old?.filter((t) => t.id !== tempId(args.clientId)),
+      )
     },
   })
 
   const add = (args: CreateTaskArgs, options?: Parameters<typeof mutation.mutate>[1]) => {
-    const siblings = (qc.getQueryData<Task[]>(key) ?? []).filter((t) =>
+    const targetProjectId = args.projectId !== undefined ? args.projectId : projectId
+    const source = targetProjectId
+      ? (qc.getQueryData<Task[]>(projectKeys.tasks(targetProjectId)) ?? [])
+      : (qc.getQueryData<Task[]>(workspaceTasksKey) ?? []).filter((t) => !t.project_id)
+    const siblings = source.filter((t) =>
       args.parentTaskId
         ? t.parent_task_id === args.parentTaskId
         : !t.parent_task_id && t.status === (args.status ?? 'todo'),
@@ -215,27 +245,36 @@ export function useCreateTask(projectId: string) {
 }
 
 /** Optimistic task update; rolls back and refetches when the server refuses it. */
-export function useUpdateTask(projectId: string) {
+export function useUpdateTask(projectId: string | null) {
   const qc = useQueryClient()
-  const key = projectKeys.tasks(projectId)
+  const key = projectId ? projectKeys.tasks(projectId) : null
+  const workspaceTasksKey = ['projects', 'workspace-tasks'] as const
   return useMutation({
     mutationFn: (args: { id: string; patch: TaskPatch }) => updateTask(args.id, args.patch),
     onMutate: async ({ id, patch }) => {
-      await qc.cancelQueries({ queryKey: key })
-      const previous = qc.getQueryData<Task[]>(key)
-      qc.setQueryData<Task[]>(key, (old) =>
+      if (key) await qc.cancelQueries({ queryKey: key })
+      await qc.cancelQueries({ queryKey: workspaceTasksKey })
+      const previous = key ? qc.getQueryData<Task[]>(key) : undefined
+      const previousWorkspace = qc.getQueryData<Task[]>(workspaceTasksKey)
+      if (key) {
+        qc.setQueryData<Task[]>(key, (old) =>
+          old?.map((t) => (t.id === id ? ({ ...t, ...patch } as Task) : t)),
+        )
+      }
+      qc.setQueryData<Task[]>(workspaceTasksKey, (old) =>
         old?.map((t) => (t.id === id ? ({ ...t, ...patch } as Task) : t)),
       )
-      return { previous }
+      return { previous, previousWorkspace }
     },
     onError: (_e, _v, ctx) => {
-      if (ctx?.previous) qc.setQueryData(key, ctx.previous)
+      if (key && ctx?.previous) qc.setQueryData(key, ctx.previous)
+      if (ctx?.previousWorkspace) qc.setQueryData(workspaceTasksKey, ctx.previousWorkspace)
     },
     onSettled: () => {
-      void qc.invalidateQueries({ queryKey: key })
+      if (key) qc.invalidateQueries({ queryKey: key })
       void qc.invalidateQueries({ queryKey: projectKeys.myTasks() })
-      void qc.invalidateQueries({ queryKey: projectKeys.activity(projectId) })
-      void qc.invalidateQueries({ queryKey: ['projects', 'workspace-tasks'] })
+      if (projectId) void qc.invalidateQueries({ queryKey: projectKeys.activity(projectId) })
+      void qc.invalidateQueries({ queryKey: workspaceTasksKey })
       void qc.invalidateQueries({ queryKey: ['projects', 'open-task-counts'] })
     },
   })

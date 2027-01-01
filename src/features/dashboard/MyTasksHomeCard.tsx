@@ -119,7 +119,6 @@ export function MyTasksHomeCard({
   const [fadingIds, setFadingIds] = useState<Record<string, 'checking' | 'fading'>>({})
   const [addingInline, setAddingInline] = useState(false)
   const [newTaskTitle, setNewTaskTitle] = useState('')
-  const [inlineProjectId, setInlineProjectId] = useState('')
   const [crossfadeKey, setCrossfadeKey] = useState(0)
 
   const triggerRef = useRef<HTMLButtonElement>(null)
@@ -160,7 +159,14 @@ export function MyTasksHomeCard({
 
     const byActivity = [...enriched].sort((a, b) => b.latestMs - a.latestMs)
     const byId = new Map(enriched.map((e) => [e.project.id, e]))
-    const totalOpen = enriched.reduce((sum, e) => sum + e.openCount, 0)
+    const standaloneOpen = (allTasks.data ?? []).filter(
+      (t) =>
+        !t.project_id &&
+        !t.deleted_at &&
+        (!mine || t.assignee_id === userId) &&
+        t.status !== 'done',
+    ).length
+    const totalOpen = enriched.reduce((sum, e) => sum + e.openCount, 0) + standaloneOpen
     return { enriched, byActivity, byId, totalOpen }
   }, [projects.data, allTasks.data, mine, userId])
 
@@ -229,19 +235,15 @@ export function MyTasksHomeCard({
     }
   }, [addingInline])
 
-  const defaultAddProjectId =
-    selectedProject?.id ??
-    (inlineProjectId && projectStats.byId.has(inlineProjectId)
-      ? inlineProjectId
-      : (projectStats.byActivity[0]?.project.id ?? ''))
+  const targetProjectId: string | null = selectedProject?.id ?? null
 
-  const createTask = useCreateTask(defaultAddProjectId)
-  const updateTask = useUpdateTask(selectedProject?.id ?? defaultAddProjectId)
+  const createTask = useCreateTask(targetProjectId)
+  const updateTask = useUpdateTask(targetProjectId)
 
   const visibleTasks = useMemo(() => {
     const sourceTasks = selectedEntry
       ? selectedEntry.tasks
-      : (allTasks.data ?? []).filter((t) => t.project_id && projectStats.byId.has(t.project_id))
+      : (allTasks.data ?? []).filter((t) => !t.project_id || projectStats.byId.has(t.project_id))
 
     const scoped = sourceTasks.filter((t) => {
       if (t.deleted_at) return false
@@ -260,13 +262,13 @@ export function MyTasksHomeCard({
         }
         return taskActivityMs(b) - taskActivityMs(a)
       })
-      .slice(0, 4)
+      .slice(0, 8)
   }, [selectedEntry, allTasks.data, projectStats.byId, mine, userId, today, fadingIds])
 
   const dueTodayStats = useMemo(() => {
     const sourceTasks = selectedEntry
       ? selectedEntry.tasks
-      : (allTasks.data ?? []).filter((t) => t.project_id && projectStats.byId.has(t.project_id))
+      : (allTasks.data ?? []).filter((t) => !t.project_id || projectStats.byId.has(t.project_id))
     const scopedToday = sourceTasks.filter(
       (t) => !t.deleted_at && t.due_date === today && (!mine || t.assignee_id === userId),
     )
@@ -279,7 +281,11 @@ export function MyTasksHomeCard({
     writeStoredFilter(userId, ws.workspaceId, next)
     setCrossfadeKey((k) => k + 1)
     setSwitcherOpen(false)
-    triggerRef.current?.focus()
+    if (addingInline) {
+      requestAnimationFrame(() => inlineInputRef.current?.focus())
+    } else {
+      triggerRef.current?.focus()
+    }
   }
 
   const handleCompleteTask = (task: Task, originEl: HTMLButtonElement | null) => {
@@ -339,15 +345,20 @@ export function MyTasksHomeCard({
   const handleInlineAdd = (e: React.FormEvent) => {
     e.preventDefault()
     const title = newTaskTitle.trim()
-    if (!title || !defaultAddProjectId) return
+    if (!title) return
     createTask.mutate(
-      { title },
+      {
+        title,
+        projectId: targetProjectId,
+        assigneeId: mine ? (userId ?? null) : null,
+      },
       {
         onSuccess: () => {
           setNewTaskTitle('')
           setAddingInline(false)
           void qc.invalidateQueries({ queryKey: ['projects'] })
         },
+        onError: () => toast.show("Couldn't add task.", 'error'),
       },
     )
   }
@@ -410,6 +421,7 @@ export function MyTasksHomeCard({
               role="listbox"
               aria-label="Filter tasks by project"
               aria-hidden={projectMenuMotion['aria-hidden']}
+              inert={projectMenuMotion.inert}
               data-testid="my-tasks-project-menu"
               initial={projectMenuMotion.initial}
               animate={projectMenuMotion.animate}
@@ -497,121 +509,100 @@ export function MyTasksHomeCard({
             Try again
           </Button>
         </div>
-      ) : !hasAnyProjects ? (
-        <div className="space-y-3 py-1">
-          <p className="text-body-sm text-muted">No tasks yet.</p>
-          <Link to="/tasks?new=task" className="inline-block">
-            <Button size="sm" variant="secondary">
-              Add a task
-            </Button>
-          </Link>
-        </div>
       ) : (
-        <div
-          key={crossfadeKey}
-          className="space-y-3 transition-opacity duration-150 motion-reduce:transition-none"
-        >
-          {dueTodayStats.total > 0 ? (
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between text-caption text-muted">
-                <span>
-                  {dueTodayStats.done} of {dueTodayStats.total} done
-                </span>
+        <div className="space-y-3">
+          <div
+            key={crossfadeKey}
+            className="space-y-3 transition-opacity duration-150 motion-reduce:transition-none"
+          >
+            {dueTodayStats.total > 0 ? (
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between text-caption text-muted">
+                  <span>
+                    {dueTodayStats.done} of {dueTodayStats.total} done
+                  </span>
+                </div>
+                <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-raised">
+                  <div
+                    className="h-full rounded-full bg-primary transition-all duration-300 motion-reduce:transition-none"
+                    style={{
+                      width: `${Math.round((dueTodayStats.done / dueTodayStats.total) * 100)}%`,
+                    }}
+                  />
+                </div>
               </div>
-              <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-raised">
-                <div
-                  className="h-full rounded-full bg-primary transition-all duration-300 motion-reduce:transition-none"
-                  style={{
-                    width: `${Math.round((dueTodayStats.done / dueTodayStats.total) * 100)}%`,
-                  }}
-                />
-              </div>
-            </div>
-          ) : null}
+            ) : null}
 
-          {visibleTasks.length === 0 ? (
-            <p className="py-1 text-body-sm text-muted">No tasks yet.</p>
-          ) : (
-            <ul className="divide-y divide-hairline" data-testid="home-my-tasks-list">
-              {visibleTasks.map((task) => {
-                const state = fadingIds[task.id]
-                const isChecking = state === 'checking' || state === 'fading'
-                const isFading = state === 'fading'
-                const due = formatDueLabel(task.due_date, today)
-                const assignee = task.assignee_id ? memberMap.get(task.assignee_id) : null
-                const taskProjectName = task.project_id
-                  ? projectStats.byId.get(task.project_id)?.project.name
-                  : undefined
+            {visibleTasks.length === 0 ? (
+              <p className="py-1 text-body-sm text-muted">No tasks yet.</p>
+            ) : (
+              <ul className="divide-y divide-hairline" data-testid="home-my-tasks-list">
+                {visibleTasks.map((task) => {
+                  const state = fadingIds[task.id]
+                  const isChecking = state === 'checking' || state === 'fading'
+                  const isFading = state === 'fading'
+                  const due = formatDueLabel(task.due_date, today)
+                  const assignee = task.assignee_id ? memberMap.get(task.assignee_id) : null
+                  const taskProjectName = task.project_id
+                    ? projectStats.byId.get(task.project_id)?.project.name
+                    : undefined
 
-                return (
-                  <li
-                    key={task.id}
-                    className={`flex min-h-[44px] items-center gap-1.5 py-1 transition-opacity duration-300 motion-reduce:transition-none ${
-                      isChecking ? 'task-row-sweep' : ''
-                    } ${isFading ? 'opacity-0' : 'opacity-100'}`}
-                  >
-                    <TaskCheckbox
-                      checked={isChecking}
-                      taskTitle={task.title}
-                      onToggle={(_next, el) => handleCompleteTask(task, el)}
-                    />
-
-                    <Link
-                      to={task.project_id ? `/projects/${task.project_id}` : '/tasks'}
-                      className={`min-w-0 flex-1 truncate text-body-sm transition-colors ${
-                        isChecking ? 'text-muted' : 'text-text hover:text-primary'
-                      }`}
+                  return (
+                    <li
+                      key={task.id}
+                      className={`flex min-h-[44px] items-center gap-1.5 py-1 transition-opacity duration-300 motion-reduce:transition-none ${
+                        isChecking ? 'task-row-sweep' : ''
+                      } ${isFading ? 'opacity-0' : 'opacity-100'}`}
                     >
-                      <span className={isChecking ? 'task-strike-line' : ''}>{task.title}</span>
-                    </Link>
+                      <TaskCheckbox
+                        checked={isChecking}
+                        taskTitle={task.title}
+                        onToggle={(_next, el) => handleCompleteTask(task, el)}
+                      />
 
-                    <div className="flex shrink-0 items-center gap-2">
-                      {activeFilter === ALL_VALUE && taskProjectName ? (
-                        <span className="max-w-[90px] truncate rounded-md bg-surface-raised px-1.5 py-0.5 text-[11px] text-muted">
-                          {taskProjectName}
-                        </span>
-                      ) : null}
-                      {due.text ? (
-                        <span
-                          className={`text-caption ${
-                            due.overdue ? 'font-medium text-warning' : 'text-muted'
-                          }`}
-                        >
-                          {due.text}
-                        </span>
-                      ) : null}
-                      {!mine && assignee ? (
-                        <Avatar
-                          src={assignee.avatarPath}
-                          name={assignee.displayName}
-                          size={20}
-                          className="shrink-0"
-                        />
-                      ) : null}
-                    </div>
-                  </li>
-                )
-              })}
-            </ul>
-          )}
+                      <Link
+                        to={task.project_id ? `/projects/${task.project_id}` : '/tasks'}
+                        className={`min-w-0 flex-1 truncate text-body-sm transition-colors ${
+                          isChecking ? 'text-muted' : 'text-text hover:text-primary'
+                        }`}
+                      >
+                        <span className={isChecking ? 'task-strike-line' : ''}>{task.title}</span>
+                      </Link>
 
-          {/* Inline Add a task (asks which project when "All" is selected) */}
+                      <div className="flex shrink-0 items-center gap-2">
+                        {activeFilter === ALL_VALUE && taskProjectName ? (
+                          <span className="max-w-[90px] truncate rounded-md bg-surface-raised px-1.5 py-0.5 text-[11px] text-muted">
+                            {taskProjectName}
+                          </span>
+                        ) : null}
+                        {due.text ? (
+                          <span
+                            className={`text-caption ${
+                              due.overdue ? 'font-medium text-warning' : 'text-muted'
+                            }`}
+                          >
+                            {due.text}
+                          </span>
+                        ) : null}
+                        {!mine && assignee ? (
+                          <Avatar
+                            src={assignee.avatarPath}
+                            name={assignee.displayName}
+                            size={20}
+                            className="shrink-0"
+                          />
+                        ) : null}
+                      </div>
+                    </li>
+                  )
+                })}
+              </ul>
+            )}
+          </div>
+
+          {/* Inline Add a task (targets the top project filter; no duplicate project selector) */}
           {addingInline ? (
-            <form onSubmit={handleInlineAdd} className="space-y-2 pt-1">
-              {activeFilter === ALL_VALUE && projectStats.byActivity.length > 1 ? (
-                <select
-                  aria-label="Project for new task"
-                  value={defaultAddProjectId}
-                  onChange={(e) => setInlineProjectId(e.target.value)}
-                  className="h-9 w-full rounded-xl border border-border bg-surface-raised px-2.5 text-caption text-text outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20"
-                >
-                  {projectStats.byActivity.map((entry) => (
-                    <option key={entry.project.id} value={entry.project.id}>
-                      {entry.project.name}
-                    </option>
-                  ))}
-                </select>
-              ) : null}
+            <form onSubmit={handleInlineAdd} className="pt-1">
               <input
                 ref={inlineInputRef}
                 type="text"
@@ -626,8 +617,13 @@ export function MyTasksHomeCard({
                 }}
                 placeholder={
                   selectedProject
-                    ? `Add a task to ${selectedProject.name}…`
-                    : `Add a task to ${projectStats.byId.get(defaultAddProjectId)?.project.name ?? 'project'}…`
+                    ? `Add a task to ${selectedProject.name}...`
+                    : 'Add a task...'
+                }
+                aria-label={
+                  selectedProject
+                    ? `Add a task to ${selectedProject.name}`
+                    : 'Add a task'
                 }
                 maxLength={140}
                 className="h-10 w-full rounded-xl border border-border bg-surface-raised/60 px-3 text-body-sm text-text placeholder:text-muted outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20"

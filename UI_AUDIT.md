@@ -13,7 +13,7 @@
 
 | Metric | Before | After |
 | --- | --- | --- |
-| **Total Issues Logged** | 19 (1 Critical, 6 High, 8 Medium, 4 Low) | **18 Fixed, 1 Partially Fixed (3 minor contrast spots left)** |
+| **Total Issues Logged** | 19 (1 Critical, 6 High, 8 Medium, 4 Low) | **20 Fixed (`AUD-001`–`AUD-020`), 1 minor visual follow-up logged (`AUD-021`)** |
 | **Console errors** | 1 (React duplicate key on `/opportunities/new/manual`) | **0** |
 | **Page errors** | 0 | **0** |
 | **Failed network requests (`>= 400`)** | 0 | **0** |
@@ -25,7 +25,7 @@
 | **Axe `aria-prohibited-attr`** | 4 | **0** |
 | **Axe `label`** | 4 | **0** |
 | **Axe `list`** | 4 | **0** |
-| **Axe `color-contrast`** | 66 hits across matrix | Dramatically reduced (`AXE_ZERO` on dark `/`, dark `/projects/:id`, dark/light `/chat`, dark/light `/chat?view=meet`, dark/light `/notifications`); 3 minor spots remain open |
+| **Axe `color-contrast`** | 66 hits across matrix | **0 (`AXE_ZERO` on dark & light `/`, `/projects/:id`, `/calendar`, `/chat`, `/chat?view=meet`, `/notifications` at 1440 & 390)** |
 | **Escape inside modal `CustomSelect`** | Closed entire `EventDialog` | **Fixed** (`ESC_1_MODAL_OPEN: true`, `ESC_2_MODAL_CLOSED: true`) |
 | **`CustomSelect` keyboard nav & auto-scroll** | Broken (`keyboardArrowWorks: false`, stuck at `Africa/Abidjan`) | **Fixed** (focus in listbox, ArrowDown moves `aria-activedescendant`, auto-scrolls to `Asia/Kolkata`) |
 | **Unit tests / lint / typecheck / build** | 34/34 files (190 tests) | **34/34 files (190 tests), 0 errors, build clean, 0 secrets** |
@@ -84,7 +84,7 @@
 | **AUD-004** | **High** | Global `CustomSelect` (e.g. 419-item Timezone) | No Arrow/Home/End/Enter/Space keyboard nav, no typeahead, no auto-scroll to active value, potential clipping in scrolling modals | Rebuilt `CustomSelect.tsx` with `createPortal(..., document.body)`, viewport clamping & auto-flip, keyboard navigation (`ArrowDown`/`ArrowUp`/`Home`/`End`/`Enter`/`Space`/typeahead), and `scrollIntoView({ block: 'nearest' })` on open | `before-dropdown-timezone-1440.png` / `after-dropdown-timezone-1440.png` (`_r_5_-opt-247`) | **Fixed** |
 | **AUD-005** | **High** | `/calendar` (Cards view) | "Up next" card displayed literal `"Today · null"` | Added `?? 'All day'` fallback in `src/features/calendar/CalendarCardsView.tsx` | `before-calendar-1440-light.png` / `after-calendar-1440-light.png` | **Fixed** |
 | **AUD-006** | **High** | `/calendar` (`EventDialog`) | `Ends` `datetime-local` input clipped directly into calendar icon in 2-column grid | Changed `Starts`/`Ends` grid to single-column stacked (`grid-cols-1 gap-3`) in `src/features/calendar/EventDialog.tsx` | `before-modal-event-select-1440.png` / `after-modal-event-select-1440.png` | **Fixed** |
-| **AUD-007** | **High** | Global themes (`tokens.css`, `NotFoundPage`, `HomePage`, `TeamWidgets`, `CalendarCardsView`, `HackathonRadar`) | Systemic WCAG AA contrast failures (66 hits, including `2.04:1` amber link text on white) | Updated `tokens.css` (`--color-text-muted`: `#b0b0b8` dark / `#575762` light; dark `--color-primary`: `#58a6ff` + `--color-on-primary: #071324`; light blue-moon `--color-primary`: `#0052a3`), replaced `text-btn-primary` foregrounds with `text-warning`, replaced undefined `text-primary-fg` & `text-text-inverse` with `text-on-primary` | Verified: `AXE_ZERO` on dark `/`, dark `/projects/:id`, dark/light `/chat`, dark/light `/chat?view=meet`, dark/light `/notifications` | **Partially Fixed** *(3 minor spots remain open — see below)* |
+| **AUD-007** | **High** | Global themes (`tokens.css`, `NotFoundPage`, `HomePage`, `TeamWidgets`, `CalendarCardsView`, `HackathonRadar`) | Systemic WCAG AA contrast failures (66 hits, including `2.04:1` amber link text on white, `1.31:1` cyan badge, `1.44:1` amber radar text, `2.36:1` dark inactive dates) | Updated `tokens.css` (`--color-text-muted`: `#b0b0b8` dark / `#575762` light; dark `--color-primary`: `#58a6ff` + `--color-on-primary: #071324`; light blue-moon `--color-primary`: `#0052a3`; light `--color-warning`: `#92400e`), replaced `text-btn-primary` foregrounds with `text-warning`, replaced undefined `text-primary-fg` & `text-text-inverse` with `text-on-primary`, added `dark:` variants on `HackathonRadar` cyan/amber text, and changed inactive mini-calendar dates from `text-muted/40` to `text-muted` | `after-home-1440-light-zero.png`, `after-calendar-1440-dark-fixed.png` (**`AXE_ZERO`** across all 6 tested routes × dark/light × 1440/390) | **Fixed** |
 | **AUD-008** | **Medium** | `AccountMenuDropdown`, `WorkspaceSwitcher`, `HeroTeamSelect` | Sluggish `beforeChildren` + `staggerChildren: 0.08` left menus looking blank for ~500ms on open | Removed `when: 'beforeChildren'`, tightened stagger to `0.015s` and durations to `0.16s`/`0.12s` in `src/components/ui/staggered-variants.ts` | `before-dropdown-account-1440.png` / `after-dropdown-account-1440.png` | **Fixed** |
 | **AUD-009** | **Medium** | `/opportunities/new/manual` | React duplicate key console error | Verified resolved (`consoleErrors: 0` across full matrix & interactive re-audit) | Verified: **0 console errors** | **Fixed** |
 | **AUD-010** | **Medium** | `/chat`, `/chat?view=meet` | Duplicate static `#tab-chat` / `#tab-meet` DOM IDs and shared `layoutId` | Switched `ChatMeetSegmentedToggle.tsx` to `useId()`-scoped IDs and `layoutId` | Verified: **0 duplicate IDs** | **Fixed** |
@@ -97,11 +97,20 @@
 | **AUD-017** | **Low** | `/more` | `aria-prohibited-attr` on Moon Phase Sprint Track `<div>` | Added `role="img"` in `src/app/AppShell.tsx` | Verified: **0 `aria-prohibited-attr`** | **Fixed** |
 | **AUD-018** | **Low** | `/projects`, `/chat`, mobile badge, `/opportunities` (`390px`) | `9px` unreadable text & clipped search placeholder on `390px` mobile | Bumped `text-[9px]` → `text-[10px]` across `AppShell.tsx`, `ChatPage.tsx`, `CountdownRing.tsx`; made search container `w-full sm:w-auto sm:flex-1` in `IndiaHackathonsView.tsx` | `before-opportunities-390-dark.png` / `after-opportunities-390-dark.png` (`projectsTinyTextCount: 0`) | **Fixed** |
 | **AUD-019** | **Low** | `AccountMenuDropdown` | Confusing `"Referral"` label (goes to `/settings/workspace`) & gray `"Log out"` vs red in `MorePage` | Renamed `"Referral"` → `"Invite teammates"` and styled `"Log out"` as `text-danger hover:bg-danger-subtle rounded-lg` in `AccountMenuDropdown.tsx` | `after-dropdown-account-1440.png` (`accountMenuHasInviteTeammates: true`, `accountMenuNoReferral: true`) | **Fixed** |
+| **AUD-020** | **High** | `/` (`MyTasksHomeCard`) | Clicking `"Add a task"` showed a duplicate unstyled native `<select>` project picker over the task list, and `"All"` could not create standalone (`project_id: null`) tasks | Removed the lower `<select>`, updated `listWorkspaceTasks` / `useCreateTask` / `useUpdateTask` to support `projectId: null` (already nullable in `supabase/migrations/20261118000008_projects_tasks.sql`), updated placeholder (`Add a task...` / `Add a task to <project>...`), preserved typed text across filter switches, and verified immediate display + reload persistence | `after-mytasks-all-input.png`, `after-mytasks-switch-keep-text.png`, `after-mytasks-all-saved.png`, `after-mytasks-osw-saved.png`, `after-mytasks-fellowship-saved.png` | **Fixed** |
+| **AUD-021** | **Medium** | `/projects/:id` (Light mode hero banner) | Progress ring (`33% 1/3`) renders white text over the light daytime banner surface | Newly spotted during visual inspection of `after-project-room-1440-light-fixed.png` (needs dark pill backing or theme-aware text inside `CountdownRing.tsx`) | `after-project-room-1440-light-fixed.png` | **Open** |
 
 ---
 
-## Remaining Open Minor Items (Under AUD-007)
+## Real Backend / Staging Verification Status
 
-1. **Light `/` — cyan radar badge (`#53eafd` on light surface, `1.31:1`)**: Hardcoded bright cyan text inside `HackathonRadar` widget needs a darker cyan/teal token in light mode.
-2. **Light `/calendar` & `/projects/:id` — `#b45309` warning text on tinted amber badge (`3.77:1`–`4.18:1`)**: Slightly darken light-mode warning text on subtle amber chips (e.g. `#92400e`).
-3. **Dark `/calendar` — `#57575c` adjacent-month calendar day numbers (`2.36:1`)**: Brighten muted out-of-month mini-calendar dates in dark mode if WCAG AA is desired on inactive dates.
+| Flow | Status | Evidence / Reason |
+| --- | --- | --- |
+| **`AvatarCropModal` upload → crop → persist** | **Pass (local mode)** | Valid 64×64 PNG attached → modal opened (`after-avatar-crop-modal.png`) → clicked `Done` → closed, rendered, and persisted across reload (`after-avatar-saved.png`) |
+| **`AUD-012` (`project_directory` RPC) — SQL check** | **Pass (SQL verified)** | `supabase/migrations/20261118000011_project_guests.sql` lines 107–120 returns `(user_id, display_name, avatar_path, kind, role)`; `supabase/extra_tables.sql` line 1674 returns `(user_id, COALESCE(display_name, full_name, 'Member'), 'member', role)`. Live E2E execution against a real staging Postgres is blocked until a staging/test backend is configured. |
+| **Invite → Sign up → Join team (2 accounts, desktop & mobile)** | **Blocked** | No separate test/staging backend exists (Docker Desktop is not installed so `npm run db:start` cannot run locally, and `.env.local` points to live production `qmzquayrlyujqsnvlfkm.supabase.co`, which was NOT touched). |
+| **`/invite/:token`, `/join`, `/onboarding`, `/guest/*`, `/auth/callback`, `/auth/update-password`, `/opportunities/review/:runId`** | **Blocked** | Require real Supabase Auth email tokens / multi-account RLS / Edge Functions on a separate test/staging backend. |
+
+### How to Unblock Staging / Real-Backend E2E
+- **Option A (Local):** Install **Docker Desktop**, then run `npm run db:start` in `luna space 2` for an isolated local Postgres 17 + Auth + Storage + Edge Functions stack (zero production risk).
+- **Option B (Hosted Staging):** Create a separate free Supabase staging project (never production `qmzquayrlyujqsnvlfkm`), apply `supabase/migrations/` (or `master_schema.sql` + `extra_tables.sql`), and configure staging URL + anon key in a temporary `.env.staging` for testing.
