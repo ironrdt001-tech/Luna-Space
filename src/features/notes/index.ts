@@ -1,2 +1,2 @@
 export { Markdown } from './markdown'
-export { useCreateNote } from './hooks'
+export { useCreateNote, useNotes } from './hooks'

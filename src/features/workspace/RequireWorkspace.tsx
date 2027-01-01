@@ -12,24 +12,33 @@ import { useMembership } from './hooks'
  * (FR-GUEST-11), otherwise to onboarding (Flow §4).
  */
 export function RequireWorkspace() {
-  const { user } = useAuth()
-  const { data, isPending, isError, refetch } = useMembership()
+  const { user, signOut } = useAuth()
+  const { data, isPending, isError, error, refetch } = useMembership()
   const guestRooms = useQuery({
     queryKey: ['workspace', 'has-guest-rooms', user?.id],
     queryFn: () => fetchHasGuestRooms(user!.id),
-    enabled: Boolean(user) && !isPending && !data,
+    enabled: Boolean(user) && !isPending && !isError && !data,
   })
-  if (isPending || (!data && guestRooms.isPending))
-    return <PageSpinner label="Loading your workspace" />
+  if (isPending || (!isError && !data && guestRooms.isPending))
+    return <PageSpinner label="Loading your workspace" fullScreen />
   if (isError) {
+    const detail = error instanceof Error && error.message ? error.message : null
     return (
-      <div className="mx-auto mt-16 max-w-md space-y-3 px-4">
-        <Alert tone="danger">
-          Couldn&apos;t load your workspace. Check your connection and try again.
-        </Alert>
-        <Button variant="secondary" onClick={() => refetch()}>
-          Retry
-        </Button>
+      <div className="flex min-h-dvh items-center justify-center px-5 py-12">
+        <div className="w-full max-w-md space-y-4">
+          <Alert tone="danger">
+            <p>Couldn&apos;t load your workspace. Check your connection and try again.</p>
+            {detail ? <p className="mt-1 text-caption opacity-80">{detail}</p> : null}
+          </Alert>
+          <div className="flex items-center gap-3">
+            <Button variant="secondary" onClick={() => refetch()}>
+              Retry
+            </Button>
+            <Button variant="ghost" onClick={() => void signOut()}>
+              Sign out
+            </Button>
+          </div>
+        </div>
       </div>
     )
   }

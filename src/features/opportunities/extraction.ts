@@ -80,10 +80,38 @@ export async function getRun(runId: string): Promise<{ run: RunRow; fields: Fiel
   return { run, fields }
 }
 
+const TRACKING_PARAMS = new Set([
+  'ref',
+  'fbclid',
+  'gclid',
+  'mc_cid',
+  'mc_eid',
+  'igshid',
+  'si',
+  'source',
+])
+
+/** Trims whitespace and strips common tracking parameters from a pasted link. */
+export function cleanOpportunityUrl(raw: string): string {
+  const trimmed = raw.trim()
+  if (!/^https?:\/\/\S+$/i.test(trimmed)) return trimmed
+  try {
+    const parsed = new URL(trimmed)
+    for (const key of [...parsed.searchParams.keys()]) {
+      const lower = key.toLowerCase()
+      if (lower.startsWith('utm_') || TRACKING_PARAMS.has(lower)) {
+        parsed.searchParams.delete(key)
+      }
+    }
+    return parsed.toString()
+  } catch {
+    return trimmed
+  }
+}
+
 /** Mirrors private.normalize_url in SQL so duplicate detection matches stored sources. */
 export function normalizeUrl(url: string): string {
-  return url
-    .trim()
+  return cleanOpportunityUrl(url)
     .replace(/#.*$/, '')
     .replace(/^https?:\/\/(www\.)?/i, '')
     .toLowerCase()
@@ -101,6 +129,56 @@ export async function findDuplicate(url: string): Promise<{ id: string; title: s
   if (error) throw toAppError(error)
   const row = data[0]
   return row ? { id: row.opportunity.id, title: row.opportunity.title } : null
+}
+
+/** Checks for an existing opportunity by URL or name and returns who added it. */
+export async function findDuplicateMatch(params: {
+  url?: string
+  title?: string
+}): Promise<{ id: string; title: string; ownerName: string } | null> {
+  const sb = requireSupabase()
+  const cleanedUrl = params.url?.trim()
+  let match: { id: string; title: string; ownerId: string | null } | null = null
+
+  if (cleanedUrl && /^https?:\/\/\S+$/i.test(cleanedUrl)) {
+    const dup = await findDuplicate(cleanedUrl).catch(() => null)
+    if (dup) {
+      const { data } = await sb
+        .from('opportunities')
+        .select('id, title, owner_id')
+        .eq('id', dup.id)
+        .maybeSingle()
+      match = { id: dup.id, title: dup.title, ownerId: data?.owner_id ?? null }
+    }
+  }
+
+  if (!match && params.title?.trim()) {
+    const target = params.title.trim().toLowerCase()
+    const { data } = await sb
+      .from('opportunities')
+      .select('id, title, owner_id')
+      .is('deleted_at', null)
+      .ilike('title', target)
+      .limit(1)
+    const hit = data?.[0]
+    if (hit) {
+      match = { id: hit.id, title: hit.title, ownerId: hit.owner_id ?? null }
+    }
+  }
+
+  if (!match) return null
+
+  let ownerName = 'A teammate'
+  if (match.ownerId) {
+    const { data: prof } = await sb
+      .from('profiles')
+      .select('display_name')
+      .eq('id', match.ownerId)
+      .maybeSingle()
+    if (prof?.display_name) ownerName = prof.display_name
+  }
+
+  return { id: match.id, title: match.title, ownerName }
 }
 
 export async function acceptExtraction(

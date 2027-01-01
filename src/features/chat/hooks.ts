@@ -4,7 +4,8 @@ import { useAuth } from '@/features/auth'
 import { storagePath } from '@/lib/files'
 import { useCurrentWorkspace } from '@/features/workspace'
 import { AppError, toAppError } from '@/lib/errors'
-import { requireSupabase } from '@/lib/supabase'
+import { LOCAL_MODE } from '@/lib/local-backend'
+import { isExtraTablesReady, requireSupabase } from '@/lib/supabase'
 import type { Database } from '@/types/database'
 
 type Tables = Database['public']['Tables']
@@ -281,6 +282,7 @@ export function useChatRealtime() {
   const qc = useQueryClient()
   const { workspaceId } = useCurrentWorkspace()
   useEffect(() => {
+    if (!LOCAL_MODE && !isExtraTablesReady()) return
     const client = db()
     const refresh = () => {
       void qc.invalidateQueries({ queryKey: chatKeys.messages(workspaceId) })
@@ -331,29 +333,74 @@ export function useChatRealtime() {
   }, [qc, workspaceId])
 }
 
+interface PresenceEntry {
+  channel: ReturnType<ReturnType<typeof requireSupabase>['channel']>
+  listeners: Set<(ids: Set<string>) => void>
+  online: Set<string>
+}
+
+const presenceRegistry = new Map<string, PresenceEntry>()
+
 /** Who is online right now, through Realtime presence (FR-CHAT-08). */
 export function usePresence(): Set<string> {
   const { workspaceId } = useCurrentWorkspace()
   const { user } = useAuth()
-  const [online, setOnline] = useState<Set<string>>(new Set())
+  const [online, setOnline] = useState<Set<string>>(() => {
+    const existing = user ? presenceRegistry.get(`${workspaceId}:${user.id}`) : undefined
+    return existing ? new Set(existing.online) : new Set()
+  })
+
   useEffect(() => {
-    if (!user) return
+    if (!user || (!LOCAL_MODE && !isExtraTablesReady())) return
     const client = db()
-    // Private channel: Realtime admits only members of this workspace (migration 0025).
-    const channel = client.channel(`presence:${workspaceId}`, {
-      config: { private: true, presence: { key: user.id } },
-    })
-    channel
-      .on('presence', { event: 'sync' }, () =>
-        setOnline(new Set(Object.keys(channel.presenceState()))),
-      )
-      .subscribe((status) => {
-        if (status === 'SUBSCRIBED') void channel.track({ at: new Date().toISOString() })
+    const key = `${workspaceId}:${user.id}`
+    let entry = presenceRegistry.get(key)
+
+    if (!entry) {
+      const topic = `presence:${workspaceId}`
+      // Clean up any stale channel with the same topic before subscribing.
+      const stale = client.getChannels().find((c) => c.topic === `realtime:${topic}`)
+      if (stale) void client.removeChannel(stale)
+
+      const channel = client.channel(topic, {
+        config: { presence: { key: user.id } },
       })
+      const created: PresenceEntry = {
+        channel,
+        listeners: new Set(),
+        online: new Set(),
+      }
+      presenceRegistry.set(key, created)
+      entry = created
+
+      channel
+        .on('presence', { event: 'sync' }, () => {
+          const next = new Set(Object.keys(channel.presenceState()))
+          created.online = next
+          created.listeners.forEach((cb) => cb(new Set(next)))
+        })
+        .subscribe((status) => {
+          if (status === 'SUBSCRIBED') void channel.track({ at: new Date().toISOString() })
+        })
+    }
+
+    const listener = (next: Set<string>) => setOnline(next)
+    entry.listeners.add(listener)
+    if (entry.online.size > 0) {
+      const snapshot = new Set(entry.online)
+      queueMicrotask(() => listener(snapshot))
+    }
+
+    const currentEntry = entry
     return () => {
-      void client.removeChannel(channel)
+      currentEntry.listeners.delete(listener)
+      if (currentEntry.listeners.size === 0) {
+        presenceRegistry.delete(key)
+        void client.removeChannel(currentEntry.channel)
+      }
     }
   }, [workspaceId, user])
+
   return online
 }
 
@@ -369,10 +416,11 @@ export function useTyping(): { typing: string[]; notify: () => void } {
   const channel = useRef<ReturnType<ReturnType<typeof requireSupabase>['channel']> | null>(null)
   const lastSent = useRef(0)
   useEffect(() => {
-    if (!user) return
+    if (!user || (!LOCAL_MODE && !isExtraTablesReady())) return
     const client = db()
-    const ch = client.channel(`typing:${workspaceId}`, {
-      config: { private: true, broadcast: { self: false } },
+    const topic = `typing:${workspaceId}:${crypto.randomUUID().slice(0, 8)}`
+    const ch = client.channel(topic, {
+      config: { broadcast: { self: false } },
     })
     ch.on('broadcast', { event: 'typing' }, ({ payload }) => {
       const id = (payload as { user_id?: string }).user_id

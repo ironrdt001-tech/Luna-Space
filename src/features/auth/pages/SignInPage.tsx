@@ -9,6 +9,7 @@ import { peekPendingRoute } from '@/lib/pendingRoute'
 import { requireSupabase } from '@/lib/supabase'
 import { authRedirectUrl } from '../redirect'
 import { useAuth } from '../AuthProvider'
+import { PasswordField } from '../PasswordField'
 import { ResumeAfterAuth } from '../ResumeAfterAuth'
 import { magicLinkSchema, signInSchema, type MagicLinkValues, type SignInValues } from '../schemas'
 
@@ -57,7 +58,7 @@ export function SignInPage() {
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="font-display text-h1">Sign in</h1>
+        <h1 className="font-sans text-h1">Sign in</h1>
         {inviting ? (
           <p className="mt-1 text-body-sm text-muted">
             Sign in or create an account to accept your invitation.
@@ -68,7 +69,7 @@ export function SignInPage() {
       <div
         role="tablist"
         aria-label="Sign-in method"
-        className="grid grid-cols-2 rounded-full border border-hairline bg-surface-raised p-1"
+        className="auth-tablist grid grid-cols-2 rounded-full p-1"
       >
         {(['password', 'magic'] as const).map((m) => (
           <button
@@ -80,7 +81,7 @@ export function SignInPage() {
               setMethod(m)
               setError(null)
             }}
-            className={`rounded-full px-3 py-1.5 text-body-sm ${method === m ? 'bg-hairline text-text' : 'text-muted hover:text-text'}`}
+            className="auth-tab min-h-[38px] rounded-full px-3 py-1.5 text-body-sm font-medium transition-colors"
           >
             {m === 'password' ? 'Password' : 'Email link'}
           </button>
@@ -98,9 +99,8 @@ export function SignInPage() {
             error={passwordForm.formState.errors.email?.message}
             {...passwordForm.register('email')}
           />
-          <TextField
+          <PasswordField
             label="Password"
-            type="password"
             autoComplete="current-password"
             error={passwordForm.formState.errors.password?.message}
             {...passwordForm.register('password')}

@@ -4,24 +4,35 @@ import { Alert, Card } from '@/components/ui/Card'
 import { TextField } from '@/components/ui/Field'
 import { useToast } from '@/components/ui/Toast'
 import { useUpdateProfile, type Profile } from './hooks'
-import { parseDevpost, parseGithub, parseLinkedin, parseWebsite, type LinkResult } from './links'
+import { parseDevpost, parseLinkedin, parseWebsite, type LinkResult } from './links'
 
 /** Bio and links shown on your profile card (ADR 0021). Mount with a key per profile. */
 export function AboutYouCard({ profile }: { profile: Profile }) {
   const update = useUpdateProfile()
   const toast = useToast()
-  const [bio, setBio] = useState(profile.bio ?? '')
-  const [github, setGithub] = useState(profile.github_username ?? '')
-  const [linkedin, setLinkedin] = useState(profile.linkedin_url ?? '')
-  const [website, setWebsite] = useState(profile.website_url ?? '')
-  const [devpost, setDevpost] = useState(profile.devpost_username ?? '')
-  const [skills, setSkills] = useState(profile.skills.join(', '))
+  const initialBio = profile.bio ?? ''
+  const initialLinkedin = profile.linkedin_url ?? ''
+  const initialWebsite = profile.website_url ?? ''
+  const initialDevpost = profile.devpost_username ?? ''
+  const initialSkills = Array.isArray(profile.skills) ? profile.skills.join(', ') : ''
+
+  const [bio, setBio] = useState(initialBio)
+  const [linkedin, setLinkedin] = useState(initialLinkedin)
+  const [website, setWebsite] = useState(initialWebsite)
+  const [devpost, setDevpost] = useState(initialDevpost)
+  const [skills, setSkills] = useState(initialSkills)
   const [errors, setErrors] = useState<Record<string, string>>({})
+
+  const hasChanges =
+    bio !== initialBio ||
+    linkedin !== initialLinkedin ||
+    website !== initialWebsite ||
+    devpost !== initialDevpost ||
+    skills !== initialSkills
 
   const submit = (e: FormEvent) => {
     e.preventDefault()
     const parsed: Record<string, LinkResult> = {
-      github: parseGithub(github),
       linkedin: parseLinkedin(linkedin),
       website: parseWebsite(website),
       devpost: parseDevpost(devpost),
@@ -34,7 +45,6 @@ export function AboutYouCard({ profile }: { profile: Profile }) {
     update.mutate(
       {
         bio: bio.trim() || null,
-        github_username: val('github'),
         linkedin_url: val('linkedin'),
         website_url: val('website'),
         devpost_username: val('devpost'),
@@ -49,7 +59,6 @@ export function AboutYouCard({ profile }: { profile: Profile }) {
       },
       {
         onSuccess: () => {
-          if (val('github')) setGithub(val('github')!)
           if (val('linkedin')) setLinkedin(val('linkedin')!)
           if (val('website')) setWebsite(val('website')!)
           if (val('devpost')) setDevpost(val('devpost')!)
@@ -61,69 +70,72 @@ export function AboutYouCard({ profile }: { profile: Profile }) {
 
   return (
     <Card>
-      <form onSubmit={submit} noValidate className="space-y-4">
+      <form onSubmit={submit} noValidate>
         <div>
-          <h2 className="text-h3 font-semibold">About you</h2>
-          <p className="text-body-sm text-muted">
+          <h2 className="text-h3 font-semibold text-text">About you</h2>
+          <p className="mt-1 text-body-sm text-muted">
             People in your workspaces see this when they open your profile.
           </p>
         </div>
-        <div className="space-y-1">
-          <label htmlFor="bio" className="block text-body-sm font-medium text-muted">
-            Bio
-          </label>
-          <textarea
-            id="bio"
-            value={bio}
-            maxLength={280}
-            rows={3}
-            onChange={(e) => setBio(e.target.value)}
-            placeholder="Final-year CS student · loves robotics and hackathons"
-            className="w-full resize-y rounded-[12px] border border-hairline bg-surface-raised px-3.5 py-2.5 text-body outline-none placeholder:text-muted/70 focus-visible:border-primary/60"
+
+        <div className="mt-6 flex flex-col gap-5">
+          <div>
+            <label htmlFor="bio" className="mb-2 block text-body-sm font-medium text-muted">
+              Bio
+            </label>
+            <textarea
+              id="bio"
+              value={bio}
+              maxLength={280}
+              rows={3}
+              onChange={(e) => setBio(e.target.value)}
+              placeholder="Final-year CS student · loves robotics and hackathons"
+              className="w-full min-h-[96px] resize-y rounded-xl border border-border bg-surface px-3 py-2 text-body text-text placeholder:text-muted transition-colors outline-none hover:border-border-hover focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20"
+            />
+            <p className="mt-1.5 text-right text-caption text-muted">{bio.length}/280</p>
+          </div>
+          <TextField
+            label="Skills"
+            placeholder="react, ui design, ml, robotics"
+            value={skills}
+            onChange={(e) => setSkills(e.target.value)}
           />
-          <p className="text-right text-caption text-muted">{bio.length}/280</p>
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-3 sm:gap-4">
+            <TextField
+              label="Devpost Profile"
+              placeholder="username or devpost.com/…"
+              value={devpost}
+              error={errors.devpost}
+              onChange={(e) => setDevpost(e.target.value)}
+            />
+            <TextField
+              label="LinkedIn"
+              placeholder="linkedin.com/in/…"
+              value={linkedin}
+              error={errors.linkedin}
+              onChange={(e) => setLinkedin(e.target.value)}
+            />
+            <TextField
+              label="Personal Website"
+              placeholder="yourname.dev"
+              value={website}
+              error={errors.website}
+              onChange={(e) => setWebsite(e.target.value)}
+            />
+          </div>
         </div>
-        <TextField
-          label="Skills"
-          hint="Up to 12, separated by commas. Shown in the team finder."
-          placeholder="react, ui design, ml, robotics"
-          value={skills}
-          onChange={(e) => setSkills(e.target.value)}
-        />
-        <div className="grid gap-3 sm:grid-cols-2">
-          <TextField
-            label="GitHub"
-            placeholder="username or github.com/…"
-            value={github}
-            error={errors.github}
-            onChange={(e) => setGithub(e.target.value)}
-          />
-          <TextField
-            label="LinkedIn"
-            placeholder="linkedin.com/in/…"
-            value={linkedin}
-            error={errors.linkedin}
-            onChange={(e) => setLinkedin(e.target.value)}
-          />
-          <TextField
-            label="Website"
-            placeholder="yourname.dev"
-            value={website}
-            error={errors.website}
-            onChange={(e) => setWebsite(e.target.value)}
-          />
-          <TextField
-            label="Devpost"
-            placeholder="username or devpost.com/…"
-            value={devpost}
-            error={errors.devpost}
-            onChange={(e) => setDevpost(e.target.value)}
-          />
+
+        {update.error ? (
+          <Alert tone="danger" className="mt-5">
+            {update.error.message}
+          </Alert>
+        ) : null}
+
+        <div className="mt-6 flex justify-start">
+          <Button type="submit" disabled={!hasChanges} loading={update.isPending}>
+            Save
+          </Button>
         </div>
-        {update.error ? <Alert tone="danger">{update.error.message}</Alert> : null}
-        <Button type="submit" loading={update.isPending}>
-          Save about you
-        </Button>
       </form>
     </Card>
   )

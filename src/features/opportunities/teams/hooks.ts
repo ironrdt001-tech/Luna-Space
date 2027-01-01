@@ -3,7 +3,8 @@ import { useEffect } from 'react'
 import { useAuth } from '@/features/auth'
 import { useCurrentWorkspace } from '@/features/workspace'
 import { toAppError } from '@/lib/errors'
-import { requireSupabase } from '@/lib/supabase'
+import { LOCAL_MODE } from '@/lib/local-backend'
+import { isExtraTablesReady, requireSupabase } from '@/lib/supabase'
 
 export type TeamPostKind = 'seeking_team' | 'seeking_members'
 
@@ -104,6 +105,7 @@ export function useTeamPostsRealtime() {
   const qc = useQueryClient()
   const { workspaceId } = useCurrentWorkspace()
   useEffect(() => {
+    if (!LOCAL_MODE && !isExtraTablesReady()) return
     const client = db()
     const channel = client
       .channel(`team-posts:${workspaceId}:${crypto.randomUUID()}`)

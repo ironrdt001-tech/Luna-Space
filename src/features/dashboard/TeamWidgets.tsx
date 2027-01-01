@@ -1,102 +1,184 @@
 import { useQuery } from '@tanstack/react-query'
-import { CalendarCheck, CheckCheck, Flame, Send, UserPlus } from 'lucide-react'
-import { Link } from 'react-router'
+import { CalendarCheck, CheckCheck, Flame, Plus, Send } from 'lucide-react'
+import { useMemo, useState } from 'react'
+import { useNavigate } from 'react-router'
+import { Avatar } from '@/components/ui/Avatar'
+import { Button } from '@/components/ui/Button'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { useAuth } from '@/features/auth'
-import { ProfileCard, useViewerTimeZone } from '@/features/profile'
-import { useCurrentWorkspace, useMembers } from '@/features/workspace'
+import { useMyProfile, useViewerTimeZone } from '@/features/profile'
+import { useCurrentWorkspace, useMembers, type Member } from '@/features/workspace'
 import { toAppError } from '@/lib/errors'
 import { requireSupabase } from '@/lib/supabase'
 import { weekStartInstant, weekStreak } from './recap'
 
-/** Who's in the workspace and what each person is working on right now (ADR 0019). */
+const MAX_VISIBLE_AVATARS = 6
+
+/** Who's in the workspace (ADR 0019): compact avatar row + single invite flow. */
 export function TeamCard() {
   const { user } = useAuth()
-  const { workspaceId } = useCurrentWorkspace()
-  const members = useMembers(workspaceId)
-  const working = useQuery({
-    queryKey: ['dashboard', 'working-on', workspaceId],
-    refetchInterval: 60_000,
-    queryFn: async () => {
-      const { data, error } = await requireSupabase()
-        .from('tasks')
-        .select('id, title, assignee_id, project_id, updated_at')
-        .eq('status', 'in_progress')
-        .is('deleted_at', null)
-        .not('assignee_id', 'is', null)
-        .order('updated_at', { ascending: false })
-        .limit(200)
-      if (error) throw toAppError(error)
-      return data
-    },
-  })
-  const others = members.data?.filter((m) => m.userId !== user?.id) ?? []
+  const ws = useCurrentWorkspace()
+  const myProfile = useMyProfile()
+  const membersQuery = useMembers(ws.workspaceId)
+  const navigate = useNavigate()
+  const [selectedId, setSelectedId] = useState<string | null>(null)
+
+  const orderedMembers = useMemo<Member[]>(() => {
+    const raw = membersQuery.data ?? []
+    const hasMe = user ? raw.some((m) => m.userId === user.id) : true
+
+    const fallbackMe: Member | null =
+      user && !hasMe
+        ? {
+            userId: user.id,
+            seat: 1,
+            role: ws.role,
+            joinedAt: user.created_at ?? new Date().toISOString(),
+            displayName:
+              myProfile.data?.display_name ??
+              (user.user_metadata?.full_name as string | undefined) ??
+              user.email?.split('@')[0] ??
+              'You',
+            avatarPath: myProfile.data?.avatar_path ?? null,
+          }
+        : null
+
+    const combined = fallbackMe ? [fallbackMe, ...raw] : [...raw]
+    if (!user) return combined
+
+    // Put the current user first, then remaining members in seat/join order.
+    const me = combined.find((m) => m.userId === user.id)
+    const others = combined.filter((m) => m.userId !== user.id)
+    return me ? [me, ...others] : combined
+  }, [membersQuery.data, user, ws.role, myProfile.data])
+
+  const totalCount = orderedMembers.length
+  const isSolo = totalCount <= 1
+  const visibleMembers = orderedMembers.slice(0, MAX_VISIBLE_AVATARS)
+  const overflowCount = Math.max(0, totalCount - MAX_VISIBLE_AVATARS)
+  const selectedMember = orderedMembers.find((m) => m.userId === selectedId) ?? null
+
+  const openInvite = () => {
+    void navigate('/settings/workspace')
+  }
 
   return (
-    <section aria-labelledby="team-title" className="panel space-y-3 p-5" data-testid="team-card">
-      <div className="flex items-center justify-between">
-        <h2 id="team-title" className="text-body font-medium">
-          Your team
-        </h2>
-        <Link
-          to="/settings/workspace"
-          className="icon-btn size-8"
-          aria-label="Workspace members and invites"
-        >
-          <UserPlus className="size-4" strokeWidth={1.75} aria-hidden />
-        </Link>
+    <section
+      aria-labelledby="team-title"
+      className="panel space-y-3.5 p-5"
+      data-testid="team-card"
+    >
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2">
+          <h2 id="team-title" className="text-body font-semibold text-text">
+            Your team
+          </h2>
+          <span
+            className="inline-flex h-[22px] min-w-[22px] items-center justify-center rounded-full border border-btn-primary/30 bg-btn-primary/15 px-1.5 text-[11px] font-semibold text-btn-primary"
+            aria-label={`${totalCount} ${totalCount === 1 ? 'member' : 'members'}`}
+          >
+            {totalCount}
+          </span>
+        </div>
+
+        {!isSolo ? (
+          <button
+            type="button"
+            onClick={openInvite}
+            className="inline-flex min-h-[44px] items-center rounded-lg px-2.5 text-body-sm font-medium text-btn-primary transition-colors hover:bg-hairline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          >
+            Invite
+          </button>
+        ) : null}
       </div>
-      {members.isPending ? (
-        <div className="space-y-2">
-          <Skeleton className="h-9 w-full" />
-          <Skeleton className="h-9 w-4/5" />
+
+      {membersQuery.isPending && orderedMembers.length === 0 ? (
+        <div className="flex items-center gap-3">
+          <Skeleton className="size-11 rounded-full" />
+          <Skeleton className="size-11 rounded-full" />
         </div>
       ) : (
         <>
-          <ul className="space-y-2.5">
-            {members.data?.map((m) => {
-              const task = working.data?.find((t) => t.assignee_id === m.userId)
+          <ul
+            aria-label="Team members"
+            className="flex flex-wrap items-start gap-3"
+          >
+            {visibleMembers.map((m) => {
+              const isMe = m.userId === user?.id
+              const roleLabel = m.role === 'owner' ? 'Owner' : 'Member'
+              const isSelected = selectedId === m.userId
               return (
-                <li key={m.userId} className="flex items-center gap-3">
-                  <span
-                    className="btn-primary grid size-9 shrink-0 place-items-center rounded-full text-body-sm font-semibold"
-                    aria-hidden
+                <li key={m.userId} className="group relative flex flex-col items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedId((prev) => (prev === m.userId ? null : m.userId))}
+                    onBlur={() => setSelectedId((prev) => (prev === m.userId ? null : prev))}
+                    title={`${m.displayName} · ${roleLabel}`}
+                    aria-label={`${m.displayName}${isMe ? ' (You)' : ''}, ${roleLabel}`}
+                    aria-expanded={isSelected}
+                    className="inline-flex size-11 items-center justify-center rounded-full transition-transform duration-150 hover:scale-[1.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
                   >
-                    {m.displayName.slice(0, 1).toUpperCase()}
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-body-sm font-medium">
-                      <ProfileCard userId={m.userId} label={m.displayName}>
-                        {m.userId === user?.id ? `${m.displayName} (you)` : m.displayName}
-                      </ProfileCard>
-                    </span>
-                    <span className="block truncate text-caption text-muted">
-                      {task ? (
-                        <>
-                          Working on{' '}
-                          <Link
-                            to={task.project_id ? `/projects/${task.project_id}/board` : '/tasks'}
-                            className="text-text hover:underline"
-                          >
-                            {task.title}
-                          </Link>
-                        </>
-                      ) : (
-                        'Nothing in progress'
-                      )}
-                    </span>
+                    <Avatar src={m.avatarPath} name={m.displayName} size="md" />
+                  </button>
+                  {isMe ? (
+                    <span className="text-[11px] font-medium leading-none text-muted">You</span>
+                  ) : null}
+                  <span
+                    role="tooltip"
+                    className={`pointer-events-none absolute bottom-full left-1/2 z-20 mb-2 -translate-x-1/2 whitespace-nowrap rounded-lg border border-border bg-surface-raised px-2.5 py-1.5 text-caption shadow-md transition-opacity duration-150 ${
+                      isSelected
+                        ? 'opacity-100'
+                        : 'opacity-0 group-hover:opacity-100 group-focus-within:opacity-100'
+                    }`}
+                  >
+                    <span className="font-medium text-text">{m.displayName}</span>
+                    <span className="text-muted"> · {roleLabel}</span>
                   </span>
                 </li>
               )
             })}
+
+            {overflowCount > 0 ? (
+              <li className="flex flex-col items-center gap-1">
+                <span
+                  aria-label={`${overflowCount} more teammates`}
+                  title={orderedMembers
+                    .slice(MAX_VISIBLE_AVATARS)
+                    .map((m) => m.displayName)
+                    .join(', ')}
+                  className="inline-flex size-11 items-center justify-center rounded-full border border-border bg-surface-raised text-caption font-semibold text-text-secondary"
+                >
+                  +{overflowCount}
+                </span>
+              </li>
+            ) : null}
+
+            <li className="flex flex-col items-center gap-1">
+              <button
+                type="button"
+                onClick={openInvite}
+                aria-label="Invite a teammate"
+                title="Invite a teammate"
+                className="inline-flex size-11 items-center justify-center rounded-full border border-dashed border-border-strong text-muted transition-colors duration-150 hover:border-btn-primary hover:text-btn-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+              >
+                <Plus className="size-4" aria-hidden />
+              </button>
+            </li>
           </ul>
-          {others.length === 0 ? (
-            <Link
-              to="/settings/workspace"
-              className="inline-flex items-center gap-2 text-body-sm text-muted hover:text-text"
-            >
-              <UserPlus className="size-4" strokeWidth={1.75} aria-hidden /> Invite your friends
-            </Link>
+
+          {selectedMember ? (
+            <p className="sr-only" aria-live="polite">
+              {selectedMember.displayName}, {selectedMember.role === 'owner' ? 'Owner' : 'Member'}
+            </p>
+          ) : null}
+
+          {isSolo ? (
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+              <p className="text-body-sm text-muted">It&apos;s just you so far.</p>
+              <Button variant="secondary" size="md" onClick={openInvite}>
+                Invite a teammate
+              </Button>
+            </div>
           ) : null}
         </>
       )}

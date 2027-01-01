@@ -107,3 +107,90 @@ export async function subscribeThisDevice(): Promise<{
     throw new Error('The browser returned an incomplete subscription.')
   return { endpoint: json.endpoint, p256dh: json.keys.p256dh, auth: json.keys.auth }
 }
+
+/**
+ * Requests browser Notification permission on user gesture, registers `/sw.js`,
+ * and returns a Web Push subscription JSON (supports Firefox/Chrome on localhost & HTTPS).
+ */
+export async function enableRadarWebPush(): Promise<Record<string, unknown>> {
+  if (typeof window === 'undefined' || !('Notification' in window)) {
+    throw new Error('Browser notifications are not supported on this device.')
+  }
+  const permission = await Notification.requestPermission()
+  if (permission !== 'granted') {
+    throw new Error('Notification permission was denied.')
+  }
+
+  let subscriptionJson: Record<string, unknown> = {
+    endpoint: `https://local.sw/${location.hostname}`,
+    userAgent: navigator.userAgent,
+  }
+
+  if ('serviceWorker' in navigator) {
+    const reg =
+      (await navigator.serviceWorker.getRegistration('/')) ??
+      (await navigator.serviceWorker.register('/sw.js', { scope: '/' }))
+
+    if ('PushManager' in window && !LOCAL_MODE) {
+      try {
+        await navigator.serviceWorker.ready
+        const sub =
+          (await reg.pushManager.getSubscription()) ??
+          (await reg.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: keyToBytes(VAPID_PUBLIC_KEY),
+          }))
+        const json = sub.toJSON()
+        if (json.endpoint) {
+          subscriptionJson = { ...json, userAgent: navigator.userAgent }
+        }
+      } catch {
+        // Keep local SW registration fallback if push service is unreachable.
+      }
+    }
+  }
+
+  return subscriptionJson
+}
+
+/**
+ * Displays a persistent OS notification via the registered Service Worker (`registration.showNotification`),
+ * falling back to `new Notification()` if the SW isn't active yet.
+ */
+export async function showRadarOSNotification(opts: {
+  title: string
+  body: string
+  url?: string
+  tag?: string
+}): Promise<boolean> {
+  if (typeof window === 'undefined' || !('Notification' in window)) return false
+  if (Notification.permission !== 'granted') return false
+
+  const targetUrl = opts.url || '/hackathons'
+  if ('serviceWorker' in navigator) {
+    try {
+      const reg =
+        (await navigator.serviceWorker.getRegistration('/')) ??
+        (await navigator.serviceWorker.register('/sw.js', { scope: '/' }))
+      if (reg && typeof reg.showNotification === 'function') {
+        await reg.showNotification(opts.title, {
+          body: opts.body,
+          tag: opts.tag,
+          icon: '/icons/icon-192.png',
+          badge: '/icons/badge-72.png',
+          data: { url: targetUrl },
+        })
+        return true
+      }
+    } catch {
+      // Fall back to direct Notification constructor below.
+    }
+  }
+
+  new Notification(opts.title, {
+    body: opts.body,
+    tag: opts.tag,
+    icon: '/icons/icon-192.png',
+  })
+  return true
+}

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" fill="none">
+  <defs>
+    <linearGradient id="luna-gold" x1="4" y1="3" x2="27" y2="29" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f7e6c4"/>
+      <stop offset="52%" stop-color="#e7bd64"/>
+      <stop offset="100%" stop-color="#a56e36"/>
+    </linearGradient>
+  </defs>
+  <path d="M23.6 20.8A11.2 11.2 0 0 1 11.2 8.4a11.2 11.2 0 0 1 2.2-6.7A13 13 0 1 0 30.3 18.6a11.2 11.2 0 0 1-6.7 2.2Z" fill="url(#luna-gold)"/>
+</svg>

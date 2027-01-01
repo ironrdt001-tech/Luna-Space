@@ -1,13 +1,15 @@
-import { Lock, Plus } from 'lucide-react'
+import { Lock } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { EmptyState } from '@/components/patterns/EmptyState'
+import { PageHeader } from '@/components/patterns/PageHeader'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Alert } from '@/components/ui/Card'
 import { Dialog } from '@/components/ui/Dialog'
 import { SelectField, TextField } from '@/components/ui/Field'
 import { SkeletonList } from '@/components/ui/Skeleton'
+import { Switch } from '@/components/ui/Switch'
 import { ProgressRing, ProjectCover, StageTrack } from '../components/ProjectVisuals'
 import { useToast } from '@/components/ui/Toast'
 import { formatDateOnly } from '@/lib/dates'
@@ -24,20 +26,20 @@ import { useCreateProject, useProjects, useTaskProgress } from '../hooks'
 export function ProjectListPage() {
   const { data, isPending, error, refetch } = useProjects()
   const progress = useTaskProgress()
+  const navigate = useNavigate()
   const [creating, setCreating] = useState(false)
   const done = (s: ProjectStage) => s === 'completed' || s === 'archived'
   const sorted = data ? [...data].sort((a, b) => Number(done(a.stage)) - Number(done(b.stage))) : []
+  const isEmpty = !isPending && !error && sorted.length === 0
 
   return (
     <section aria-labelledby="projects-title" className="space-y-4">
-      <div className="flex flex-wrap items-center gap-3">
-        <h1 id="projects-title" className="flex-1 font-display text-h1">
-          Projects
-        </h1>
-        <Button icon={<Plus className="size-4" aria-hidden />} onClick={() => setCreating(true)}>
-          New project
-        </Button>
-      </div>
+      <PageHeader
+        id="projects-title"
+        title="Projects"
+        isEmpty={isEmpty}
+        createAction={{ label: 'New project', onClick: () => setCreating(true) }}
+      />
 
       {isPending ? (
         <div className="grid gap-3 md:grid-cols-2">
@@ -54,26 +56,40 @@ export function ProjectListPage() {
       ) : sorted.length === 0 ? (
         <EmptyState
           title="No projects yet"
-          action={<Button onClick={() => setCreating(true)}>Create a project</Button>}
+          primaryAction={
+            <Button onClick={() => setCreating(true)}>Create your first project</Button>
+          }
+          secondaryAction={
+            <Button
+              variant="secondary"
+              onClick={() => void navigate('/opportunities?view=hackathons')}
+            >
+              Browse hackathons
+            </Button>
+          }
         >
-          Start a project room, or convert an opportunity you&apos;re taking part in.
+          Start a project room, or turn a hackathon you&apos;re joining into one.
         </EmptyState>
       ) : (
         <ul className="grid gap-3 md:grid-cols-2" data-testid="project-list">
           {sorted.map((p) => (
             <li key={p.id}>
               <Link to={`/projects/${p.id}`} className="panel block overflow-hidden p-0">
-                <ProjectCover name={p.name} className="h-20" />
+                <div className="relative overflow-hidden rounded-t-[inherit]">
+                  <ProjectCover name={p.name} className="h-24" />
+                  <div className="absolute bottom-3 right-4 z-10">
+                    <StageTrack stage={p.stage} compact />
+                  </div>
+                </div>
                 <div className="relative px-5 pb-5">
                   <div className="-mt-7 mb-2 flex items-end justify-between gap-2">
-                    <span className="rounded-full bg-[var(--color-surface)] p-1">
+                    <div className="relative z-10 inline-flex items-center justify-center rounded-full bg-[#15171D] border border-border p-1 shadow-md">
                       <ProgressRing
                         done={progress.data?.get(p.id)?.done ?? 0}
                         total={progress.data?.get(p.id)?.total ?? 0}
-                        size={50}
+                        size={52}
                       />
-                    </span>
-                    <StageTrack stage={p.stage} compact />
+                    </div>
                   </div>
                   <div className="flex items-start gap-2">
                     <h2 className="flex-1 text-h3 font-semibold">{p.name}</h2>
@@ -161,15 +177,11 @@ function CreateProjectDialog({
           onChange={(e) => setCategory(e.target.value as ProjectCategory)}
           options={Object.entries(CATEGORY_LABELS).map(([value, label]) => ({ value, label }))}
         />
-        <label className="flex items-center gap-2 text-body-sm">
-          <input
-            type="checkbox"
-            checked={isPrivate}
-            onChange={(e) => setPrivate(e.target.checked)}
-            className="size-4 accent-[var(--color-primary)]"
-          />
-          Private (only you can see it)
-        </label>
+        <Switch
+          checked={isPrivate}
+          onCheckedChange={setPrivate}
+          label="Private (only you can see it)"
+        />
         <div className="flex justify-end gap-2">
           <Button variant="ghost" onClick={() => onOpenChange(false)}>
             Cancel

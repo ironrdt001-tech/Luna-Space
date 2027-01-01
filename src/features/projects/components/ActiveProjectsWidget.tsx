@@ -1,7 +1,9 @@
-import { SkeletonList } from '@/components/ui/Skeleton'
 import { useQuery } from '@tanstack/react-query'
 import { ArrowRight } from 'lucide-react'
+import { useEffect } from 'react'
 import { Link } from 'react-router'
+import { Button } from '@/components/ui/Button'
+import { SkeletonList } from '@/components/ui/Skeleton'
 import { formatDateOnly } from '@/lib/dates'
 import { toAppError } from '@/lib/errors'
 import { requireSupabase } from '@/lib/supabase'
@@ -39,6 +41,13 @@ export function ActiveProjectsWidget({
 }) {
   const projects = useProjects()
   const counts = useOpenTaskCounts()
+
+  useEffect(() => {
+    if (projects.error) {
+      console.error('[Luna] Failed to load active projects:', projects.error)
+    }
+  }, [projects.error])
+
   const active = (projects.data ?? [])
     .filter((p) => p.stage !== 'archived' && p.stage !== 'completed')
     .filter((p) => !mine || p.owner_id === userId)
@@ -57,11 +66,26 @@ export function ActiveProjectsWidget({
       {projects.isPending ? (
         <SkeletonList label="Loading projects" variant="line" rows={3} />
       ) : projects.error ? (
-        <p className="text-body-sm text-danger">Couldn&apos;t load projects.</p>
+        <div className="space-y-3 py-1" role="alert">
+          <p className="text-body-sm text-muted">Couldn&apos;t load your projects.</p>
+          <Button
+            size="sm"
+            variant="secondary"
+            loading={projects.isFetching}
+            onClick={() => void projects.refetch()}
+          >
+            Try again
+          </Button>
+        </div>
       ) : active.length === 0 ? (
-        <p className="text-body-sm text-muted">
-          No active projects. Turn an opportunity into a project to start one.
-        </p>
+        <div className="space-y-3 py-1">
+          <p className="text-body-sm text-muted">No projects yet.</p>
+          <Link to="/projects" className="inline-block">
+            <Button size="sm" variant="secondary">
+              Create a project
+            </Button>
+          </Link>
+        </div>
       ) : (
         <ul className="space-y-2.5" data-testid="active-projects">
           {active.map((p) => {

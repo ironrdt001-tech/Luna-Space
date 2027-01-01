@@ -26,7 +26,7 @@ test.describe('profiles, stickers, polls and the team finder (ADR 0021)', () => 
     await a.getByLabel('LinkedIn').fill('linkedin.com/in/ana-dev')
     await a.getByLabel('Website').fill('ana.dev')
     await a.getByLabel('Devpost').fill('@ana_dev')
-    await a.getByRole('button', { name: 'Save about you' }).click()
+    await a.getByRole('button', { name: 'Save', exact: true }).click()
     await expect(a.getByText('Profile updated')).toBeVisible()
 
     // Ben opens Ana's card from the team card on Home.

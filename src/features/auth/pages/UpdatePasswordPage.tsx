@@ -4,9 +4,9 @@ import { useForm } from 'react-hook-form'
 import { Navigate, useNavigate } from 'react-router'
 import { Button } from '@/components/ui/Button'
 import { Alert } from '@/components/ui/Card'
-import { TextField } from '@/components/ui/Field'
 import { requireSupabase } from '@/lib/supabase'
 import { useAuth } from '../AuthProvider'
+import { PasswordField } from '../PasswordField'
 import { newPasswordSchema, type NewPasswordValues } from '../schemas'
 
 export function UpdatePasswordPage() {
@@ -29,18 +29,16 @@ export function UpdatePasswordPage() {
 
   return (
     <form onSubmit={onSubmit} className="space-y-4" noValidate>
-      <h1 className="font-display text-h1">Choose a new password</h1>
+      <h1 className="font-sans text-h1">Choose a new password</h1>
       {error ? <Alert tone="danger">{error}</Alert> : null}
-      <TextField
+      <PasswordField
         label="New password"
-        type="password"
         autoComplete="new-password"
         error={form.formState.errors.password?.message}
         {...form.register('password')}
       />
-      <TextField
+      <PasswordField
         label="Repeat new password"
-        type="password"
         autoComplete="new-password"
         error={form.formState.errors.confirm?.message}
         {...form.register('confirm')}

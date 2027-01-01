@@ -1,12 +1,14 @@
 import { SkeletonList } from '@/components/ui/Skeleton'
-import { ArrowLeft, Lock, Pin, PinOff, Plus, Search, Trash2, Users } from 'lucide-react'
+import { ArrowLeft, Lock, Pin, PinOff, Trash2, Users } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { EmptyState } from '@/components/patterns/EmptyState'
+import { PageHeader } from '@/components/patterns/PageHeader'
 import { Button } from '@/components/ui/Button'
 import { Alert } from '@/components/ui/Card'
 import { Dialog } from '@/components/ui/Dialog'
 import { PageSpinner } from '@/components/ui/Spinner'
+import { SearchInput } from '@/components/ui/SearchInput'
 import { useToast } from '@/components/ui/Toast'
 import { useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '@/features/auth'
@@ -28,13 +30,20 @@ import { toggleTask } from './tasks'
 
 /** /notes and /notes/:id — the shared notepad (FR-VAULT-02, 05, 06). */
 export function NotesPage() {
-  const { id = null } = useParams()
+  const { id: rawId } = useParams()
+  const id = rawId && rawId !== 'undefined' && rawId !== 'null' ? rawId : null
   const qc = useQueryClient()
   const [q, setQ] = useState('')
   const notes = useNotes(q)
   const create = useCreateNote()
   const navigate = useNavigate()
   const tz = useViewerTimeZone()
+
+  useEffect(() => {
+    if (rawId === 'undefined' || rawId === 'null') {
+      void navigate('/notes', { replace: true })
+    }
+  }, [rawId, navigate])
 
   const onRemoteChange = useCallback(
     (changed: string) => void qc.invalidateQueries({ queryKey: noteKeys.one(changed) }),
@@ -43,98 +52,107 @@ export function NotesPage() {
   useNotesRealtime(onRemoteChange)
 
   const newNote = () =>
-    create.mutate({}, { onSuccess: (newId) => void navigate(`/notes/${newId}`) })
+    create.mutate(
+      {},
+      {
+        onSuccess: (newId) => {
+          if (newId) void navigate(`/notes/${newId}`)
+          else void navigate('/notes')
+        },
+      },
+    )
+
+  const isEmpty = !q && !notes.isPending && !notes.error && notes.data.length === 0
 
   return (
     <section aria-labelledby="notes-title" className="space-y-5">
-      <div className={`flex flex-wrap items-center gap-3 ${id ? 'hidden lg:flex' : ''}`}>
-        <h1 id="notes-title" className="flex-1 text-h1">
-          Notes
-        </h1>
-        <Button
-          icon={<Plus className="size-4" aria-hidden />}
-          loading={create.isPending}
-          onClick={newNote}
-        >
-          New note
-        </Button>
-      </div>
+      <PageHeader
+        id="notes-title"
+        title="Notes"
+        isEmpty={isEmpty}
+        createAction={{ label: 'New note', onClick: newNote, loading: create.isPending }}
+        className={id ? 'hidden lg:flex' : ''}
+      />
 
-      <div className="grid gap-4 lg:grid-cols-[19rem_minmax(0,1fr)]">
-        <aside className={`space-y-3 ${id ? 'hidden lg:block' : ''}`}>
-          <label className="relative block">
-            <span className="sr-only">Search notes</span>
-            <Search
-              className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted"
-              aria-hidden
-            />
-            <input
-              type="search"
+      {isEmpty && !id ? (
+        <div className="panel panel-glow">
+          <EmptyState
+            title="Your shared notepad"
+            primaryAction={
+              <Button loading={create.isPending} onClick={newNote}>
+                Create your first note
+              </Button>
+            }
+          >
+            Jot down ideas, plans and meeting notes. Shared notes update live for your whole team.
+          </EmptyState>
+        </div>
+      ) : (
+        <div className="grid gap-4 lg:grid-cols-[19rem_minmax(0,1fr)]">
+          <aside className={`space-y-3 ${id ? 'hidden lg:block' : ''}`}>
+            <SearchInput
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder="Search notes"
-              className="w-full rounded-full border border-border bg-surface py-2 pr-4 pl-10 text-body-sm placeholder:text-muted/70"
+              className="!h-10 text-body-sm"
             />
-          </label>
-          {notes.isPending ? (
-            <SkeletonList label="Loading notes" variant="card" rows={3} />
-          ) : notes.error ? (
-            <Alert tone="danger">Couldn&apos;t load notes.</Alert>
-          ) : notes.data.length === 0 ? (
-            <p className="panel p-5 text-body-sm text-muted">
-              {q
-                ? 'No notes match that search.'
-                : 'No notes yet. Start one for ideas, plans or meeting notes.'}
-            </p>
-          ) : (
-            <ul className="space-y-2" data-testid="note-list">
-              {notes.data.map((n) => (
-                <li key={n.id}>
-                  <Link
-                    to={`/notes/${n.id}`}
-                    aria-current={n.id === id ? 'page' : undefined}
-                    className={`panel block p-4 transition-colors ${n.id === id ? 'nav-active' : 'hover:border-border'}`}
-                  >
-                    <span className="flex items-center gap-1.5">
-                      {n.pinned ? (
-                        <Pin className="size-3.5 shrink-0 text-highlight" aria-label="Pinned" />
-                      ) : null}
-                      <span className="flex-1 truncate font-medium">{n.title}</span>
-                      {n.visibility === 'private' ? (
-                        <Lock className="size-3.5 text-muted" aria-label="Private" />
-                      ) : null}
-                    </span>
-                    <span className="mt-1 line-clamp-2 block text-body-sm text-muted">
-                      {n.body_md
-                        .replace(/\[( |x|X)\]/g, '')
-                        .replace(/[#*`>\-[\]]/g, '')
-                        .trim() || 'Empty note'}
-                    </span>
-                    <span className="mt-1.5 block text-caption text-muted">
-                      {formatDateTime(n.updated_at, tz)}
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
-        </aside>
+            {notes.isPending ? (
+              <SkeletonList label="Loading notes" variant="card" rows={3} />
+            ) : notes.error ? (
+              <Alert tone="danger">Couldn&apos;t load notes.</Alert>
+            ) : notes.data.length === 0 ? (
+              <p className="panel p-5 text-body-sm text-muted">
+                {q
+                  ? 'No notes match that search.'
+                  : 'No notes yet. Start one for ideas, plans or meeting notes.'}
+              </p>
+            ) : (
+              <ul className="space-y-2" data-testid="note-list">
+                {notes.data.map((n) => (
+                  <li key={n.id}>
+                    <Link
+                      to={`/notes/${n.id}`}
+                      aria-current={n.id === id ? 'page' : undefined}
+                      className={`panel block p-4 transition-colors ${n.id === id ? 'nav-active' : 'hover:border-border'}`}
+                    >
+                      <span className="flex items-center gap-1.5">
+                        {n.pinned ? (
+                          <Pin className="size-3.5 shrink-0 text-highlight" aria-label="Pinned" />
+                        ) : null}
+                        <span className="flex-1 truncate font-medium">{n.title}</span>
+                        {n.visibility === 'private' ? (
+                          <Lock className="size-3.5 text-muted" aria-label="Private" />
+                        ) : null}
+                      </span>
+                      <span className="mt-1 line-clamp-2 block text-body-sm text-muted">
+                        {n.body_md
+                          .replace(/\[( |x|X)\]/g, '')
+                          .replace(/[#*`>\-[\]]/g, '')
+                          .trim() || 'Empty note'}
+                      </span>
+                      <span className="mt-1.5 block text-caption text-muted">
+                        {formatDateTime(n.updated_at, tz)}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </aside>
 
-        <div className={id ? '' : 'hidden lg:block'}>
-          {id ? (
-            <NoteEditor key={id} id={id} />
-          ) : (
-            <div className="panel panel-glow">
-              <EmptyState
-                title="Your shared notepad"
-                action={<Button onClick={newNote}>Start a note</Button>}
-              >
-                Jot down ideas, plans and meeting notes. Shared notes update live for both of you.
-              </EmptyState>
-            </div>
-          )}
+          <div className={id ? '' : 'hidden lg:block'}>
+            {id ? (
+              <NoteEditor key={id} id={id} />
+            ) : (
+              <div className="panel panel-glow">
+                <EmptyState title="Your shared notepad">
+                  Pick a note from the list, or create a new one.
+                </EmptyState>
+              </div>
+            )}
+          </div>
         </div>
-      </div>
+      )}
     </section>
   )
 }
@@ -364,7 +382,7 @@ function NoteForm({ id, note: n }: { id: string; note: Note }) {
           maxLength={200000}
           onChange={(e) => edit({ body: e.target.value })}
           placeholder={'Write here. Markdown works: # heading, **bold**, - list, - [ ] to-do'}
-          className="min-h-[55dvh] w-full resize-y rounded-[14px] border border-hairline bg-transparent p-4 font-mono text-body-sm leading-6 outline-none focus-visible:border-primary/50"
+          className="min-h-[55dvh] w-full resize-y rounded-[14px] border border-hairline bg-transparent p-4 font-sans text-body-sm leading-6 outline-none focus-visible:border-primary/50"
         />
       ) : (
         <div

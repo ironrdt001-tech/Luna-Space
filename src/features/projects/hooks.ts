@@ -1,9 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useAuth } from '@/features/auth'
 import { useCurrentWorkspace } from '@/features/workspace'
 import { toAppError } from '@/lib/errors'
-import { requireSupabase } from '@/lib/supabase'
+import { LOCAL_MODE } from '@/lib/local-backend'
+import { isExtraTablesReady, requireSupabase } from '@/lib/supabase'
 import {
   addChecklistItem,
   addComment,
@@ -16,10 +17,12 @@ import {
   listChecklists,
   listComments,
   listFiles,
+  listMyCompletedTasks,
   listMyTasks,
   listProjectActivity,
   listProjects,
   listProjectTasks,
+  listWorkspaceTasks,
   listTemplates,
   projectForOpportunity,
   saveChecklistAsTemplate,
@@ -34,7 +37,7 @@ import {
   type TaskPatch,
 } from './api'
 import type { Task } from './model'
-import { useRoom } from './room'
+import { useOptionalRoom, useRoom } from './room'
 
 export const projectKeys = {
   all: ['projects'] as const,
@@ -43,6 +46,7 @@ export const projectKeys = {
   forOpportunity: (oppId: string) => ['projects', 'for-opp', oppId] as const,
   tasks: (id: string) => ['projects', 'tasks', id] as const,
   myTasks: () => ['projects', 'my-tasks'] as const,
+  myCompletedTasks: () => ['projects', 'my-completed-tasks'] as const,
   comments: (taskId: string) => ['projects', 'comments', taskId] as const,
   files: (id: string) => ['projects', 'files', id] as const,
   checklists: (id: string) => ['projects', 'checklists', id] as const,
@@ -112,6 +116,18 @@ export function useMyTasks() {
   return useQuery({ queryKey: projectKeys.myTasks(), queryFn: () => listMyTasks(user!.id) })
 }
 
+export function useMyCompletedTasks() {
+  const { user } = useAuth()
+  return useQuery({
+    queryKey: projectKeys.myCompletedTasks(),
+    queryFn: () => listMyCompletedTasks(user!.id),
+  })
+}
+
+export function useWorkspaceTasks() {
+  return useQuery({ queryKey: ['projects', 'workspace-tasks'], queryFn: listWorkspaceTasks })
+}
+
 interface CreateTaskArgs {
   title: string
   status?: Task['status']
@@ -126,7 +142,9 @@ interface CreateTaskArgs {
 export function useCreateTask(projectId: string) {
   const qc = useQueryClient()
   const { user } = useAuth()
-  const { workspaceId } = useRoom()
+  const room = useOptionalRoom()
+  const { workspaceId: currentWsId } = useCurrentWorkspace()
+  const workspaceId = room?.workspaceId ?? currentWsId
   const key = projectKeys.tasks(projectId)
   const tempId = (clientId: string) => `temp-${clientId}`
   const mutation = useMutation({
@@ -176,6 +194,8 @@ export function useCreateTask(projectId: string) {
         task,
       ])
       void qc.invalidateQueries({ queryKey: projectKeys.activity(projectId) })
+      void qc.invalidateQueries({ queryKey: ['projects', 'workspace-tasks'] })
+      void qc.invalidateQueries({ queryKey: ['projects', 'open-task-counts'] })
     },
     onError: (_e, args) => {
       qc.setQueryData<Task[]>(key, (old) => old?.filter((t) => t.id !== tempId(args.clientId)))
@@ -215,6 +235,8 @@ export function useUpdateTask(projectId: string) {
       void qc.invalidateQueries({ queryKey: key })
       void qc.invalidateQueries({ queryKey: projectKeys.myTasks() })
       void qc.invalidateQueries({ queryKey: projectKeys.activity(projectId) })
+      void qc.invalidateQueries({ queryKey: ['projects', 'workspace-tasks'] })
+      void qc.invalidateQueries({ queryKey: ['projects', 'open-task-counts'] })
     },
   })
 }
@@ -351,7 +373,7 @@ export function useProjectActivity(projectId: string) {
 export function useProjectRealtime(projectId: string) {
   const qc = useQueryClient()
   useEffect(() => {
-    if (!projectId) return
+    if (!projectId || (!LOCAL_MODE && !isExtraTablesReady())) return
     const client = requireSupabase()
     const invalidate = (key: readonly unknown[]) => () =>
       void qc.invalidateQueries({ queryKey: key })
@@ -434,4 +456,51 @@ export function useTaskProgress() {
       return map
     },
   })
+}
+
+/** Check whether any meeting in the workspace is currently active. */
+export function useActiveMeeting(): boolean {
+  const [active, setActive] = useState(() => {
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i)
+        if (key?.startsWith('luna.meet.')) {
+          const val = JSON.parse(localStorage.getItem(key) || '{}')
+          if (val?.isActive) return true
+        }
+      }
+    } catch {
+      // fallback
+    }
+    return false
+  })
+
+  useEffect(() => {
+    const check = () => {
+      try {
+        let found = false
+        for (let i = 0; i < localStorage.length; i++) {
+          const key = localStorage.key(i)
+          if (key?.startsWith('luna.meet.')) {
+            const val = JSON.parse(localStorage.getItem(key) || '{}')
+            if (val?.isActive) {
+              found = true
+              break
+            }
+          }
+        }
+        setActive(found)
+      } catch {
+        // ignore
+      }
+    }
+    window.addEventListener('storage', check)
+    const interval = setInterval(check, 1000)
+    return () => {
+      window.removeEventListener('storage', check)
+      clearInterval(interval)
+    }
+  }, [])
+
+  return active
 }

@@ -3,6 +3,7 @@ export {
   useMembership,
   useCurrentWorkspace,
   useMembers,
+  useOpenInvitation,
   useMyWorkspaces,
   useSwitchWorkspace,
 } from './hooks'

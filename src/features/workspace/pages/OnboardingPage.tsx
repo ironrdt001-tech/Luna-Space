@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { Navigate, useNavigate } from 'react-router'
 import { z } from 'zod'
-import { AuthFrame } from '@/features/auth'
+import { AuthFrame, useAuth } from '@/features/auth'
 import { Button } from '@/components/ui/Button'
 import { Alert } from '@/components/ui/Card'
 import { SelectField, TextField } from '@/components/ui/Field'
@@ -22,6 +22,7 @@ const workspaceSchema = z.object({ name: z.string().trim().min(1, 'Enter a name'
 /** Three-step onboarding: profile → workspace → invite friends (Flow §4, ADR 0018). */
 export function OnboardingPage() {
   const navigate = useNavigate()
+  const { user } = useAuth()
   const membership = useMembership()
   const profile = useMyProfile()
   const [step, setStep] = useState<1 | 2 | 3>(1)
@@ -29,6 +30,15 @@ export function OnboardingPage() {
 
   if (membership.isPending || profile.isPending) return <PageSpinner />
   if (membership.data && step === 1) return <Navigate to="/" replace />
+
+  const fallbackName =
+    profile.data?.display_name ??
+    (typeof user?.user_metadata?.full_name === 'string' ? user.user_metadata.full_name : '') ??
+    ''
+  const fallbackTz =
+    !profile.data?.timezone || profile.data.timezone === 'Asia/Kolkata'
+      ? deviceTimeZone()
+      : profile.data.timezone
 
   return (
     <AuthFrame>
@@ -44,12 +54,11 @@ export function OnboardingPage() {
         </div>
       </div>
       <div>
-        {step === 1 && profile.data ? (
+        {step === 1 ? (
           <ProfileStep
             defaults={{
-              displayName: profile.data.display_name,
-              timezone:
-                profile.data.timezone === 'Asia/Kolkata' ? deviceTimeZone() : profile.data.timezone,
+              displayName: fallbackName,
+              timezone: fallbackTz,
             }}
             onDone={() => setStep(2)}
           />
@@ -64,7 +73,7 @@ export function OnboardingPage() {
         ) : null}
         {step === 3 && workspaceId ? (
           <div className="space-y-4">
-            <h1 className="font-display text-h1">Invite your people</h1>
+            <h1 className="font-sans text-h1">Invite your people</h1>
             <p className="text-body-sm text-muted">
               Send this link to the friends you build with. Anyone with it can join until the
               workspace is full or the link expires in 7 days. You can also do this later in
@@ -107,7 +116,7 @@ function ProfileStep({
         update.mutate({ display_name: v.displayName, timezone: v.timezone }, { onSuccess: onDone }),
       )}
     >
-      <h1 className="font-display text-h1">Welcome! Tell us about you</h1>
+      <h1 className="font-sans text-h1">Welcome! Tell us about you</h1>
       {update.error ? <Alert tone="danger">{update.error.message}</Alert> : null}
       <TextField
         label="Your name"
@@ -136,7 +145,7 @@ function WorkspaceStep({ onDone }: { onDone: (workspaceId: string) => void }) {
       className="space-y-4"
       onSubmit={form.handleSubmit((v) => create.mutate(v.name, { onSuccess: onDone }))}
     >
-      <h1 className="font-display text-h1">Name your workspace</h1>
+      <h1 className="font-sans text-h1">Name your workspace</h1>
       <p className="text-body-sm text-muted">
         A private space for you and the people you build with. You can rename it later, and create
         more workspaces for other groups of friends.

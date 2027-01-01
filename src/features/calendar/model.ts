@@ -30,6 +30,28 @@ export interface FeedItem {
   occurrence: DateOnly | null
 }
 
+export interface ExtendedFeedItem extends FeedItem {
+  externalSource?: 'google' | 'luna'
+  externalId?: string | null
+  externalUrl?: string | null
+  cancelled?: boolean
+}
+
+/** Deduplicates items sharing an externalId and filters out cancelled items. */
+export function normalizeCalendarItems(items: ExtendedFeedItem[]): ExtendedFeedItem[] {
+  const seenExternal = new Set<string>()
+  const out: ExtendedFeedItem[] = []
+  for (const item of items) {
+    if (item.cancelled) continue
+    if (item.externalId) {
+      if (seenExternal.has(item.externalId)) continue
+      seenExternal.add(item.externalId)
+    }
+    out.push(item)
+  }
+  return out
+}
+
 export function toFeedItem(r: FeedRow): FeedItem | null {
   if (!r.source_type || !r.source_id || !r.title) return null
   return {
@@ -127,7 +149,9 @@ export function groupByDate(items: FeedItem[], viewerTz: string): Map<DateOnly, 
   for (const list of map.values())
     list.sort((a, b) => {
       if (a.allDay !== b.allDay) return a.allDay ? -1 : 1
-      return (itemTime(a, viewerTz) ?? '').localeCompare(itemTime(b, viewerTz) ?? '')
+      const timeA = a.startsAt ? utcIsoToZonedLocal(a.startsAt, viewerTz).slice(11) : ''
+      const timeB = b.startsAt ? utcIsoToZonedLocal(b.startsAt, viewerTz).slice(11) : ''
+      return timeA.localeCompare(timeB)
     })
   return map
 }

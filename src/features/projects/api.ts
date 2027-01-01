@@ -108,6 +108,18 @@ export async function listProjectTasks(projectId: string): Promise<Task[]> {
   return data
 }
 
+/** All non-deleted tasks across projects in the active workspace (for Home single-project scoping). */
+export async function listWorkspaceTasks(): Promise<Task[]> {
+  const { data, error } = await db()
+    .from('tasks')
+    .select(TASK_COLUMNS)
+    .is('deleted_at', null)
+    .not('project_id', 'is', null)
+    .limit(1000)
+  if (error) throw toAppError(error)
+  return data
+}
+
 export type MyTask = Task & { project: Pick<Project, 'id' | 'name'> | null }
 
 /** Open tasks assigned to the viewer, across every project they can see (FR-PRJ-06). */
@@ -124,6 +136,20 @@ export async function listMyTasks(userId: string): Promise<MyTask[]> {
   return data
 }
 
+/** Recently completed tasks assigned to the viewer (for the collapsed Completed group on /tasks). */
+export async function listMyCompletedTasks(userId: string): Promise<MyTask[]> {
+  const { data, error } = await db()
+    .from('tasks')
+    .select(`${TASK_COLUMNS}, project:projects(id, name)`)
+    .eq('assignee_id', userId)
+    .eq('status', 'done')
+    .is('deleted_at', null)
+    .order('completed_at', { ascending: false, nullsFirst: false })
+    .limit(100)
+  if (error) throw toAppError(error)
+  return data
+}
+
 export interface NewTask {
   workspaceId: string
   ownerId: string
@@ -131,6 +157,9 @@ export interface NewTask {
   parentTaskId?: string | null
   title: string
   status?: Task['status']
+  priority?: Task['priority']
+  assigneeId?: string | null
+  dueDate?: string | null
   position: number
   clientId: string
 }
@@ -145,6 +174,9 @@ export async function createTask(input: NewTask): Promise<Task> {
       parent_task_id: input.parentTaskId ?? null,
       title: input.title,
       status: input.status ?? 'todo',
+      priority: input.priority ?? 'medium',
+      assignee_id: input.assigneeId ?? null,
+      due_date: input.dueDate ?? null,
       position: input.position,
       client_id: input.clientId,
     })

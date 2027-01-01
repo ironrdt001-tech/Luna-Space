@@ -28,22 +28,33 @@ function MoonPhases() {
   )
 }
 
-/** Moon-phase empty state (UI spec §24): illustration, title, one sentence, primary action. */
+/** Moon-phase empty state (UI spec §24): illustration, title, one sentence, primary + optional secondary action. */
 export function EmptyState({
   title,
   children,
   action,
+  primaryAction,
+  secondaryAction,
 }: {
   title: string
   children?: ReactNode
   action?: ReactNode
+  primaryAction?: ReactNode
+  secondaryAction?: ReactNode
 }) {
   return (
     <div className="mx-auto flex max-w-md flex-col items-center gap-3 py-12 text-center">
       <MoonPhases />
       <h2 className="mt-2 text-h2">{title}</h2>
       {children ? <div className="text-body-sm text-muted">{children}</div> : null}
-      {action}
+      {primaryAction || secondaryAction ? (
+        <div className="mt-2 flex flex-wrap items-center justify-center gap-2.5">
+          {primaryAction}
+          {secondaryAction}
+        </div>
+      ) : (
+        action
+      )}
     </div>
   )
 }

@@ -1,9 +1,10 @@
-import { SkeletonList } from '@/components/ui/Skeleton'
 import { AlertTriangle, ArrowRight, Lock, Repeat } from 'lucide-react'
-import { useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
 import { Link, useNavigate } from 'react-router'
+import { Button } from '@/components/ui/Button'
+import { SkeletonList } from '@/components/ui/Skeleton'
 import { useViewerTimeZone } from '@/features/profile'
-import { formatDateOnly, todayIn } from '@/lib/dates'
+import { formatDateOnly, format12HourTime, todayIn } from '@/lib/dates'
 import { useCalendarFeed } from './hooks'
 import {
   addDays,
@@ -25,18 +26,37 @@ const dot: Record<Layer, string> = {
 }
 
 /** Home: today and the next 7 days from the calendar, with clash warnings (FR-DASH, FR-CAL-07). */
-export function UpcomingAgenda() {
+export function UpcomingAgenda({
+  mine = false,
+  userId,
+}: {
+  mine?: boolean
+  userId?: string | undefined
+}) {
   const tz = useViewerTimeZone()
   const today = todayIn(tz)
   const end = addDays(today, 7)
   const feed = useCalendarFeed(today, end, tz)
   const navigate = useNavigate()
+
+  useEffect(() => {
+    if (feed.error) {
+      console.error('[Luna] Failed to load upcoming week:', feed.error)
+    }
+  }, [feed.error])
+
+  const scopedItems = useMemo(() => {
+    const items = feed.data ?? []
+    if (!mine) return items
+    return items.filter((item) => item.visibility === 'private' || item.ownerId === userId)
+  }, [feed.data, mine, userId])
+
   const days = useMemo(() => Array.from({ length: 8 }, (_, i) => addDays(today, i)), [today])
-  const byDate = useMemo(() => groupByDate(feed.data ?? [], tz), [feed.data, tz])
+  const byDate = useMemo(() => groupByDate(scopedItems, tz), [scopedItems, tz])
   const clashKeys = useMemo(() => {
-    const c = findClashes(feed.data ?? [], tz).filter((x) => x.day >= today && x.day <= end)
+    const c = findClashes(scopedItems, tz).filter((x) => x.day >= today && x.day <= end)
     return new Set(c.flatMap((x) => [itemKey(x.a), itemKey(x.b)]))
-  }, [feed.data, tz, today, end])
+  }, [scopedItems, tz, today, end])
   const withItems = days.filter((d) => (byDate.get(d) ?? []).length)
 
   return (
@@ -53,15 +73,42 @@ export function UpcomingAgenda() {
         </Link>
       </div>
       {feed.isPending ? (
-        <SkeletonList label="Loading your week" variant="line" rows={3} />
+        <div className="panel p-5">
+          <SkeletonList label="Loading your week" variant="line" rows={3} />
+        </div>
       ) : feed.error ? (
-        <p className="panel p-5 text-body-sm text-danger">Couldn&apos;t load your week.</p>
+        <div className="panel space-y-3 p-5" role="alert">
+          <p className="text-body-sm text-muted">Couldn&apos;t load your week.</p>
+          <Button
+            size="sm"
+            variant="secondary"
+            loading={feed.isFetching}
+            onClick={() => void feed.refetch()}
+          >
+            Try again
+          </Button>
+        </div>
       ) : withItems.length === 0 ? (
-        <p className="panel p-5 text-body-sm text-muted">
-          A clear week. Add an event or an opportunity with a deadline and it shows up here.
-        </p>
+        <div className="panel space-y-3 p-5">
+          <p className="text-body-sm text-muted">Nothing scheduled this week.</p>
+          <div className="flex flex-wrap items-center gap-2">
+            <Link to="/calendar?new=event" className="inline-block">
+              <Button size="sm" variant="secondary">
+                Add an event
+              </Button>
+            </Link>
+            <Link to="/opportunities?view=hackathons" className="inline-block">
+              <Button size="sm" variant="ghost">
+                Browse hackathons
+              </Button>
+            </Link>
+          </div>
+        </div>
       ) : (
-        <ol className="panel divide-y divide-hairline p-0" data-testid="upcoming-agenda">
+        <ol
+          className="panel divide-y divide-hairline overflow-hidden p-0"
+          data-testid="upcoming-agenda"
+        >
           {withItems.map((d) => (
             <li key={d} className="flex gap-4 px-4 py-3">
               <div className="w-16 shrink-0">
@@ -84,16 +131,18 @@ export function UpcomingAgenda() {
                       <button
                         type="button"
                         onClick={() => void navigate(path)}
-                        className="flex w-full items-center gap-2.5 rounded-[10px] px-2 py-1 text-left text-body-sm hover:bg-hairline"
+                        className="flex w-full items-start gap-2.5 rounded-[10px] px-2 py-1 text-left text-body-sm hover:bg-hairline"
                       >
                         <span
                           aria-hidden
-                          className={`size-2 shrink-0 rounded-full ${dot[layerOf(item)]}`}
+                          className={`mt-1.5 size-2 shrink-0 rounded-full ${dot[layerOf(item)]}`}
                         />
-                        <span className="w-11 shrink-0 text-caption text-muted">
-                          {itemTime(item, tz) ?? 'All day'}
+                        <span className="w-16 shrink-0 pt-0.5 text-caption text-muted">
+                          {itemTime(item, tz) ? format12HourTime(itemTime(item, tz)!) : 'All day'}
                         </span>
-                        <span className="flex-1 truncate">{item.title}</span>
+                        <span className="min-w-0 flex-1 line-clamp-2 break-words">
+                          {item.title}
+                        </span>
                         {item.rrule ? (
                           <Repeat className="size-3 text-muted" aria-label="Repeats" />
                         ) : null}

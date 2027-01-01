@@ -28,6 +28,10 @@ export function useRoom(): Room {
   return room
 }
 
+export function useOptionalRoom(): Room | null {
+  return useContext(RoomContext)
+}
+
 export const GUEST_ROLE_LABELS: Record<GuestRole, string> = {
   viewer: 'Viewer',
   collaborator: 'Collaborator',

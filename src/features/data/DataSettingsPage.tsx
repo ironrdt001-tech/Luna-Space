@@ -1,6 +1,7 @@
 import { Download, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
+import { SettingsPageLayout } from '@/components/patterns/SettingsPageLayout'
 import { Button } from '@/components/ui/Button'
 import { Alert, Card } from '@/components/ui/Card'
 import { useToast } from '@/components/ui/Toast'
@@ -34,12 +35,9 @@ export function DataSettingsPage() {
   }
 
   return (
-    <section aria-labelledby="data-title" className="max-w-2xl space-y-6">
-      <h1 id="data-title" className="text-h1">
-        Your data
-      </h1>
+    <SettingsPageLayout id="data-title" title="Your data">
       <UsageCard />
-      <Card className="space-y-3 p-5">
+      <Card className="space-y-4">
         <h2 className="text-h2">Download everything</h2>
         <p className="text-body-sm text-muted">
           One JSON file with your own items and everything shared in {ws.workspaceName}:
@@ -52,7 +50,7 @@ export function DataSettingsPage() {
           Download my data
         </Button>
       </Card>
-      <Card className="space-y-3 p-5">
+      <Card className="space-y-4">
         <h2 className="text-h2">Recycle bin</h2>
         <p className="text-body-sm text-muted">
           Deleted items can be restored for 30 days, then they are removed for good.
@@ -63,6 +61,6 @@ export function DataSettingsPage() {
           </Button>
         </Link>
       </Card>
-    </section>
+    </SettingsPageLayout>
   )
 }

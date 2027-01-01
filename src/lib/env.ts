@@ -48,5 +48,3 @@ export function readPublicEnv(raw: RawEnv): EnvResult {
 export const publicEnv: EnvResult = LOCAL_MODE
   ? { ok: true, env: { supabaseUrl: LOCAL_BACKEND_URL, supabaseAnonKey: 'local-development-only' } }
   : readPublicEnv(import.meta.env)
-
-

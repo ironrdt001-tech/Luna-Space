@@ -543,14 +543,14 @@ isOneToOne: true
                   ]
                 },"notifications": {
                   Row: {
-                    "actor_id": string | null,"body": string | null,"created_at": string,"dedupe_key": string,"entity_id": string | null,"entity_type": string | null,"id": string,"link_path": string | null,"pushed_at": string | null,"read_at": string | null,"recipient_id": string,"title": string,"type": string,"workspace_id": string
+                    "actor_id": string | null,"body": string | null,"created_at": string,"dedupe_key": string,"deep_link": string | null,"entity_id": string | null,"entity_type": string | null,"hackathon_id": string | null,"id": string,"is_read": boolean,"link_path": string | null,"pushed_at": string | null,"read_at": string | null,"recipient_id": string,"title": string,"type": string,"workspace_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "actor_id"?: string | null,"body"?: string | null,"created_at"?: string,"dedupe_key": string,"entity_id"?: string | null,"entity_type"?: string | null,"id"?: string,"link_path"?: string | null,"pushed_at"?: string | null,"read_at"?: string | null,"recipient_id": string,"title": string,"type": string,"workspace_id": string
+                    "actor_id"?: string | null,"body"?: string | null,"created_at"?: string,"dedupe_key": string,"deep_link"?: string | null,"entity_id"?: string | null,"entity_type"?: string | null,"hackathon_id"?: string | null,"id"?: string,"is_read"?: boolean,"link_path"?: string | null,"pushed_at"?: string | null,"read_at"?: string | null,"recipient_id": string,"title": string,"type": string,"workspace_id": string
                   }
                   Update: {
-                    "actor_id"?: string | null,"body"?: string | null,"created_at"?: string,"dedupe_key"?: string,"entity_id"?: string | null,"entity_type"?: string | null,"id"?: string,"link_path"?: string | null,"pushed_at"?: string | null,"read_at"?: string | null,"recipient_id"?: string,"title"?: string,"type"?: string,"workspace_id"?: string
+                    "actor_id"?: string | null,"body"?: string | null,"created_at"?: string,"dedupe_key"?: string,"deep_link"?: string | null,"entity_id"?: string | null,"entity_type"?: string | null,"hackathon_id"?: string | null,"id"?: string,"is_read"?: boolean,"link_path"?: string | null,"pushed_at"?: string | null,"read_at"?: string | null,"recipient_id"?: string,"title"?: string,"type"?: string,"workspace_id"?: string
                   }
                   Relationships: [
                     {
@@ -741,16 +741,28 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"profiles": {
+                },"hackathons": {
                   Row: {
-                    "active_workspace_id": string | null,"availability": Database["public"]['Enums']["availability_status"],"avatar_path": string | null,"bio": string | null,"created_at": string,"devpost_username": string | null,"display_name": string,"github_username": string | null,"id": string,"linkedin_url": string | null,"skills": (string)[],"timezone": string,"updated_at": string,"website_url": string | null
+                    "city": string | null,"country": string | null,"end_date": string,"id": string,"is_beginner_friendly": boolean,"mode": string,"organizer": string,"prize_label": string,"source": string,"start_date": string | null,"tags": (string)[],"title": string,"updated_at": string,"url": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "active_workspace_id"?: string | null,"availability"?: Database["public"]['Enums']["availability_status"],"avatar_path"?: string | null,"bio"?: string | null,"created_at"?: string,"devpost_username"?: string | null,"display_name": string,"github_username"?: string | null,"id": string,"linkedin_url"?: string | null,"skills"?: (string)[],"timezone"?: string,"updated_at"?: string,"website_url"?: string | null
+                    "city"?: string | null,"country"?: string | null,"end_date": string,"id"?: string,"is_beginner_friendly"?: boolean,"mode"?: string,"organizer": string,"prize_label"?: string,"source": string,"start_date"?: string | null,"tags"?: (string)[],"title": string,"updated_at"?: string,"url": string
                   }
                   Update: {
-                    "active_workspace_id"?: string | null,"availability"?: Database["public"]['Enums']["availability_status"],"avatar_path"?: string | null,"bio"?: string | null,"created_at"?: string,"devpost_username"?: string | null,"display_name"?: string,"github_username"?: string | null,"id"?: string,"linkedin_url"?: string | null,"skills"?: (string)[],"timezone"?: string,"updated_at"?: string,"website_url"?: string | null
+                    "city"?: string | null,"country"?: string | null,"end_date"?: string,"id"?: string,"is_beginner_friendly"?: boolean,"mode"?: string,"organizer"?: string,"prize_label"?: string,"source"?: string,"start_date"?: string | null,"tags"?: (string)[],"title"?: string,"updated_at"?: string,"url"?: string
+                  }
+                  Relationships: []
+                },"profiles": {
+                  Row: {
+                    "active_workspace_id": string | null,"availability": Database["public"]['Enums']["availability_status"],"avatar_path": string | null,"bio": string | null,"city": string | null,"country": string | null,"created_at": string,"devpost_username": string | null,"display_name": string,"experience_level": string | null,"github_username": string | null,"id": string,"linkedin_url": string | null,"skills": (string)[],"status_expires_at": string | null,"status_text": string | null,"timezone": string,"updated_at": string,"website_url": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "active_workspace_id"?: string | null,"availability"?: Database["public"]['Enums']["availability_status"],"avatar_path"?: string | null,"bio"?: string | null,"city"?: string | null,"country"?: string | null,"created_at"?: string,"devpost_username"?: string | null,"display_name": string,"experience_level"?: string | null,"github_username"?: string | null,"id": string,"linkedin_url"?: string | null,"skills"?: (string)[],"status_expires_at"?: string | null,"status_text"?: string | null,"timezone"?: string,"updated_at"?: string,"website_url"?: string | null
+                  }
+                  Update: {
+                    "active_workspace_id"?: string | null,"availability"?: Database["public"]['Enums']["availability_status"],"avatar_path"?: string | null,"bio"?: string | null,"city"?: string | null,"country"?: string | null,"created_at"?: string,"devpost_username"?: string | null,"display_name"?: string,"experience_level"?: string | null,"github_username"?: string | null,"id"?: string,"linkedin_url"?: string | null,"skills"?: (string)[],"status_expires_at"?: string | null,"status_text"?: string | null,"timezone"?: string,"updated_at"?: string,"website_url"?: string | null
                   }
                   Relationships: [
                     {
@@ -923,14 +935,14 @@ isOneToOne: false
                   ]
                 },"push_subscriptions": {
                   Row: {
-                    "auth": string,"created_at": string,"endpoint": string,"failure_count": number,"id": string,"last_success_at": string | null,"p256dh": string,"user_agent": string | null,"user_id": string
+                    "auth": string,"created_at": string,"endpoint": string,"failure_count": number,"id": string,"last_success_at": string | null,"p256dh": string,"platform": string,"subscription": Json | null,"user_agent": string | null,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "auth": string,"created_at"?: string,"endpoint": string,"failure_count"?: number,"id"?: string,"last_success_at"?: string | null,"p256dh": string,"user_agent"?: string | null,"user_id": string
+                    "auth": string,"created_at"?: string,"endpoint": string,"failure_count"?: number,"id"?: string,"last_success_at"?: string | null,"p256dh": string,"platform"?: string,"subscription"?: Json | null,"user_agent"?: string | null,"user_id": string
                   }
                   Update: {
-                    "auth"?: string,"created_at"?: string,"endpoint"?: string,"failure_count"?: number,"id"?: string,"last_success_at"?: string | null,"p256dh"?: string,"user_agent"?: string | null,"user_id"?: string
+                    "auth"?: string,"created_at"?: string,"endpoint"?: string,"failure_count"?: number,"id"?: string,"last_success_at"?: string | null,"p256dh"?: string,"platform"?: string,"subscription"?: Json | null,"user_agent"?: string | null,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -1177,6 +1189,18 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"user_hackathon_actions": {
+                  Row: {
+                    "action": string,"created_at": string,"hackathon_id": string,"id": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "action": string,"created_at"?: string,"hackathon_id": string,"id"?: string,"user_id"?: string
+                  }
+                  Update: {
+                    "action"?: string,"created_at"?: string,"hackathon_id"?: string,"id"?: string,"user_id"?: string
+                  }
+                  Relationships: []
                 },"workspace_invitations": {
                   Row: {
                     "accepted_at": string | null,"accepted_by": string | null,"created_at": string,"created_by": string | null,"expires_at": string,"id": string,"revoked_at": string | null,"token_hash": string,"use_count": number,"workspace_id": string
@@ -1332,6 +1356,11 @@ isOneToOne: false
 "create_workspace_invitation":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"get_personalized_hackathons":
+{ Args: { "p_user_id"?: string }; Returns: {
+              "city": string | null,"country": string | null,"end_date": string,"id": string,"is_beginner_friendly": boolean,"match_reason": string,"match_score": number,"mode": string,"organizer": string,"prize_label": string,"source": string,"start_date": string | null,"tags": (string)[],"title": string,"updated_at": string,"url": string
+            }[]
+                           },
 "leave_project":
 { Args: { "p_project": string }; Returns: Json
                            },
@@ -1399,6 +1428,9 @@ isOneToOne: false
                            },
 "save_push_subscription":
 { Args: { "p_auth": string,"p_endpoint": string,"p_p256dh": string,"p_user_agent": string }; Returns: undefined
+                           },
+"save_radar_push_subscription":
+{ Args: { "p_platform"?: string,"p_subscription": Json }; Returns: undefined
                            },
 "search_workspace":
 { Args: { "p_kinds"?: (string)[],"p_limit"?: number,"p_q": string }; Returns: {

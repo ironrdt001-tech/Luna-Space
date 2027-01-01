@@ -91,7 +91,11 @@ self.addEventListener('push', (event) => {
   } catch {
     data = { title: 'Luna Space', body: event.data ? event.data.text() : '' }
   }
-  const url = typeof data.url === 'string' && data.url.startsWith('/') ? data.url : '/notifications'
+  const rawLink = data.deep_link || data.url
+  const url =
+    typeof rawLink === 'string' && (rawLink.startsWith('/') || /^https?:\/\//i.test(rawLink))
+      ? rawLink
+      : '/notifications'
   event.waitUntil(
     self.registration.showNotification(data.title || 'Luna Space', {
       body: data.body || '',
@@ -105,15 +109,23 @@ self.addEventListener('push', (event) => {
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close()
-  const target = new URL(event.notification.data?.url || '/', self.location.origin).href
+  const rawTarget = event.notification.data?.url || '/'
+  const target = /^https?:\/\//i.test(rawTarget)
+    ? rawTarget
+    : new URL(rawTarget, self.location.origin).href
+  const isExternal = !target.startsWith(self.location.origin)
   event.waitUntil(
-    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windows) => {
-      for (const client of windows) {
-        if (client.url.startsWith(self.location.origin) && 'focus' in client) {
-          return client.focus().then((c) => (c && 'navigate' in c ? c.navigate(target) : undefined))
-        }
-      }
-      return self.clients.openWindow(target)
-    }),
+    isExternal
+      ? self.clients.openWindow(target)
+      : self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windows) => {
+          for (const client of windows) {
+            if (client.url.startsWith(self.location.origin) && 'focus' in client) {
+              return client
+                .focus()
+                .then((c) => (c && 'navigate' in c ? c.navigate(target) : undefined))
+            }
+          }
+          return self.clients.openWindow(target)
+        }),
   )
 })

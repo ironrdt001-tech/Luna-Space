@@ -1,17 +1,36 @@
 import { lazy, Suspense, type ReactNode } from 'react'
 import { Navigate, Route, Routes } from 'react-router'
-import { Ambient } from '@/components/patterns/Ambient'
 import { PageSpinner } from '@/components/ui/Spinner'
-import { RequireAuth } from '@/features/auth'
+import { AuthLayout, RequireAuth, useAuth } from '@/features/auth'
 import { HomePage } from '@/features/dashboard'
 import { NotificationsPage } from '@/features/notifications'
 import { RequireWorkspace } from '@/features/workspace'
 import { AppShell, MorePage } from './AppShell'
+import { LandingPage } from './LandingPage'
 import { NotFoundPage } from './NotFoundPage'
 import { SharePage } from './SharePage'
 
 // Every page loads on demand, straight from its own module, so the first download holds only
 // the shell and Home (TR-FE-01, ADR 0022). Feature index files no longer re-export pages.
+const SignInPage = lazy(() =>
+  import('@/features/auth/pages/SignInPage').then((x) => ({ default: x.SignInPage })),
+)
+const SignUpPage = lazy(() =>
+  import('@/features/auth/pages/SignUpPage').then((x) => ({ default: x.SignUpPage })),
+)
+const ResetPasswordPage = lazy(() =>
+  import('@/features/auth/pages/ResetPasswordPage').then((x) => ({
+    default: x.ResetPasswordPage,
+  })),
+)
+const AuthCallbackPage = lazy(() =>
+  import('@/features/auth/pages/AuthCallbackPage').then((x) => ({ default: x.AuthCallbackPage })),
+)
+const UpdatePasswordPage = lazy(() =>
+  import('@/features/auth/pages/UpdatePasswordPage').then((x) => ({
+    default: x.UpdatePasswordPage,
+  })),
+)
 const CalendarPage = lazy(() =>
   import('@/features/calendar/CalendarPage').then((x) => ({ default: x.CalendarPage })),
 )
@@ -20,6 +39,9 @@ const ChatPage = lazy(() =>
 )
 const RecycleBinPage = lazy(() =>
   import('@/features/data/RecycleBinPage').then((x) => ({ default: x.RecycleBinPage })),
+)
+const NotificationSettingsPage = lazy(() =>
+  import('@/features/notifications').then((x) => ({ default: x.NotificationSettingsPage })),
 )
 const DataSettingsPage = lazy(() =>
   import('@/features/data/DataSettingsPage').then((x) => ({ default: x.DataSettingsPage })),
@@ -122,20 +144,38 @@ const JoinWorkspacePage = lazy(() =>
 const page = (node: ReactNode) => <Suspense fallback={<PageSpinner />}>{node}</Suspense>
 
 export function App() {
-  return (
-    <>
-      <Ambient />
-      <AppRoutes />
-    </>
-  )
+  return <AppRoutes />
+}
+
+/** Shows the hero landing page to signed-out visitors and the workspace Home to signed-in users. */
+function RootRoute() {
+  const { user, loading } = useAuth()
+  if (loading) return <PageSpinner label="Checking your session" fullScreen />
+  if (!user) return <LandingPage />
+  return <RequireWorkspace />
 }
 
 function AppRoutes() {
   return (
     <Routes>
-      <Route path="auth/*" element={<Navigate to="/" replace />} />
+      <Route path="welcome" element={<LandingPage />} />
+      <Route path="auth" element={<AuthLayout />}>
+        <Route index element={<Navigate to="sign-in" replace />} />
+        <Route path="sign-in" element={page(<SignInPage />)} />
+        <Route path="sign-up" element={page(<SignUpPage />)} />
+        <Route path="reset" element={page(<ResetPasswordPage />)} />
+        <Route path="callback" element={page(<AuthCallbackPage />)} />
+        <Route path="update-password" element={page(<UpdatePasswordPage />)} />
+        <Route path="*" element={<Navigate to="/auth/sign-in" replace />} />
+      </Route>
       <Route path="invite/:token" element={page(<AcceptInvitePage />)} />
       <Route path="join" element={page(<JoinRoomPage />)} />
+
+      <Route path="/" element={<RootRoute />}>
+        <Route element={<AppShell />}>
+          <Route index element={<HomePage />} />
+        </Route>
+      </Route>
 
       <Route element={<RequireAuth />}>
         <Route path="onboarding" element={page(<OnboardingPage />)} />
@@ -148,8 +188,11 @@ function AppRoutes() {
         </Route>
         <Route element={<RequireWorkspace />}>
           <Route element={<AppShell />}>
-            <Route index element={<HomePage />} />
             <Route path="opportunities" element={page(<OpportunityListPage />)} />
+            <Route
+              path="hackathons"
+              element={<Navigate to="/opportunities?view=hackathons" replace />}
+            />
             <Route path="opportunities/new" element={page(<AddOpportunityPage />)} />
             <Route path="opportunities/new/manual" element={page(<OpportunityFormPage />)} />
             <Route path="opportunities/review/:runId" element={page(<ReviewExtractionPage />)} />
@@ -158,6 +201,7 @@ function AppRoutes() {
             <Route path="projects" element={page(<ProjectListPage />)} />
             <Route path="projects/:id" element={page(<ProjectRoomPage />)} />
             <Route path="projects/:id/:tab" element={page(<ProjectRoomPage />)} />
+            <Route path="meet" element={<Navigate to="/chat?view=meet" replace />} />
             <Route path="tasks" element={page(<MyTasksPage />)} />
             <Route path="calendar" element={page(<CalendarPage />)} />
             <Route path="notifications" element={<NotificationsPage />} />
@@ -174,6 +218,7 @@ function AppRoutes() {
             <Route path="trash" element={page(<RecycleBinPage />)} />
             <Route path="settings/data" element={page(<DataSettingsPage />)} />
             <Route path="more" element={<MorePage />} />
+            <Route path="more/notifications" element={page(<NotificationSettingsPage />)} />
             <Route path="settings/profile" element={page(<ProfileSettingsPage />)} />
             <Route path="settings/workspace" element={page(<WorkspaceSettingsPage />)} />
             <Route path="workspaces/new" element={page(<NewWorkspacePage />)} />

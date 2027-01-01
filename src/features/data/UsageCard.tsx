@@ -84,7 +84,7 @@ export function UsageCard() {
     ['Files', u?.files],
   ]
   return (
-    <Card className="space-y-4 p-5" data-testid="usage">
+    <Card className="space-y-4" data-testid="usage">
       <h2 className="text-h2">Usage</h2>
       {usage.error ? (
         <p className="text-body-sm text-danger">Couldn&apos;t load usage.</p>

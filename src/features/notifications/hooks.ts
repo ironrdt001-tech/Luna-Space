@@ -2,7 +2,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect } from 'react'
 import { useAuth } from '@/features/auth'
 import { toAppError } from '@/lib/errors'
-import { requireSupabase } from '@/lib/supabase'
+import { LOCAL_MODE } from '@/lib/local-backend'
+import { isExtraTablesReady, rawFrom, requireSupabase } from '@/lib/supabase'
 import type { Database } from '@/types/database'
 
 type Tables = Database['public']['Tables']
@@ -16,16 +17,56 @@ export const notificationKeys = {
   prefs: (userId: string | undefined) => ['notifications', userId, 'prefs'] as const,
 }
 
+function normalizeNotification(row: Record<string, unknown>): Notification {
+  const createdAt = String(row.created_at ?? new Date().toISOString())
+  const isRead = Boolean(row.is_read) || Boolean(row.read_at)
+  const readAt =
+    row.read_at !== undefined
+      ? ((row.read_at as string | null) ?? (isRead ? createdAt : null))
+      : isRead
+        ? createdAt
+        : null
+  const uid = String(row.recipient_id ?? row.user_id ?? '')
+  return {
+    id: String(row.id ?? ''),
+    workspace_id: String(row.workspace_id ?? ''),
+    recipient_id: uid,
+    actor_id: (row.actor_id ?? null) as string | null,
+    hackathon_id: (row.hackathon_id ?? null) as string | null,
+    type: String(row.type ?? (row.hackathon_id ? 'hackathon.deadline_24h' : 'system')),
+    title: String(row.title ?? ''),
+    body: (row.body ?? null) as string | null,
+    deep_link: (row.deep_link ?? null) as string | null,
+    link_path: (row.link_path ?? '/') as string | null,
+    entity_id: (row.entity_id ?? null) as string | null,
+    entity_type: (row.entity_type ?? null) as string | null,
+    dedupe_key: String(row.dedupe_key ?? row.id ?? ''),
+    is_read: isRead,
+    read_at: readAt,
+    pushed_at: (row.pushed_at ?? null) as string | null,
+    created_at: createdAt,
+  }
+}
+
 export function useUnreadCount() {
   const { user } = useAuth()
   return useQuery({
     queryKey: notificationKeys.unread(user?.id),
     enabled: Boolean(user),
     queryFn: async () => {
-      const { count, error } = await requireSupabase()
-        .from('notifications')
+      if (LOCAL_MODE) {
+        const { count, error } = await requireSupabase()
+          .from('notifications')
+          .select('id', { count: 'exact', head: true })
+          .is('read_at', null)
+        if (error) throw toAppError(error)
+        return count ?? 0
+      }
+
+      const { count, error } = await rawFrom('notifications')
         .select('id', { count: 'exact', head: true })
-        .is('read_at', null)
+        .eq('user_id', user!.id)
+        .eq('is_read', false)
       if (error) throw toAppError(error)
       return count ?? 0
     },
@@ -38,13 +79,23 @@ export function useNotifications() {
     queryKey: notificationKeys.list(user?.id),
     enabled: Boolean(user),
     queryFn: async (): Promise<Notification[]> => {
-      const { data, error } = await requireSupabase()
-        .from('notifications')
+      if (LOCAL_MODE) {
+        const { data, error } = await requireSupabase()
+          .from('notifications')
+          .select('*')
+          .order('created_at', { ascending: false })
+          .limit(100)
+        if (error) throw toAppError(error)
+        return data
+      }
+
+      const { data, error } = await rawFrom('notifications')
         .select('*')
+        .eq('user_id', user!.id)
         .order('created_at', { ascending: false })
         .limit(100)
       if (error) throw toAppError(error)
-      return data
+      return (data ?? []).map(normalizeNotification)
     },
   })
 }
@@ -54,11 +105,36 @@ export function useMarkRead() {
   const { user } = useAuth()
   return useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await requireSupabase()
-        .from('notifications')
-        .update({ read_at: new Date().toISOString() })
-        .eq('id', id)
-        .is('read_at', null)
+      if (LOCAL_MODE) {
+        const { error } = await requireSupabase()
+          .from('notifications')
+          .update({ read_at: new Date().toISOString() })
+          .eq('id', id)
+          .is('read_at', null)
+        if (error) throw toAppError(error)
+        return
+      }
+      const { error } = await rawFrom('notifications').update({ is_read: true }).eq('id', id)
+      if (error) throw toAppError(error)
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: notificationKeys.all(user?.id) }),
+  })
+}
+
+export function useMarkUnread() {
+  const qc = useQueryClient()
+  const { user } = useAuth()
+  return useMutation({
+    mutationFn: async (id: string) => {
+      if (LOCAL_MODE) {
+        const { error } = await requireSupabase()
+          .from('notifications')
+          .update({ read_at: null })
+          .eq('id', id)
+        if (error) throw toAppError(error)
+        return
+      }
+      const { error } = await rawFrom('notifications').update({ is_read: false }).eq('id', id)
       if (error) throw toAppError(error)
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: notificationKeys.all(user?.id) }),
@@ -70,7 +146,15 @@ export function useMarkAllRead() {
   const { user } = useAuth()
   return useMutation({
     mutationFn: async () => {
-      const { error } = await requireSupabase().rpc('mark_all_notifications_read')
+      if (LOCAL_MODE) {
+        const { error } = await requireSupabase().rpc('mark_all_notifications_read')
+        if (error) throw toAppError(error)
+        return
+      }
+      const { error } = await rawFrom('notifications')
+        .update({ is_read: true })
+        .eq('user_id', user!.id)
+        .eq('is_read', false)
       if (error) throw toAppError(error)
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: notificationKeys.all(user?.id) }),
@@ -124,7 +208,7 @@ export function useNotificationsRealtime() {
   const qc = useQueryClient()
   const { user } = useAuth()
   useEffect(() => {
-    if (!user) return
+    if (!user || LOCAL_MODE) return
     const client = requireSupabase()
     const channel = client
       .channel(`notifications:${user.id}:${crypto.randomUUID()}`) // unique per subscriber
@@ -134,7 +218,7 @@ export function useNotificationsRealtime() {
           event: '*',
           schema: 'public',
           table: 'notifications',
-          filter: `recipient_id=eq.${user.id}`,
+          filter: `user_id=eq.${user.id}`,
         },
         () => void qc.invalidateQueries({ queryKey: notificationKeys.all(user.id) }),
       )
@@ -153,6 +237,18 @@ export function useDevicePush() {
     mutationFn: async () => {
       const { subscribeThisDevice } = await import('@/lib/push')
       const sub = await subscribeThisDevice()
+      if (!LOCAL_MODE && !isExtraTablesReady()) {
+        const { error } = await rawFrom('push_subscriptions').insert({
+          user_id: user!.id,
+          platform: 'web',
+          subscription: {
+            endpoint: sub.endpoint,
+            keys: { p256dh: sub.p256dh, auth: sub.auth },
+          },
+        })
+        if (error) throw toAppError(error)
+        return
+      }
       const { error } = await requireSupabase().rpc('save_push_subscription', {
         p_endpoint: sub.endpoint,
         p_p256dh: sub.p256dh,
@@ -168,6 +264,13 @@ export function useDevicePush() {
       const { currentSubscription } = await import('@/lib/push')
       const sub = await currentSubscription()
       if (!sub) return
+      if (!LOCAL_MODE && !isExtraTablesReady()) {
+        if (user?.id) {
+          await rawFrom('push_subscriptions').delete().eq('user_id', user.id).eq('platform', 'web')
+        }
+        await sub.unsubscribe()
+        return
+      }
       const { error } = await requireSupabase()
         .from('push_subscriptions')
         .delete()
@@ -178,6 +281,16 @@ export function useDevicePush() {
   })
   const test = useMutation({
     mutationFn: async () => {
+      if (!LOCAL_MODE && !isExtraTablesReady()) {
+        const { error } = await rawFrom('notifications').insert({
+          user_id: user!.id,
+          title: 'Test notification',
+          body: 'Notifications are working cleanly on this device.',
+          is_read: false,
+        })
+        if (error) throw toAppError(error)
+        return
+      }
       const { data, error } = await requireSupabase().rpc('send_test_notification')
       if (error) throw toAppError(error)
       const result = data as { ok?: boolean; code?: string } | null

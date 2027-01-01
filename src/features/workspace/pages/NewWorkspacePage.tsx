@@ -8,12 +8,10 @@ import { z } from 'zod'
 import { Button } from '@/components/ui/Button'
 import { Alert, Card } from '@/components/ui/Card'
 import { TextField } from '@/components/ui/Field'
-import { updateWorkspace } from '../api'
 import { useCreateWorkspace, useSwitchWorkspace } from '../hooks'
 
 const schema = z.object({
   name: z.string().trim().min(1, 'Enter a name').max(60),
-  emoji: z.string().trim().max(8),
 })
 
 /** /workspaces/new — another workspace for another group of friends (ADR 0018). */
@@ -23,7 +21,7 @@ export function NewWorkspacePage() {
   const qc = useQueryClient()
   const form = useForm<z.infer<typeof schema>>({
     resolver: zodResolver(schema),
-    defaultValues: { name: '', emoji: '' },
+    defaultValues: { name: '' },
   })
   return (
     <section aria-labelledby="new-ws-title" className="max-w-xl space-y-5">
@@ -44,28 +42,18 @@ export function NewWorkspacePage() {
             create.mutate(v.name, {
               onSuccess: async (id) => {
                 await switchTo(id, '/settings/workspace')
-                if (v.emoji.trim()) {
-                  await updateWorkspace({ emoji: v.emoji }).catch(() => undefined)
-                  await qc.invalidateQueries({ queryKey: ['workspace'] })
-                }
+                await qc.invalidateQueries({ queryKey: ['workspace'] })
               },
             }),
           )}
         >
-          <div className="flex gap-3">
-            <div className="w-24">
-              <TextField label="Emoji" placeholder="🚀" maxLength={8} {...form.register('emoji')} />
-            </div>
-            <div className="flex-1">
-              <TextField
-                label="Name"
-                placeholder="e.g. Hack Club, Study group"
-                autoFocus
-                error={form.formState.errors.name?.message}
-                {...form.register('name')}
-              />
-            </div>
-          </div>
+          <TextField
+            label="Workspace name"
+            placeholder="e.g. Hack Club, Study group"
+            autoFocus
+            error={form.formState.errors.name?.message}
+            {...form.register('name')}
+          />
           {create.error ? <Alert tone="danger">{create.error.message}</Alert> : null}
           <Button
             type="submit"

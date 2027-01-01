@@ -14,7 +14,20 @@ const OPP_B = '55555555-5555-4555-8555-555555555552'
 const NOTE_A = '66666666-6666-4666-8666-666666666661'
 const NOTE_B = '66666666-6666-4666-8666-666666666662'
 export const LOCAL_BACKEND_URL = 'http://luna.local'
-export const LOCAL_MODE = true
+const envUrl =
+  typeof import.meta.env?.VITE_SUPABASE_URL === 'string'
+    ? import.meta.env.VITE_SUPABASE_URL.trim()
+    : ''
+const envKey =
+  typeof import.meta.env?.VITE_SUPABASE_ANON_KEY === 'string'
+    ? import.meta.env.VITE_SUPABASE_ANON_KEY.trim()
+    : ''
+export const LOCAL_MODE =
+  import.meta.env?.MODE === 'test' ||
+  !envUrl ||
+  envUrl === LOCAL_BACKEND_URL ||
+  !envKey ||
+  envKey === 'local-development-only'
 
 const stamp = () => new Date().toISOString()
 const day = (offset = 0) => new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10)
@@ -28,9 +41,15 @@ function seededTables(): Tables {
     avatar_path: null,
     timezone: 'Asia/Kolkata',
     availability: 'available',
+    status_text: null,
+    status_expires_at: null,
     active_workspace_id: LOCAL_WORKSPACE_ID,
     bio: 'Building useful things with good people.',
-    skills: ['React', 'Product design', 'Prototyping'],
+    skills: ['React', 'Product design', 'Prototyping', 'AI Agents'],
+    college: 'SRM AP',
+    city: 'Bengaluru',
+    country: 'India',
+    experience_level: 'intermediate',
     github_username: null,
     linkedin_url: null,
     website_url: null,
@@ -327,10 +346,19 @@ function seededTables(): Tables {
     workspaces: [
       {
         id: LOCAL_WORKSPACE_ID,
-        name: 'Luna Studio',
+        name: 'Team Luna',
         emoji: '🌙',
         max_members: 12,
         created_at: ago(60 * 24 * 14),
+        updated_at: stamp(),
+        deleted_at: null,
+      },
+      {
+        id: '22222222-2222-4222-8222-222222222222',
+        name: 'Hackathon Alpha',
+        emoji: '⚡',
+        max_members: 6,
+        created_at: ago(60 * 24 * 5),
         updated_at: stamp(),
         deleted_at: null,
       },
@@ -349,6 +377,13 @@ function seededTables(): Tables {
         seat: 2,
         role: 'member',
         joined_at: ago(60 * 24 * 13),
+      },
+      {
+        workspace_id: '22222222-2222-4222-8222-222222222222',
+        user_id: LOCAL_USER_ID,
+        seat: 1,
+        role: 'owner',
+        joined_at: ago(60 * 24 * 5),
       },
     ],
     workspace_invitations: [],
@@ -690,9 +725,11 @@ function seededTables(): Tables {
         workspace_id: LOCAL_WORKSPACE_ID,
         user_id: LOCAL_USER_ID,
         kind: 'task_assigned',
+        type: 'task_assigned',
         title: 'A task is ready for review',
         body: 'Sam updated the opportunity detail view.',
         path: '/projects/' + PROJECT_A,
+        link_path: '/projects/' + PROJECT_A,
         read_at: null,
         created_at: ago(45),
         dedupe_key: null,
@@ -702,9 +739,11 @@ function seededTables(): Tables {
         workspace_id: LOCAL_WORKSPACE_ID,
         user_id: LOCAL_USER_ID,
         kind: 'message',
+        type: 'message',
         title: 'New message',
         body: 'Sam shared a project update.',
         path: '/chat',
+        link_path: '/chat',
         read_at: ago(30),
         created_at: ago(30),
         dedupe_key: null,
@@ -742,14 +781,136 @@ function seededTables(): Tables {
     export_jobs: [],
     app_config: [],
     client_errors: [],
+    hackathons: seededRadarHackathons(),
+    user_hackathon_actions: [],
   }
   return tables
+}
+
+function seededRadarHackathons(): Row[] {
+  return [
+    {
+      id: '99999999-9999-4999-8999-999999999901',
+      source: 'devpost',
+      organizer: 'Google DeepMind & Devpost',
+      title: 'Global Autonomous Agents Hackathon',
+      url: 'https://devpost.com/hackathons',
+      start_date: day(3),
+      end_date: day(21),
+      prize_label: '$75,000',
+      tags: ['AI Agents', 'Tool Calling', 'Open Source'],
+      mode: 'online',
+      city: null,
+      country: null,
+      is_beginner_friendly: true,
+      updated_at: stamp(),
+    },
+    {
+      id: '99999999-9999-4999-8999-999999999902',
+      source: 'dorahacks',
+      organizer: 'ETHIndia & Devfolio',
+      title: 'ETHIndia Onchain & Frontend Sprint',
+      url: 'https://dorahacks.io/hackathon',
+      start_date: day(5),
+      end_date: day(18),
+      prize_label: '$50,000',
+      tags: ['React', 'Web3', 'Smart Contracts'],
+      mode: 'hybrid',
+      city: 'Bengaluru',
+      country: 'India',
+      college: null,
+      submitted_by: null,
+      is_beginner_friendly: false,
+      updated_at: stamp(),
+    },
+    {
+      id: '99999999-9999-4999-8999-999999999903',
+      source: 'devpost',
+      organizer: 'Vercel & Supabase',
+      title: 'Fullstack TypeScript & Product Design Jam',
+      url: 'https://devpost.com/hackathons?search=typescript',
+      start_date: day(7),
+      end_date: day(24),
+      prize_label: '$30,000',
+      tags: ['TypeScript', 'Product design', 'Prototyping'],
+      mode: 'online',
+      city: null,
+      country: null,
+      is_beginner_friendly: true,
+      updated_at: stamp(),
+    },
+    {
+      id: '99999999-9999-4999-8999-999999999904',
+      source: 'dorahacks',
+      organizer: 'Major League Hacking',
+      title: 'MLH Global Hack Week: Builders Sprint',
+      url: 'https://mlh.io',
+      start_date: day(10),
+      end_date: day(17),
+      prize_label: 'Swag & Grants',
+      tags: ['Beginner Friendly', 'Fullstack', 'Hardware'],
+      mode: 'online',
+      city: null,
+      country: null,
+      is_beginner_friendly: true,
+      updated_at: stamp(),
+    },
+    {
+      id: '99999999-9999-4999-8999-999999999905',
+      source: 'dorahacks',
+      organizer: 'Solana Foundation',
+      title: 'Solana DePIN & High-Speed Infra Buildathon',
+      url: 'https://solana.com',
+      start_date: day(12),
+      end_date: day(30),
+      prize_label: '$1,000,000',
+      tags: ['DePIN', 'High-Speed Infra', 'Payments'],
+      mode: 'online',
+      city: null,
+      country: null,
+      college: null,
+      submitted_by: null,
+      is_beginner_friendly: false,
+      updated_at: stamp(),
+    },
+    {
+      id: '99999999-9999-4999-8999-999999999906',
+      source: 'community',
+      organizer: 'SRM AP Tech Club',
+      title: 'SRM AP Amaravati Campus Buildathon',
+      url: 'https://devfolio.co/hackathons',
+      start_date: day(1),
+      end_date: day(4),
+      prize_label: '₹1,50,000',
+      tags: ['React', 'AI Agents', 'Campus'],
+      mode: 'in-person',
+      city: 'Bengaluru',
+      country: 'India',
+      college: 'SRM AP',
+      submitted_by: LOCAL_USER_ID,
+      is_beginner_friendly: true,
+      updated_at: stamp(),
+    },
+  ]
 }
 
 function readTables(): Tables {
   try {
     const saved = localStorage.getItem(STORE_KEY)
-    if (saved) return JSON.parse(saved) as Tables
+    if (saved) {
+      const parsed = JSON.parse(saved) as Tables
+      let dirty = false
+      if (!Array.isArray(parsed.hackathons) || parsed.hackathons.length === 0) {
+        parsed.hackathons = seededRadarHackathons()
+        dirty = true
+      }
+      if (!Array.isArray(parsed.user_hackathon_actions)) {
+        parsed.user_hackathon_actions = []
+        dirty = true
+      }
+      if (dirty) writeTables(parsed)
+      return parsed
+    }
   } catch {
     // A new in-memory workspace is still usable if browser storage is unavailable.
   }
@@ -794,6 +955,27 @@ function splitTopLevel(value: string, separator = ','): string[] {
   return out.filter(Boolean)
 }
 
+function isRelationMany(parent: string, relation: string): boolean {
+  const child = relation.split('!')[0] ?? relation
+  const defs: Record<string, { table: string; key: string; local: string; many: boolean }[]> = {
+    opportunities: [{ table: 'opportunity_dates', key: 'opportunity_id', local: 'id', many: true }],
+    opportunity_sources: [
+      { table: 'opportunities', key: 'id', local: 'opportunity_id', many: false },
+    ],
+    workspace_members: [{ table: 'profiles', key: 'id', local: 'user_id', many: false }],
+    tasks: [{ table: 'projects', key: 'id', local: 'project_id', many: false }],
+    checklists: [{ table: 'checklist_items', key: 'checklist_id', local: 'id', many: true }],
+    messages: [
+      { table: 'message_reactions', key: 'message_id', local: 'id', many: true },
+      { table: 'files', key: 'message_id', local: 'id', many: true },
+      { table: 'poll_votes', key: 'message_id', local: 'id', many: true },
+    ],
+    team_posts: [{ table: 'profiles', key: 'id', local: 'user_id', many: false }],
+  }
+  const def = defs[parent]?.find((d) => d.table === child)
+  return def ? def.many : false
+}
+
 function relationRows(parent: string, row: Row, relation: string, tables: Tables): Row[] {
   const child = relation.split('!')[0] ?? relation
   const defs: Record<string, { table: string; key: string; local: string; many: boolean }[]> = {
@@ -833,11 +1015,11 @@ function projectSelection(parent: string, row: Row, spec: string, tables: Tables
       const selected = children.map((child) =>
         projectSelection(childTable, child, entry.slice(open + 1, -1), tables),
       )
+      const isMany = isRelationMany(parent, relation)
       result[key] =
         relation.includes('!inner') && selected.length === 0
           ? null
-          : relationRows(parent, row, relation, tables).length > 1 ||
-              relationRows(parent, row, relation, tables).length === 0
+          : isMany
             ? selected
             : (selected[0] ?? null)
       continue
@@ -915,7 +1097,11 @@ function matchesOr(row: Row, expression: string): boolean {
 }
 
 function filterRows(rows: Row[], url: URL, headers: Headers): Row[] {
+  const wsHeader = headers.get('x-workspace-id')
   const filtered = rows.filter((row) => {
+    if (wsHeader && 'workspace_id' in row && row.workspace_id != null && row.workspace_id !== wsHeader) {
+      return false
+    }
     for (const [key, value] of url.searchParams.entries()) {
       if (['select', 'order', 'limit', 'offset', 'on_conflict', 'columns'].includes(key)) continue
       if (key === 'or') {
@@ -971,7 +1157,16 @@ function defaults(table: string, input: Row): Row {
   if (!('id' in row) && !['chat_read_state', 'notification_preferences'].includes(table))
     row.id = id()
   if (!('created_at' in row) && table !== 'profiles') row.created_at = stamp()
-  if ('updated_at' in row) row.updated_at = stamp()
+  if (!('updated_at' in row) || !row.updated_at) {
+    if (
+      ['notes', 'tasks', 'projects', 'opportunities', 'vault_folders', 'profiles'].includes(
+        table,
+      ) ||
+      'updated_at' in input
+    ) {
+      row.updated_at = stamp()
+    }
+  }
   if (
     'workspace_id' in row ||
     [
@@ -1006,6 +1201,9 @@ function defaults(table: string, input: Row): Row {
     ].includes(table)
   )
     row.owner_id ??= LOCAL_USER_ID
+  if (table === 'user_hackathon_actions') {
+    row.user_id ??= LOCAL_USER_ID
+  }
   if (table === 'tasks') {
     row.position ??= Date.now()
     row.status ??= 'todo'
@@ -1091,24 +1289,32 @@ function rpc(name: string, args: Row, tables: Tables): unknown {
   const workspaces = tables.workspaces ?? []
   const workspace = workspaces.find((w) => w.id === LOCAL_WORKSPACE_ID)
   switch (name) {
-    case 'my_workspaces':
-      return workspace
-        ? [
-            {
-              id: workspace.id,
-              name: workspace.name,
-              emoji: workspace.emoji ?? null,
-              role: 'owner',
-              member_count: (tables.workspace_members ?? []).filter(
-                (m) => m.workspace_id === LOCAL_WORKSPACE_ID,
-              ).length,
-              max_members: workspace.max_members ?? 12,
-              is_active: true,
-            },
-          ]
-        : []
-    case 'set_active_workspace':
+    case 'my_workspaces': {
+      const activeId =
+        (tables.profiles?.find((p) => p.id === LOCAL_USER_ID)?.active_workspace_id as string) ||
+        LOCAL_WORKSPACE_ID
+      return (tables.workspaces ?? []).map((w) => ({
+        id: w.id,
+        name: w.name,
+        emoji: w.emoji ?? null,
+        role:
+          (tables.workspace_members ?? []).find(
+            (m) => m.workspace_id === w.id && m.user_id === LOCAL_USER_ID,
+          )?.role ?? 'owner',
+        member_count:
+          (tables.workspace_members ?? []).filter((m) => m.workspace_id === w.id).length || 1,
+        max_members: w.max_members ?? 12,
+        is_active: w.id === activeId,
+      }))
+    }
+    case 'set_active_workspace': {
+      const activeId = (args.p_workspace || args.p_workspace_id) as string
+      if (activeId) {
+        const p = tables.profiles?.find((p) => p.id === LOCAL_USER_ID)
+        if (p) p.active_workspace_id = activeId
+      }
       return null
+    }
     case 'update_workspace':
       if (workspace) {
         if (args.p_name) workspace.name = args.p_name
@@ -1257,6 +1463,114 @@ function rpc(name: string, args: Row, tables: Tables): unknown {
       }
       return null
     }
+    case 'get_personalized_hackathons': {
+      const uid = String(args.p_user_id || LOCAL_USER_ID)
+      const me = (tables.profiles ?? []).find((p) => p.id === uid)
+      const userSkills = Array.isArray(me?.skills) ? (me.skills as string[]) : []
+      const userCity = String(me?.city ?? '').toLowerCase()
+      const userCountry = String(me?.country ?? '').toLowerCase()
+      const userLevel = String(me?.experience_level ?? '')
+      const activeWs = me?.active_workspace_id ?? LOCAL_WORKSPACE_ID
+
+      const teamMemberIds = new Set(
+        (tables.workspace_members ?? [])
+          .filter((wm) => wm.workspace_id === activeWs && wm.user_id !== uid)
+          .map((wm) => wm.user_id),
+      )
+      const teamSkills = (tables.profiles ?? [])
+        .filter((p) => teamMemberIds.has(p.id))
+        .flatMap((p) => (Array.isArray(p.skills) ? (p.skills as string[]) : []))
+
+      const dismissedIds = new Set(
+        (tables.user_hackathon_actions ?? [])
+          .filter((a) => a.user_id === uid && a.action === 'dismissed')
+          .map((a) => a.hackathon_id),
+      )
+
+      const today = day(0)
+      const candidates = (tables.hackathons ?? []).filter((h) => {
+        if (dismissedIds.has(h.id)) return false
+        const endDate = String(h.end_date ?? '')
+        if (endDate < today) return false
+        const mode = String(h.mode ?? 'online')
+        if (mode === 'online' || mode === 'hybrid') return true
+        const hCity = String(h.city ?? '').toLowerCase()
+        const hCountry = String(h.country ?? '').toLowerCase()
+        if (!userCity && !userCountry) return true
+        return (userCity && hCity === userCity) || (userCountry && hCountry === userCountry)
+      })
+
+      const matchTag = (tags: string[], skills: string[]) =>
+        tags.filter((t) =>
+          skills.some((s) => {
+            const lt = t.toLowerCase()
+            const ls = s.toLowerCase()
+            return lt === ls || lt.includes(ls) || ls.includes(lt)
+          }),
+        )
+
+      const scored = candidates.map((h) => {
+        const tags = Array.isArray(h.tags) ? (h.tags as string[]) : []
+        const matchedUser = matchTag(tags, userSkills)
+        const matchedTeam = matchTag(tags, teamSkills)
+        const cityMatch = Boolean(userCity && String(h.city ?? '').toLowerCase() === userCity)
+        const countryMatch = Boolean(
+          userCountry && String(h.country ?? '').toLowerCase() === userCountry,
+        )
+        const remote = h.mode === 'online' || h.mode === 'hybrid'
+        const score = Math.min(
+          99,
+          45 +
+            matchedUser.length * 22 +
+            matchedTeam.length * 10 +
+            (cityMatch ? 25 : countryMatch ? 12 : remote ? 8 : 0) +
+            (userLevel === 'beginner' && h.is_beginner_friendly ? 10 : 0),
+        )
+        const reason = matchedUser[0]
+          ? `Matches ${matchedUser[0]}`
+          : matchedTeam[0]
+            ? `Team fits ${matchedTeam[0]}`
+            : cityMatch
+              ? `In ${String(h.city)}`
+              : userLevel === 'beginner' && h.is_beginner_friendly
+                ? 'Beginner friendly'
+                : 'Online · Upcoming'
+
+        return {
+          ...h,
+          end_date: String(h.end_date ?? ''),
+          match_score: score,
+          match_reason: reason,
+        }
+      })
+
+      scored.sort((a, b) => {
+        if (b.match_score !== a.match_score) return b.match_score - a.match_score
+        return a.end_date.localeCompare(b.end_date)
+      })
+
+      return scored.slice(0, 4)
+    }
+    case 'save_radar_push_subscription': {
+      tables.push_subscriptions ??= []
+      const sub = (args.p_subscription as Row | undefined) ?? {}
+      const endpoint = String(sub.endpoint ?? `https://local.sw/${LOCAL_USER_ID}`)
+      tables.push_subscriptions = tables.push_subscriptions.filter((s) => s.endpoint !== endpoint)
+      tables.push_subscriptions.push({
+        id: id(),
+        user_id: LOCAL_USER_ID,
+        endpoint,
+        p256dh: String((sub.keys as Row | undefined)?.p256dh ?? 'local-web-push'),
+        auth: String((sub.keys as Row | undefined)?.auth ?? 'local-auth'),
+        subscription: sub,
+        platform: String(args.p_platform ?? 'web'),
+        user_agent: typeof navigator !== 'undefined' ? navigator.userAgent : 'web',
+        created_at: stamp(),
+        last_success_at: null,
+        failure_count: 0,
+      })
+      return null
+    }
     case 'mark_all_notifications_read':
       for (const notification of tables.notifications ?? [])
         if (notification.user_id === LOCAL_USER_ID && !notification.read_at)
@@ -1353,6 +1667,7 @@ function makeCalendarFeed(tables: Tables): Row[] {
       timezone: event.timezone,
       visibility: event.visibility,
       owner_id: event.owner_id,
+      workspace_id: event.workspace_id,
       rrule: event.rrule,
       exdates: event.exdates ?? [],
     })
@@ -1374,6 +1689,7 @@ function makeCalendarFeed(tables: Tables): Row[] {
       timezone: date.source_timezone,
       visibility: opportunity.visibility,
       owner_id: opportunity.owner_id,
+      workspace_id: opportunity.workspace_id,
       rrule: null,
       exdates: [],
     })
@@ -1394,6 +1710,7 @@ function makeCalendarFeed(tables: Tables): Row[] {
       timezone: null,
       visibility: task.visibility,
       owner_id: task.owner_id,
+      workspace_id: task.workspace_id,
       rrule: null,
       exdates: [],
     })
@@ -1426,8 +1743,12 @@ async function restRequest(request: Request, url: URL): Promise<Response> {
     const inserts = Array.isArray(input) ? input : [input]
     const destination = tables[table] ?? (tables[table] = [])
     const conflictField = url.searchParams.get('on_conflict')?.split(',')[0]
+    const wsHeader = request.headers.get('x-workspace-id')
     resultRows = inserts.map((item) => {
       const row = defaults(table, item as Row)
+      if (wsHeader && 'workspace_id' in row && !(item as Row).workspace_id) {
+        row.workspace_id = wsHeader
+      }
       const existing = conflictField
         ? destination.find((current) => current[conflictField] === row[conflictField])
         : undefined
@@ -1459,7 +1780,23 @@ async function restRequest(request: Request, url: URL): Promise<Response> {
   if (request.method === 'HEAD' || prefer.includes('return=minimal'))
     return new Response(null, { status: 204, headers })
   const select = url.searchParams.get('select') ?? '*'
-  return json(joinData(table, resultRows, select, tables), 200, headers)
+  const joined = joinData(table, resultRows, select, tables)
+  const accept = request.headers.get('accept') ?? ''
+  if (accept.includes('application/vnd.pgrst.object+json')) {
+    if (joined.length === 0) {
+      return json(
+        {
+          code: 'PGRST116',
+          details: 'The result contains 0 rows',
+          hint: null,
+          message: 'JSON object requested, multiple (or no) rows returned',
+        },
+        406,
+      )
+    }
+    return json(joined[0], 200, headers)
+  }
+  return json(joined, 200, headers)
 }
 
 function json(payload: unknown, status = 200, headers?: Record<string, string>): Response {
@@ -1499,8 +1836,8 @@ async function storageRequest(request: Request, url: URL): Promise<Response> {
 function mockExtract(url: string, text: string | undefined, tables: Tables): string {
   const runId = id()
   const title = text
-    ? (text.split('\n')[0]?.trim() || 'Extracted Opportunity')
-    : (url.replace(/^https?:\/\//, '').split('/')[0] || 'Extracted Opportunity')
+    ? text.split('\n')[0]?.trim() || 'Extracted Opportunity'
+    : url.replace(/^https?:\/\//, '').split('/')[0] || 'Extracted Opportunity'
   tables.extraction_runs ??= []
   tables.extraction_fields ??= []
 
@@ -1530,7 +1867,7 @@ function mockExtract(url: string, text: string | undefined, tables: Tables): str
     status = 'confirmed',
     evidence = 'Found on page',
   ) => {
-    tables.extraction_fields.push({
+    tables.extraction_fields!.push({
       id: id(),
       run_id: runId,
       field_key,
@@ -1555,7 +1892,7 @@ function mockExtract(url: string, text: string | undefined, tables: Tables): str
   addField('team_max', 4)
   addField('prizes', '$10,000 in prizes')
 
-  saveTables(tables)
+  writeTables(tables)
   return runId
 }
 
@@ -1572,13 +1909,14 @@ export async function localBackendFetch(
   if (url.pathname.startsWith('/functions/v1/extract-opportunity')) {
     try {
       const body = (await request.json()) as { url?: string; text?: string }
-      const runId = mockExtract(body.url ?? 'https://example.com', body.text, loadTables())
+      const runId = mockExtract(body.url ?? 'https://example.com', body.text, readTables())
       return json({ ok: true, runId })
     } catch {
-      const runId = mockExtract('https://example.com', undefined, loadTables())
+      const runId = mockExtract('https://example.com', undefined, readTables())
       return json({ ok: true, runId })
     }
   }
+
   if (url.pathname.startsWith('/functions/v1/')) return json({ ok: false, code: 'LOCAL_ONLY' })
   if (url.pathname.startsWith('/auth/v1/'))
     return json({ message: 'Authentication is disabled in local mode.' }, 404)
@@ -1608,3 +1946,24 @@ export class LocalRealtimeChannel {
 }
 
 export type LocalBackendError = PostgrestError
+
+export {
+  HACKATHON_CATEGORIES,
+  HACKATHON_PLATFORMS,
+  clearHackathonHistoryItem,
+  getHackathons,
+  localHackathonProvider,
+  refreshHackathons,
+  toggleHackathonApplied,
+  trackHackathonClick,
+  type HackathonCategory,
+  type HackathonCoverStyle,
+  type HackathonFeedState,
+  type HackathonFeeType,
+  type HackathonInteraction,
+  type HackathonItem,
+  type HackathonMode,
+  type HackathonPlatform,
+  type HackathonProvider,
+  type HackathonWithHistory,
+} from './hackathons-store'
