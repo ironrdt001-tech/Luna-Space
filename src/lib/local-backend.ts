@@ -24,6 +24,7 @@ const envKey =
     : ''
 export const LOCAL_MODE =
   import.meta.env?.MODE === 'test' ||
+  import.meta.env?.VITE_USE_SUPABASE !== 'true' ||
   !envUrl ||
   envUrl === LOCAL_BACKEND_URL ||
   !envKey ||
@@ -932,6 +933,18 @@ export function resetLocalData() {
     localStorage.removeItem(STORE_KEY)
   } catch {
     // The page will create a fresh demo workspace on its next request.
+  }
+}
+
+export function syncLocalProfile(displayName: string) {
+  const trimmed = displayName.trim()
+  if (!trimmed) return
+  const tables = readTables()
+  const existing = (tables.profiles ?? []).find((p) => p.id === LOCAL_USER_ID)
+  if (existing) {
+    existing.display_name = trimmed
+    existing.updated_at = stamp()
+    writeTables(tables)
   }
 }
 

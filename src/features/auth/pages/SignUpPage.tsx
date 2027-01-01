@@ -5,15 +5,13 @@ import { Link } from 'react-router'
 import { Button } from '@/components/ui/Button'
 import { Alert } from '@/components/ui/Card'
 import { TextField } from '@/components/ui/Field'
-import { requireSupabase } from '@/lib/supabase'
-import { authRedirectUrl } from '../redirect'
 import { useAuth } from '../AuthProvider'
 import { PasswordField } from '../PasswordField'
 import { ResumeAfterAuth } from '../ResumeAfterAuth'
 import { signUpSchema, type SignUpValues } from '../schemas'
 
 export function SignUpPage() {
-  const { user } = useAuth()
+  const { user, signUpWithPassword } = useAuth()
   const [sentTo, setSentTo] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const form = useForm<SignUpValues>({ resolver: zodResolver(signUpSchema) })
@@ -22,25 +20,16 @@ export function SignUpPage() {
 
   const onSubmit = form.handleSubmit(async ({ displayName, email, password }) => {
     setError(null)
-    const { data, error: err } = await requireSupabase().auth.signUp({
+    const { error: err, needsConfirmation } = await signUpWithPassword({
+      displayName,
       email,
       password,
-      options: {
-        emailRedirectTo: authRedirectUrl(),
-        data: { full_name: displayName, display_name: displayName },
-      },
     })
     if (err) {
-      setError(
-        err.code === 'weak_password'
-          ? 'That password is too easy to guess. Try a longer one.'
-          : err.status === 429
-            ? 'Too many attempts. Please wait a few minutes.'
-            : err.message || 'Could not create the account. Please try again.',
-      )
+      setError(err)
       return
     }
-    if (!data.session) {
+    if (needsConfirmation) {
       setSentTo(email)
     }
   })

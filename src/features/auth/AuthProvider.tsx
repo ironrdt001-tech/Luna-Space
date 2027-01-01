@@ -1,40 +1,33 @@
 import type { Session, User } from '@supabase/supabase-js'
 import { useQueryClient } from '@tanstack/react-query'
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { LOCAL_MODE, LOCAL_USER_ID } from '@/lib/local-backend'
+import { LOCAL_MODE } from '@/lib/local-backend'
 import { requireSupabase, setExtraTablesReady } from '@/lib/supabase'
+import { getStoredLocalSession, localSignIn, localSignOut, localSignUp } from './localAuth'
+import { authRedirectUrl } from './redirect'
 
 interface AuthState {
   session: Session | null
   user: User | null
   loading: boolean
+  signInWithPassword: (values: { email: string; password: string }) => Promise<{
+    error: string | null
+  }>
+  signUpWithPassword: (values: {
+    displayName: string
+    email: string
+    password: string
+  }) => Promise<{ error: string | null; needsConfirmation: boolean }>
   signOut: () => Promise<void>
 }
 
 const AuthContext = createContext<AuthState | null>(null)
 
-const localUser = {
-  id: LOCAL_USER_ID,
-  app_metadata: { provider: 'local', providers: ['local'] },
-  user_metadata: { display_name: 'Alex', full_name: 'Alex' },
-  aud: 'authenticated',
-  created_at: '2026-01-01T00:00:00.000Z',
-  email: 'alex@local.test',
-  role: 'authenticated',
-} as User
-
-const localSession = {
-  access_token: 'local-session',
-  refresh_token: 'local-session',
-  token_type: 'bearer',
-  expires_in: 0,
-  expires_at: 0,
-  user: localUser,
-} as Session
-
 export function AuthProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient()
-  const [session, setSession] = useState<Session | null>(() => (LOCAL_MODE ? localSession : null))
+  const [session, setSession] = useState<Session | null>(() =>
+    LOCAL_MODE ? getStoredLocalSession() : null,
+  )
   const [loading, setLoading] = useState<boolean>(() => !LOCAL_MODE)
 
   useEffect(() => {
@@ -71,8 +64,64 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       session,
       user: session?.user ?? null,
       loading,
+      signInWithPassword: async (values) => {
+        if (LOCAL_MODE) {
+          const result = localSignIn(values.email, values.password)
+          if (result.error || !result.session) {
+            return { error: result.error ?? 'Email or password is incorrect.' }
+          }
+          setSession(result.session)
+          return { error: null }
+        }
+        const { error: err } = await requireSupabase().auth.signInWithPassword(values)
+        if (err) {
+          return {
+            error:
+              err.code === 'email_not_confirmed'
+                ? 'Please confirm your email first — check your inbox for the link.'
+                : 'Email or password is incorrect.',
+          }
+        }
+        return { error: null }
+      },
+      signUpWithPassword: async ({ displayName, email, password }) => {
+        if (LOCAL_MODE) {
+          const result = localSignUp(displayName, email, password)
+          if (result.error || !result.session) {
+            return {
+              error: result.error ?? 'Could not create the account. Please try again.',
+              needsConfirmation: false,
+            }
+          }
+          setSession(result.session)
+          return { error: null, needsConfirmation: false }
+        }
+        const { data, error: err } = await requireSupabase().auth.signUp({
+          email,
+          password,
+          options: {
+            emailRedirectTo: authRedirectUrl(),
+            data: { full_name: displayName, display_name: displayName },
+          },
+        })
+        if (err) {
+          return {
+            error:
+              err.code === 'weak_password'
+                ? 'That password is too easy to guess. Try a longer one.'
+                : err.status === 429
+                  ? 'Too many attempts. Please wait a few minutes.'
+                  : err.message || 'Could not create the account. Please try again.',
+            needsConfirmation: false,
+          }
+        }
+        return { error: null, needsConfirmation: !data.session }
+      },
       signOut: async () => {
-        if (!LOCAL_MODE) {
+        if (LOCAL_MODE) {
+          localSignOut()
+          setSession(null)
+        } else {
           await requireSupabase().auth.signOut()
           setSession(null)
           setExtraTablesReady(false)
