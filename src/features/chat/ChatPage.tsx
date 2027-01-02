@@ -1988,29 +1988,36 @@ function Composer({
             title={editing ? 'Save edit' : 'Send message'}
             aria-label={editing ? 'Save edit' : 'Send message'}
             disabled={!hasContent}
-            className={`relative inline-flex size-[34px] min-h-[44px] min-w-[34px] items-center justify-center rounded-full transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 motion-reduce:transition-none motion-reduce:transform-none ${
-              hasContent
-                ? 'bg-primary text-on-primary shadow-md scale-100 opacity-100 active:scale-[0.90] cursor-pointer'
-                : 'bg-surface-raised/60 text-muted/30 opacity-40 cursor-not-allowed scale-[0.88] pointer-events-none'
+            className={`relative inline-flex size-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 ${
+              hasContent ? 'cursor-pointer' : 'cursor-not-allowed'
             }`}
           >
-            {send.isPending && file ? (
-              <Spinner className="size-3.5 text-on-primary" />
-            ) : (
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.4"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M12 19V5M5 12l7-7 7 7" />
-              </svg>
-            )}
+            <span
+              className={`pointer-events-none inline-flex size-9 items-center justify-center rounded-full transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none motion-reduce:transform-none ${
+                hasContent
+                  ? 'bg-primary text-on-primary shadow-md scale-100 opacity-100'
+                  : 'bg-surface-raised/60 text-muted/30 opacity-40 scale-[0.88]'
+              }`}
+            >
+              {send.isPending && file ? (
+                <Spinner className="size-3.5 text-on-primary" />
+              ) : (
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                  className="pointer-events-none"
+                >
+                  <path d="M12 19V5M5 12l7-7 7 7" />
+                </svg>
+              )}
+            </span>
           </button>
         </div>
       </form>
