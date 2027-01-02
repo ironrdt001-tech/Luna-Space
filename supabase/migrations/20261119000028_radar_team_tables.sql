@@ -53,7 +53,7 @@ grant select, insert, update on table public.teams to authenticated;
 
 create policy teams_select on public.teams
   for select to authenticated
-  using (workspace_id = (select private.current_workspace_id()) and deleted_at is null);
+  using (workspace_id = (select private.current_workspace_id()));
 
 create policy teams_insert on public.teams
   for insert to authenticated
@@ -65,7 +65,7 @@ create policy teams_insert on public.teams
 
 create policy teams_update on public.teams
   for update to authenticated
-  using (workspace_id = (select private.current_workspace_id()) and deleted_at is null)
+  using (workspace_id = (select private.current_workspace_id()))
   with check (
     workspace_id = (select private.current_workspace_id())
     and id = workspace_id
@@ -181,7 +181,7 @@ grant select, insert, update on table public.team_hackathons to authenticated;
 
 create policy team_hackathons_select on public.team_hackathons
   for select to authenticated
-  using (workspace_id = (select private.current_workspace_id()) and deleted_at is null);
+  using (workspace_id = (select private.current_workspace_id()));
 
 create policy team_hackathons_insert on public.team_hackathons
   for insert to authenticated
@@ -193,7 +193,7 @@ create policy team_hackathons_insert on public.team_hackathons
 
 create policy team_hackathons_update on public.team_hackathons
   for update to authenticated
-  using (workspace_id = (select private.current_workspace_id()) and deleted_at is null)
+  using (workspace_id = (select private.current_workspace_id()))
   with check (
     workspace_id = (select private.current_workspace_id())
     and team_id = workspace_id

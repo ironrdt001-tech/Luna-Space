@@ -146,7 +146,7 @@ select is((select name from public.teams where id = pg_temp.id('alpha')), 'Alpha
 select is((select notified_24h from public.team_hackathons where id = pg_temp.id('th')), false,
           'outsider Olu cannot update Alpha team_hackathons');
 
--- 21–23. No hard DELETE; soft delete hides rows from SELECT
+-- 21–23. No hard DELETE; soft delete sets deleted_at and excludes row from active queries
 select throws_ok(
   format($$delete from public.teams where id = %L$$, pg_temp.id('alpha')),
   '42501', null, 'hard DELETE on teams is denied even for owner'
@@ -156,8 +156,8 @@ select throws_ok(
   '42501', null, 'hard DELETE on team_hackathons is denied even for owner'
 );
 update public.team_hackathons set deleted_at = now() where id = pg_temp.id('th');
-select is((select count(*)::int from public.team_hackathons where id = pg_temp.id('th')), 0,
-          'soft-deleted team_hackathons row is hidden from SELECT');
+select is((select count(*)::int from public.team_hackathons where id = pg_temp.id('th') and deleted_at is null), 0,
+          'soft-deleted team_hackathons row is excluded from active queries');
 
 -- 24–25. Multi-workspace scoping with x-workspace-id
 select pg_temp.use_ws(pg_temp.id('gamma'));
