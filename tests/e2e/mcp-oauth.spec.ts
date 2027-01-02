@@ -165,7 +165,7 @@ test.describe('MCP Phase 1 OAuth 2.1 security & isolation', () => {
       const ws1 = wsA!.workspace_id
       const ws2 = wsC!.workspace_id
 
-      // Seed shared + private tasks and opportunity date with exact YYYY-MM-DD.
+      // Seed shared + private tasks, project end date, calendar events, and opportunity date.
       await serviceRest('tasks', {
         method: 'POST',
         body: JSON.stringify([
@@ -174,6 +174,8 @@ test.describe('MCP Phase 1 OAuth 2.1 security & isolation', () => {
             owner_id: ua.id,
             visibility: 'shared',
             title: 'WS1 Shared MCP Task',
+            status: 'todo',
+            completed_at: null,
             due_date: '2027-02-15',
           },
           {
@@ -181,7 +183,79 @@ test.describe('MCP Phase 1 OAuth 2.1 security & isolation', () => {
             owner_id: ua.id,
             visibility: 'private',
             title: 'WS1 Ana Secret Task',
+            status: 'todo',
+            completed_at: null,
             due_date: '2027-02-16',
+          },
+          {
+            workspace_id: ws1,
+            owner_id: ua.id,
+            visibility: 'shared',
+            title: 'WS1 Done Task Excluded',
+            status: 'done',
+            completed_at: '2027-02-10T00:00:00Z',
+            due_date: '2027-02-14',
+          },
+        ]),
+      })
+
+      await serviceRest('projects', {
+        method: 'POST',
+        body: JSON.stringify({
+          workspace_id: ws1,
+          owner_id: ua.id,
+          visibility: 'shared',
+          name: 'WS1 Parity Project',
+          end_date: '2027-03-31',
+        }),
+      })
+
+      await serviceRest('calendar_events', {
+        method: 'POST',
+        body: JSON.stringify([
+          {
+            workspace_id: ws1,
+            owner_id: ua.id,
+            visibility: 'shared',
+            title: 'WS1 Overlap Event',
+            all_day: true,
+            start_date: '2027-02-27',
+            end_date: '2027-03-03',
+            rrule: null,
+            exdates: [],
+          },
+          {
+            workspace_id: ws1,
+            owner_id: ua.id,
+            visibility: 'shared',
+            title: 'WS1 Month-End Sync',
+            all_day: true,
+            start_date: '2027-01-31',
+            end_date: null,
+            rrule: 'FREQ=MONTHLY',
+            exdates: [],
+          },
+          {
+            workspace_id: ws1,
+            owner_id: ua.id,
+            visibility: 'shared',
+            title: 'WS1 Weekly Exdate',
+            all_day: true,
+            start_date: '2027-03-01',
+            end_date: null,
+            rrule: 'FREQ=WEEKLY;INTERVAL=1',
+            exdates: ['2027-03-08'],
+          },
+          {
+            workspace_id: ws1,
+            owner_id: ua.id,
+            visibility: 'private',
+            title: 'WS1 Ana Private Event',
+            all_day: true,
+            start_date: '2027-03-12',
+            end_date: null,
+            rrule: null,
+            exdates: [],
           },
         ]),
       })
@@ -334,6 +408,44 @@ test.describe('MCP Phase 1 OAuth 2.1 security & isolation', () => {
         to: '2027-02-28',
       })
       expect(JSON.stringify(benDeadlines.body)).not.toContain('Ana Secret Hack')
+
+      // Calendar parity check against real Postgres calendar_events + projects + tasks (March 2027)
+      const anaMarch = await callMcpTool(tokenA, 'get_deadlines', {
+        workspace_id: ws1,
+        from: '2027-03-01',
+        to: '2027-03-31',
+      })
+      const anaMarchData = JSON.parse(
+        (anaMarch.body.result as { content: Array<{ text: string }> }).content[0]!.text,
+      ) as {
+        deadlines: Array<{
+          source_type: string
+          title: string
+          date: string
+          end_date: string | null
+        }>
+      }
+      expect(anaMarchData.deadlines.some((d) => d.title === 'WS1 Overlap Event')).toBe(true)
+      expect(anaMarchData.deadlines.find((d) => d.title === 'WS1 Overlap Event')?.end_date).toBe(
+        '2027-03-03',
+      )
+      expect(
+        anaMarchData.deadlines.filter((d) => d.title === 'WS1 Month-End Sync').map((d) => d.date),
+      ).toEqual(['2027-03-31'])
+      expect(
+        anaMarchData.deadlines.filter((d) => d.title === 'WS1 Weekly Exdate').map((d) => d.date),
+      ).toEqual(['2027-03-01', '2027-03-15', '2027-03-22', '2027-03-29'])
+      expect(anaMarchData.deadlines.some((d) => d.title === 'WS1 Ana Private Event')).toBe(true)
+      expect(anaMarchData.deadlines.some((d) => d.title.includes('WS1 Parity Project'))).toBe(true)
+      expect(anaMarchData.deadlines.some((d) => d.title === 'WS1 Done Task Excluded')).toBe(false)
+
+      const benMarch = await callMcpTool(tokenB, 'get_deadlines', {
+        workspace_id: ws1,
+        from: '2027-03-01',
+        to: '2027-03-31',
+      })
+      expect(JSON.stringify(benMarch.body)).not.toContain('WS1 Ana Private Event')
+      expect(JSON.stringify(benMarch.body)).toContain('WS1 Overlap Event')
 
       // Cara (other workspace) cannot list Ana's workspaces or tasks.
       const caraWs = await callMcpTool(tokenC, 'list_workspaces', {})
