@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
-import { useForm } from 'react-hook-form'
+import { Controller, useForm } from 'react-hook-form'
 import { Navigate, useNavigate } from 'react-router'
 import { z } from 'zod'
 import { AuthFrame, useAuth } from '@/features/auth'
@@ -123,11 +123,18 @@ function ProfileStep({
         error={form.formState.errors.displayName?.message}
         {...form.register('displayName')}
       />
-      <SelectField
-        label="Time zone"
-        hint="Deadlines and reminders use this time zone."
-        options={zones}
-        {...form.register('timezone')}
+      <Controller
+        control={form.control}
+        name="timezone"
+        render={({ field }) => (
+          <SelectField
+            label="Time zone"
+            hint="Deadlines and reminders use this time zone."
+            options={zones}
+            value={field.value}
+            onChange={(e) => field.onChange(e.target.value)}
+          />
+        )}
       />
       <Button type="submit" className="w-full" loading={update.isPending}>
         Continue

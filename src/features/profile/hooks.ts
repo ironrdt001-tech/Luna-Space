@@ -233,7 +233,11 @@ export function useMyProfile() {
 
       // Auto-create row if user signed up before `handle_new_user` trigger existed.
       const { data: created, error: insertErr } = await rawFrom('profiles')
-        .insert({ id: user!.id, full_name: fallbackName })
+        .insert(
+          isExtraTablesReady()
+            ? { id: user!.id, display_name: fallbackName }
+            : { id: user!.id, full_name: fallbackName },
+        )
         .select('*')
         .single()
       if (insertErr) {
@@ -263,12 +267,12 @@ export function useUpdateProfile() {
 
       const livePatch: Record<string, unknown> = {}
       if (patch.display_name !== undefined) {
-        livePatch.full_name = patch.display_name
         if (isExtraTablesReady()) livePatch.display_name = patch.display_name
+        else livePatch.full_name = patch.display_name
       }
       if (patch.avatar_path !== undefined) {
-        livePatch.avatar_url = patch.avatar_path
         if (isExtraTablesReady()) livePatch.avatar_path = patch.avatar_path
+        else livePatch.avatar_url = patch.avatar_path
       }
       if (patch.skills !== undefined) livePatch.skills = patch.skills
       if (isExtraTablesReady()) {
