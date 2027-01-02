@@ -493,7 +493,10 @@ export function useTeamHackathons() {
     enabled: Boolean(teamId),
     queryFn: async (): Promise<TeamHackathonRow[]> => {
       if (!LOCAL_MODE) {
-        const { data, error } = await rawFrom('team_hackathons').select('*').eq('team_id', teamId)
+        const { data, error } = await rawFrom('team_hackathons')
+          .select('*')
+          .eq('team_id', teamId)
+          .is('deleted_at', null)
         if (error) throw new Error(error.message)
         return (data ?? []) as unknown as TeamHackathonRow[]
       }
@@ -513,7 +516,7 @@ export function useSaveForTeam() {
       if (!LOCAL_MODE) {
         const { data, error } = await rawFrom('team_hackathons')
           .upsert(
-            { team_id: teamId, hackathon_id: hackathonId },
+            { team_id: teamId, hackathon_id: hackathonId, deleted_at: null },
             { onConflict: 'team_id,hackathon_id' },
           )
           .select('*')
