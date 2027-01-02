@@ -1,7 +1,7 @@
 import { McpServer } from '@modelcontextprotocol/server'
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { z } from 'zod'
-import type { VerifiedMcpAuth } from './auth.ts'
+import type { VerifiedMcpAuth } from './auth.js'
 import {
   addDays,
   DATE_ONLY_RE,
@@ -9,8 +9,8 @@ import {
   instantDateInTimeZone,
   isDateOnly,
   todayInTimeZone,
-} from './dates.ts'
-import { sanitizeUserText, toolErrorResult, wrapUntrustedResult } from './sanitize.ts'
+} from './dates.js'
+import { sanitizeUserText, toolErrorResult, wrapUntrustedResult } from './sanitize.js'
 
 const READ_ONLY_ANNOTATIONS = {
   readOnlyHint: true,
