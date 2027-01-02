@@ -321,12 +321,12 @@ function SortableTask({
       ref={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition }}
       className={isDragging ? 'opacity-40 list-none' : 'list-none'}
-      data-testid="task-card"
       data-task-id={task.id}
     >
       <div
         {...attributes}
         {...listeners}
+        data-testid="task-card"
         aria-roledescription="Draggable task"
         onKeyDown={(e) => {
           if (e.key === 'Enter') open()

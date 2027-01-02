@@ -61,7 +61,7 @@ function PostCard({
         </span>
         <div className="min-w-0 flex-1">
           <p className="text-body-sm">
-            <ProfileCard userId={post.user_id} label={name}>
+            <ProfileCard userId={post.user_id} label={mine ? 'You' : name}>
               <span className="font-semibold">{mine ? 'You' : name}</span>
             </ProfileCard>{' '}
             <span className="text-muted">

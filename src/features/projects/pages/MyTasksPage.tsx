@@ -291,7 +291,11 @@ export function MyTasksPage() {
 
           {/* Collapsed "Completed · N" group at the bottom */}
           {doneRows.length > 0 ? (
-            <section aria-label="Completed tasks" className="space-y-2" data-testid="my-tasks-completed-section">
+            <section
+              aria-label="Completed tasks"
+              className="space-y-2"
+              data-testid="my-tasks-completed-section"
+            >
               <button
                 type="button"
                 onClick={() => setCompletedExpanded((v) => !v)}

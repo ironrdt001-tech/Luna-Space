@@ -214,7 +214,6 @@ function OnlineMembersBadge({
         onClick={() => setIsOpen((prev) => !prev)}
         aria-expanded={isOpen}
         aria-haspopup="dialog"
-        aria-label={fullLabel}
         title={fullLabel}
         className="group flex min-h-[36px] sm:min-h-0 items-center gap-1.5 sm:gap-2 rounded-full border border-border bg-surface-raised px-2.5 sm:px-3 py-1 text-caption font-medium text-text shadow-sm transition-all duration-150 hover:bg-surface-hover hover:border-border-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-primary active:scale-[0.98] select-none cursor-pointer"
       >
@@ -1164,14 +1163,16 @@ export function ChatPage() {
                   </div>
                 </>
               ) : (
-                <MemberPresence
-                  displayName={selectedMember?.displayName ?? 'Chat'}
-                  avatarPath={selectedMember?.avatarPath}
-                  isOnline={Boolean(selectedMember && online.has(selectedMember.userId))}
-                  size="md"
-                  nameHeadingLevel="h1"
-                  nameId="chat-title"
-                />
+                <div data-testid="partner-status">
+                  <MemberPresence
+                    displayName={selectedMember?.displayName ?? 'Chat'}
+                    avatarPath={selectedMember?.avatarPath}
+                    isOnline={Boolean(selectedMember && online.has(selectedMember.userId))}
+                    size="md"
+                    nameHeadingLevel="h1"
+                    nameId="chat-title"
+                  />
+                </div>
               )}
             </div>
 
@@ -1965,8 +1966,8 @@ function Composer({
           <button
             type="submit"
             id="send"
-            title="Send message"
-            aria-label="Send message"
+            title={editing ? 'Save edit' : 'Send message'}
+            aria-label={editing ? 'Save edit' : 'Send message'}
             disabled={!hasContent}
             className={`relative inline-flex size-[34px] min-h-[44px] min-w-[34px] items-center justify-center rounded-full transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 motion-reduce:transition-none motion-reduce:transform-none ${
               hasContent

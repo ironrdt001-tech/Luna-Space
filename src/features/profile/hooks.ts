@@ -309,7 +309,9 @@ export function useUpdateProfile() {
           }
           if (patch.timezone !== undefined) metaPatch.timezone = patch.timezone
           if (Object.keys(metaPatch).length > 0) {
-            await requireSupabase().auth.updateUser({ data: metaPatch }).catch(() => undefined)
+            await requireSupabase()
+              .auth.updateUser({ data: metaPatch })
+              .catch(() => undefined)
           }
           return
         }

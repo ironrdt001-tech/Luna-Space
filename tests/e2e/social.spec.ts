@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { acceptInvite, onboardWithInvite } from './support/actions'
+import { acceptInvite, onboardWithInvite, selectCustomOption } from './support/actions'
 import { createTestUser, localBackend } from './support/backend'
 
 test.describe('profiles, stickers, polls and the team finder (ADR 0021)', () => {
@@ -78,15 +78,16 @@ test.describe('profiles, stickers, polls and the team finder (ADR 0021)', () => 
     // Ana's team needs people for a hackathon; Ben finds the post.
     await a.goto('/opportunities/new/manual')
     await a.getByLabel('Name').fill('Rover Hack')
-    await a.getByRole('button', { name: 'Save opportunity' }).click()
+    await a.getByRole('button', { name: 'Add to Luna' }).click()
+    await a.getByRole('button', { name: 'Done', exact: true }).click()
     await expect(a.getByRole('heading', { name: 'Rover Hack' })).toBeVisible()
     await a.goto('/teams')
-    await a.getByRole('button', { name: 'Post', exact: true }).click()
+    await a.getByRole('button', { name: 'Post to finder' }).click()
     await a.getByRole('radio', { name: 'We need people' }).click()
-    await a.getByLabel('Opportunity').selectOption({ label: 'Rover Hack' })
+    await selectCustomOption(a, 'Opportunity', 'Rover Hack')
     await a.getByLabel('Skills you need').fill('UI design, ML')
     await a.getByLabel('A short note').fill('Online, this weekend')
-    await a.getByRole('button', { name: 'Post', exact: true }).last().click()
+    await a.getByRole('button', { name: 'Post', exact: true }).click()
     await b.goto('/teams')
     const post = b.getByTestId('team-post').filter({ hasText: 'Rover Hack' })
     await expect(post).toContainText('needs 1 teammate')

@@ -1,8 +1,10 @@
 import { expect, test } from '@playwright/test'
 
-test('signed-out visitors land on sign-in', async ({ page }) => {
+test('signed-out visitors see landing page and reach sign-in', async ({ page }) => {
   await page.goto('/')
   await expect(page).toHaveTitle('Luna Space')
+  const landing = page.frameLocator('iframe[src="/landing/index.html"]')
+  await landing.getByRole('link', { name: 'Sign in' }).first().click()
   await expect(page).toHaveURL(/\/auth\/sign-in$/)
   await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible()
 })

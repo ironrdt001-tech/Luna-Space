@@ -219,202 +219,197 @@ export function NotificationBell({ to = '/notifications' }: { to?: string }) {
         style={{ ...bellMenuMotion.style, transformOrigin: 'top right' }}
         className="fixed inset-x-3 top-16 z-50 flex max-h-[480px] flex-col overflow-hidden rounded-[16px] border border-border bg-surface shadow-2xl sm:absolute sm:inset-auto sm:right-0 sm:top-full sm:mt-2 sm:w-[360px]"
       >
-            {/* Header: Title on left; 32px Refresh + 32px More on right */}
-            <div className="flex shrink-0 items-center justify-between border-b border-hairline px-4 py-3">
-              <h2 className="text-[15px] font-semibold text-text">Notifications</h2>
+        {/* Header: Title on left; 32px Refresh + 32px More on right */}
+        <div className="flex shrink-0 items-center justify-between border-b border-hairline px-4 py-3">
+          <h2 className="text-[15px] font-semibold text-text">Notifications</h2>
 
-              <div className="relative flex items-center gap-1">
-                <button
-                  type="button"
-                  title="Refresh"
-                  aria-label="Refresh notifications"
-                  disabled={isRefreshing}
-                  onClick={handleRefresh}
-                  className="inline-flex size-8 items-center justify-center rounded-full text-muted transition-colors hover:bg-surface-raised hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50 cursor-pointer"
-                >
-                  {justRefreshed && !isRefreshing ? (
-                    <Check className="size-4 text-primary" aria-hidden />
-                  ) : (
-                    <RefreshCw
-                      className={`size-4 ${isRefreshing ? 'animate-spin' : ''}`}
-                      aria-hidden
-                    />
-                  )}
-                </button>
-
-                <button
-                  type="button"
-                  aria-label="Notification menu"
-                  aria-expanded={menuOpen}
-                  aria-haspopup="menu"
-                  onClick={() => setMenuOpen((v) => !v)}
-                  className="inline-flex size-8 items-center justify-center rounded-full text-muted transition-colors hover:bg-surface-raised hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
-                >
-                  <MoreHorizontal className="size-4" aria-hidden />
-                </button>
-
-                <motion.div
-                  role="menu"
-                  aria-label="Notification actions"
-                  aria-hidden={kebabMenuMotion['aria-hidden']}
-                  inert={kebabMenuMotion.inert}
-                  initial={kebabMenuMotion.initial}
-                  animate={kebabMenuMotion.animate}
-                  variants={kebabMenuMotion.wrapperVariants}
-                  style={{ ...kebabMenuMotion.style, transformOrigin: 'top right' }}
-                  className="absolute right-0 top-full z-20 mt-1.5 w-44 overflow-hidden rounded-xl border border-border bg-surface-raised p-1 shadow-xl"
-                >
-                  <button
-                    type="button"
-                    role="menuitem"
-                    tabIndex={menuOpen ? 0 : -1}
-                    onClick={() => {
-                      setMenuOpen(false)
-                      markAll.mutate()
-                    }}
-                    className="flex w-full items-center rounded-lg px-3 py-2 text-left text-caption font-medium text-text transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
-                  >
-                    Mark all as read
-                  </button>
-                  <button
-                    type="button"
-                    role="menuitem"
-                    tabIndex={menuOpen ? 0 : -1}
-                    onClick={() => {
-                      setMenuOpen(false)
-                      setOpen(false)
-                      void navigate('/more/notifications')
-                    }}
-                    className="flex w-full items-center rounded-lg px-3 py-2 text-left text-caption font-medium text-text transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
-                  >
-                    Radar settings
-                  </button>
-                </motion.div>
-              </div>
-            </div>
-
-            {/* Scrollable Body */}
-            <div className="min-h-0 flex-1 overflow-y-auto">
-              {/* Inline Radar prompt only when Radar is OFF */}
-              {!radarOn ? (
-                <div className="flex items-center justify-between gap-3 border-b border-hairline px-4 py-2.5">
-                  <span className="text-caption text-muted">
-                    Turn on Browser Alerts for 24h deadline nudges
-                  </span>
-                  <button
-                    type="button"
-                    disabled={enableRadar.isPending}
-                    onClick={() => {
-                      enableRadar.mutate(undefined, {
-                        onSuccess: () => {
-                          setRadarOn(true)
-                          toast.show('Browser alerts enabled', 'success')
-                        },
-                        onError: (err) => toast.show(err.message, 'error'),
-                      })
-                    }}
-                    className="shrink-0 text-caption font-semibold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-1 cursor-pointer disabled:opacity-50"
-                  >
-                    Enable Browser Alerts
-                  </button>
-                </div>
-              ) : null}
-
-              {list.isPending ? (
-                <div className="divide-y divide-hairline" aria-label="Loading notifications">
-                  {[0, 1, 2].map((i) => (
-                    <div key={i} className="flex items-start gap-3 px-4 py-3 animate-pulse">
-                      <div className="size-9 shrink-0 rounded-full bg-surface-raised" />
-                      <div className="min-w-0 flex-1 space-y-2 pt-0.5">
-                        <div className="flex items-center justify-between gap-3">
-                          <div className="h-3.5 w-3/5 rounded bg-surface-raised" />
-                          <div className="h-3 w-8 rounded bg-surface-raised" />
-                        </div>
-                        <div className="h-3 w-4/5 rounded bg-surface-raised/70" />
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              ) : allItems.length === 0 ? (
-                <div className="flex flex-col items-center justify-center px-6 py-12 text-center">
-                  <Bell className="mb-2.5 size-6 text-muted" strokeWidth={1.5} aria-hidden />
-                  <p className="text-body-sm font-medium text-text">You&apos;re all caught up</p>
-                </div>
-              ) : (
-                <div className="pb-1">
-                  {sections.map((section) => (
-                    <div key={section.label}>
-                      <p className="px-4 pt-3 pb-1 text-[11px] font-medium text-muted">
-                        {section.label}
-                      </p>
-                      <div className="divide-y divide-hairline">
-                        {section.items.map((item) => {
-                          const isUnread = !item.read_at
-                          const RowIcon = getBellRowIcon(item)
-                          return (
-                            <button
-                              key={item.id}
-                              type="button"
-                              onClick={() => handleOpenItem(item)}
-                              className={`flex w-full items-start gap-2.5 px-4 py-3 text-left transition-colors hover:bg-surface-raised/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary cursor-pointer ${
-                                isUnread ? '' : 'opacity-65'
-                              }`}
-                            >
-                              <span
-                                className={`mt-4 size-1.5 shrink-0 rounded-full ${
-                                  isUnread ? 'bg-primary' : 'opacity-0'
-                                }`}
-                                aria-hidden
-                              />
-                              <span
-                                className={`flex size-9 shrink-0 items-center justify-center rounded-full border border-border/60 bg-surface-raised ${
-                                  isUnread ? 'text-primary' : 'text-muted'
-                                }`}
-                                aria-hidden
-                              >
-                                <RowIcon className="size-4" strokeWidth={1.85} />
-                              </span>
-                              <div className="min-w-0 flex-1 space-y-0.5">
-                                <div className="flex items-start justify-between gap-2">
-                                  <p
-                                    className={`line-clamp-2 break-words text-body-sm leading-snug ${
-                                      isUnread ? 'font-medium text-text' : 'font-normal text-muted'
-                                    }`}
-                                  >
-                                    {item.title}
-                                  </p>
-                                  <span className="shrink-0 pt-0.5 text-[11px] text-muted">
-                                    {formatRelativeTime(item.created_at, tz)}
-                                  </span>
-                                </div>
-                                {item.body ? (
-                                  <p className="line-clamp-1 text-caption text-muted">
-                                    {item.body}
-                                  </p>
-                                ) : null}
-                              </div>
-                            </button>
-                          )
-                        })}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            {/* Quiet Footer */}
-            <Link
-              to={to}
-              tabIndex={open ? 0 : -1}
-              onClick={() => {
-                setMenuOpen(false)
-                setOpen(false)
-              }}
-              className="block w-full shrink-0 border-t border-hairline px-4 py-3 text-center text-caption font-medium text-muted transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
+          <div className="relative flex items-center gap-1">
+            <button
+              type="button"
+              title="Refresh"
+              aria-label="Refresh notifications"
+              disabled={isRefreshing}
+              onClick={handleRefresh}
+              className="inline-flex size-8 items-center justify-center rounded-full text-muted transition-colors hover:bg-surface-raised hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50 cursor-pointer"
             >
-              View all notifications
-            </Link>
+              {justRefreshed && !isRefreshing ? (
+                <Check className="size-4 text-primary" aria-hidden />
+              ) : (
+                <RefreshCw className={`size-4 ${isRefreshing ? 'animate-spin' : ''}`} aria-hidden />
+              )}
+            </button>
+
+            <button
+              type="button"
+              aria-label="Notification menu"
+              aria-expanded={menuOpen}
+              aria-haspopup="menu"
+              onClick={() => setMenuOpen((v) => !v)}
+              className="inline-flex size-8 items-center justify-center rounded-full text-muted transition-colors hover:bg-surface-raised hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
+            >
+              <MoreHorizontal className="size-4" aria-hidden />
+            </button>
+
+            <motion.div
+              role="menu"
+              aria-label="Notification actions"
+              aria-hidden={kebabMenuMotion['aria-hidden']}
+              inert={kebabMenuMotion.inert}
+              initial={kebabMenuMotion.initial}
+              animate={kebabMenuMotion.animate}
+              variants={kebabMenuMotion.wrapperVariants}
+              style={{ ...kebabMenuMotion.style, transformOrigin: 'top right' }}
+              className="absolute right-0 top-full z-20 mt-1.5 w-44 overflow-hidden rounded-xl border border-border bg-surface-raised p-1 shadow-xl"
+            >
+              <button
+                type="button"
+                role="menuitem"
+                tabIndex={menuOpen ? 0 : -1}
+                onClick={() => {
+                  setMenuOpen(false)
+                  markAll.mutate()
+                }}
+                className="flex w-full items-center rounded-lg px-3 py-2 text-left text-caption font-medium text-text transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
+              >
+                Mark all as read
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                tabIndex={menuOpen ? 0 : -1}
+                onClick={() => {
+                  setMenuOpen(false)
+                  setOpen(false)
+                  void navigate('/more/notifications')
+                }}
+                className="flex w-full items-center rounded-lg px-3 py-2 text-left text-caption font-medium text-text transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
+              >
+                Radar settings
+              </button>
+            </motion.div>
+          </div>
+        </div>
+
+        {/* Scrollable Body */}
+        <div className="min-h-0 flex-1 overflow-y-auto">
+          {/* Inline Radar prompt only when Radar is OFF */}
+          {!radarOn ? (
+            <div className="flex items-center justify-between gap-3 border-b border-hairline px-4 py-2.5">
+              <span className="text-caption text-muted">
+                Turn on Browser Alerts for 24h deadline nudges
+              </span>
+              <button
+                type="button"
+                disabled={enableRadar.isPending}
+                onClick={() => {
+                  enableRadar.mutate(undefined, {
+                    onSuccess: () => {
+                      setRadarOn(true)
+                      toast.show('Browser alerts enabled', 'success')
+                    },
+                    onError: (err) => toast.show(err.message, 'error'),
+                  })
+                }}
+                className="shrink-0 text-caption font-semibold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-1 cursor-pointer disabled:opacity-50"
+              >
+                Enable Browser Alerts
+              </button>
+            </div>
+          ) : null}
+
+          {list.isPending ? (
+            <div className="divide-y divide-hairline" aria-label="Loading notifications">
+              {[0, 1, 2].map((i) => (
+                <div key={i} className="flex items-start gap-3 px-4 py-3 animate-pulse">
+                  <div className="size-9 shrink-0 rounded-full bg-surface-raised" />
+                  <div className="min-w-0 flex-1 space-y-2 pt-0.5">
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="h-3.5 w-3/5 rounded bg-surface-raised" />
+                      <div className="h-3 w-8 rounded bg-surface-raised" />
+                    </div>
+                    <div className="h-3 w-4/5 rounded bg-surface-raised/70" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : allItems.length === 0 ? (
+            <div className="flex flex-col items-center justify-center px-6 py-12 text-center">
+              <Bell className="mb-2.5 size-6 text-muted" strokeWidth={1.5} aria-hidden />
+              <p className="text-body-sm font-medium text-text">You&apos;re all caught up</p>
+            </div>
+          ) : (
+            <div className="pb-1">
+              {sections.map((section) => (
+                <div key={section.label}>
+                  <p className="px-4 pt-3 pb-1 text-[11px] font-medium text-muted">
+                    {section.label}
+                  </p>
+                  <div className="divide-y divide-hairline">
+                    {section.items.map((item) => {
+                      const isUnread = !item.read_at
+                      const RowIcon = getBellRowIcon(item)
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() => handleOpenItem(item)}
+                          className={`flex w-full items-start gap-2.5 px-4 py-3 text-left transition-colors hover:bg-surface-raised/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary cursor-pointer ${
+                            isUnread ? '' : 'opacity-65'
+                          }`}
+                        >
+                          <span
+                            className={`mt-4 size-1.5 shrink-0 rounded-full ${
+                              isUnread ? 'bg-primary' : 'opacity-0'
+                            }`}
+                            aria-hidden
+                          />
+                          <span
+                            className={`flex size-9 shrink-0 items-center justify-center rounded-full border border-border/60 bg-surface-raised ${
+                              isUnread ? 'text-primary' : 'text-muted'
+                            }`}
+                            aria-hidden
+                          >
+                            <RowIcon className="size-4" strokeWidth={1.85} />
+                          </span>
+                          <div className="min-w-0 flex-1 space-y-0.5">
+                            <div className="flex items-start justify-between gap-2">
+                              <p
+                                className={`line-clamp-2 break-words text-body-sm leading-snug ${
+                                  isUnread ? 'font-medium text-text' : 'font-normal text-muted'
+                                }`}
+                              >
+                                {item.title}
+                              </p>
+                              <span className="shrink-0 pt-0.5 text-[11px] text-muted">
+                                {formatRelativeTime(item.created_at, tz)}
+                              </span>
+                            </div>
+                            {item.body ? (
+                              <p className="line-clamp-1 text-caption text-muted">{item.body}</p>
+                            ) : null}
+                          </div>
+                        </button>
+                      )
+                    })}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Quiet Footer */}
+        <Link
+          to={to}
+          tabIndex={open ? 0 : -1}
+          onClick={() => {
+            setMenuOpen(false)
+            setOpen(false)
+          }}
+          className="block w-full shrink-0 border-t border-hairline px-4 py-3 text-center text-caption font-medium text-muted transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
+        >
+          View all notifications
+        </Link>
       </motion.div>
     </div>
   )

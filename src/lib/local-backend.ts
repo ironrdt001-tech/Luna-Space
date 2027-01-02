@@ -22,9 +22,10 @@ const envKey =
   typeof import.meta.env?.VITE_SUPABASE_ANON_KEY === 'string'
     ? import.meta.env.VITE_SUPABASE_ANON_KEY.trim()
     : ''
+const isLoopbackSupabase = /^http:\/\/(127\.0\.0\.1|localhost|\[::1\])(:\d+)?(\/|$)/.test(envUrl)
 export const LOCAL_MODE =
   import.meta.env?.MODE === 'test' ||
-  import.meta.env?.VITE_USE_SUPABASE !== 'true' ||
+  (!isLoopbackSupabase && import.meta.env?.VITE_USE_SUPABASE !== 'true') ||
   !envUrl ||
   envUrl === LOCAL_BACKEND_URL ||
   !envKey ||
@@ -1112,7 +1113,12 @@ function matchesOr(row: Row, expression: string): boolean {
 function filterRows(rows: Row[], url: URL, headers: Headers): Row[] {
   const wsHeader = headers.get('x-workspace-id')
   const filtered = rows.filter((row) => {
-    if (wsHeader && 'workspace_id' in row && row.workspace_id != null && row.workspace_id !== wsHeader) {
+    if (
+      wsHeader &&
+      'workspace_id' in row &&
+      row.workspace_id != null &&
+      row.workspace_id !== wsHeader
+    ) {
       return false
     }
     for (const [key, value] of url.searchParams.entries()) {
@@ -1657,7 +1663,8 @@ function rpc(name: string, args: Row, tables: Tables): unknown {
           const profile = (tables.profiles ?? []).find((p) => p.id === m.user_id)
           return {
             user_id: m.user_id,
-            display_name: typeof profile?.display_name === 'string' ? profile.display_name : 'Member',
+            display_name:
+              typeof profile?.display_name === 'string' ? profile.display_name : 'Member',
             kind: 'member',
             role: null,
           }

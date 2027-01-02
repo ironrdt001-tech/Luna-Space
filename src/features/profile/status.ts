@@ -77,7 +77,7 @@ export function resolveActiveStatus(input: {
   isExpired: boolean
 } {
   const expired = isStatusExpired(input.status_expires_at)
-  const rawText = expired ? null : (input.status_text?.trim() || null)
+  const rawText = expired ? null : input.status_text?.trim() || null
   const rawPresence = normalizePresence(input.availability)
   const presence: PresenceOption = expired ? 'available' : rawPresence
   const hasCustomStatus = Boolean(rawText) || (!expired && rawPresence !== 'available')

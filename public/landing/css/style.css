@@ -5,25 +5,25 @@
    ============================================================================ */
 
 @font-face {
-  font-family: "Geist";
+  font-family: 'Geist';
   font-weight: 400;
   font-style: normal;
   font-display: swap;
-  src: url("../assets/fonts/geist-400.woff2") format("woff2");
+  src: url('../assets/fonts/geist-400.woff2') format('woff2');
 }
 @font-face {
-  font-family: "Geist";
+  font-family: 'Geist';
   font-weight: 500;
   font-style: normal;
   font-display: swap;
-  src: url("../assets/fonts/geist-500.woff2") format("woff2");
+  src: url('../assets/fonts/geist-500.woff2') format('woff2');
 }
 @font-face {
-  font-family: "Geist";
+  font-family: 'Geist';
   font-weight: 600;
   font-style: normal;
   font-display: swap;
-  src: url("../assets/fonts/geist-600.woff2") format("woff2");
+  src: url('../assets/fonts/geist-600.woff2') format('woff2');
 }
 
 :root {
@@ -65,7 +65,12 @@ html {
   background-color: #0e0904;
   background: var(--lp-bg);
   color: var(--lp-ink);
-  font-family: "Geist", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family:
+    'Geist',
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   -webkit-text-size-adjust: 100%;
@@ -196,7 +201,11 @@ html.lp-keep-blue .lp-bg-poster {
   border: 0;
   box-shadow: none;
   transform: translate3d(0, 0, 0);
-  transition: background-color 0.3s var(--lp-ease), box-shadow 0.3s var(--lp-ease), -webkit-backdrop-filter 0.3s var(--lp-ease), backdrop-filter 0.3s var(--lp-ease);
+  transition:
+    background-color 0.3s var(--lp-ease),
+    box-shadow 0.3s var(--lp-ease),
+    -webkit-backdrop-filter 0.3s var(--lp-ease),
+    backdrop-filter 0.3s var(--lp-ease);
 }
 
 /* Dark blur background activates smoothly once user scrolls past the hero */
@@ -219,7 +228,8 @@ html.lp-keep-blue .lp-bg-poster {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 max(var(--lp-gutter), env(safe-area-inset-right, 0px)) 0 max(var(--lp-gutter), env(safe-area-inset-left, 0px));
+  padding: 0 max(var(--lp-gutter), env(safe-area-inset-right, 0px)) 0
+    max(var(--lp-gutter), env(safe-area-inset-left, 0px));
   position: relative;
 }
 
@@ -270,7 +280,7 @@ html.lp-keep-blue .lp-bg-poster {
 }
 
 .lp-nav-link::after {
-  content: "";
+  content: '';
   position: absolute;
   left: 0;
   right: 0;
@@ -313,7 +323,9 @@ html.lp-keep-blue .lp-bg-poster {
   line-height: 1;
   text-transform: uppercase;
   color: var(--lp-ink);
-  transition: background-color 0.2s ease, border-color 0.2s ease;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -396,7 +408,7 @@ html.lp-keep-blue .lp-bg-poster {
 }
 
 .lp-sec-rule::before {
-  content: "";
+  content: '';
   position: absolute;
   left: 0;
   top: -1.5px;
@@ -439,7 +451,9 @@ html.lp-js .lp-sec-rule:not(.lp-in) {
   display: block;
   transform: translate3d(0, 0, 0);
   opacity: 1;
-  transition: transform 0.74s var(--lp-ease), opacity 0.56s ease;
+  transition:
+    transform 0.74s var(--lp-ease),
+    opacity 0.56s ease;
 }
 
 .lp-line-mask:nth-child(2) .lp-line-inner {
@@ -461,7 +475,9 @@ html.lp-js .lp-reveal-head:not(.lp-in) .lp-btns {
 .lp-reveal-head .lp-eyebrow,
 .lp-reveal-head .lp-lead,
 .lp-reveal-head .lp-btns {
-  transition: opacity 0.62s var(--lp-ease), transform 0.62s var(--lp-ease);
+  transition:
+    opacity 0.62s var(--lp-ease),
+    transform 0.62s var(--lp-ease);
 }
 
 .lp-reveal-head .lp-lead {
@@ -493,7 +509,10 @@ html.lp-js .lp-reveal-head:not(.lp-in) .lp-btns {
   white-space: nowrap;
   position: relative;
   transform: translate3d(var(--mag-x, 0px), var(--mag-y, 0px), 0);
-  transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.25s ease;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.25s ease;
   will-change: transform;
 }
 
@@ -516,7 +535,7 @@ a.lp-btn-pri {
 
 /* Soft gold sheen sweep across white primary pill on hover */
 .lp-btn-pri::after {
-  content: "";
+  content: '';
   position: absolute;
   top: -20%;
   bottom: -20%;
@@ -589,7 +608,9 @@ a.lp-btn-pri {
   flex-direction: column;
   opacity: 1;
   transform: translate3d(0, 0, 0);
-  transition: opacity 0.58s var(--lp-ease), transform 0.58s var(--lp-ease);
+  transition:
+    opacity 0.58s var(--lp-ease),
+    transform 0.58s var(--lp-ease);
 }
 
 html.lp-js .lp-card-slot.lp-stagger:not(.lp-in) {
@@ -601,11 +622,7 @@ html.lp-js .lp-card-slot.lp-stagger:not(.lp-in) {
   position: relative;
   flex: 1;
   border-radius: 15px;
-  background: linear-gradient(
-    162deg,
-    rgba(27, 21, 15, 0.78) 0%,
-    rgba(16, 12, 8, 0.86) 100%
-  );
+  background: linear-gradient(162deg, rgba(27, 21, 15, 0.78) 0%, rgba(16, 12, 8, 0.86) 100%);
   border: 1px solid rgba(255, 240, 215, 0.09);
   box-shadow: inset 0 1px 0 rgba(255, 244, 224, 0.085);
   -webkit-backdrop-filter: blur(10px);
@@ -617,12 +634,15 @@ html.lp-js .lp-card-slot.lp-stagger:not(.lp-in) {
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
   user-select: none;
-  transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.28s ease;
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.28s ease;
 }
 
 /* Soft gold spotlight following --mx / --my inside the card */
 .lp-tilt-card::before {
-  content: "";
+  content: '';
   position: absolute;
   inset: 0;
   z-index: 0;
@@ -640,7 +660,7 @@ html.lp-js .lp-card-slot.lp-stagger:not(.lp-in) {
 
 /* 1px gradient hairline border that brightens near the cursor */
 .lp-tilt-card::after {
-  content: "";
+  content: '';
   position: absolute;
   inset: 0;
   z-index: 1;
@@ -654,9 +674,13 @@ html.lp-js .lp-card-slot.lp-stagger:not(.lp-in) {
     rgba(231, 189, 100, 0.26) 44%,
     rgba(255, 240, 215, 0.03) 78%
   );
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
   mask-composite: exclude;
   transition: opacity 0.28s ease;
 }
@@ -696,7 +720,7 @@ html.lp-js .lp-card-slot.lp-stagger:not(.lp-in) {
 }
 
 .lp-stage::after {
-  content: "";
+  content: '';
   position: absolute;
   inset: 0;
   z-index: 4;
@@ -737,8 +761,19 @@ html.lp-no-gl .lp-gl-fallback {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(90deg, rgba(14, 9, 4, 0.9) 0%, rgba(14, 9, 4, 0.65) 52%, rgba(14, 9, 4, 0.28) 100%),
-    linear-gradient(180deg, rgba(14, 9, 4, 0.5) 0%, transparent 22%, transparent 78%, var(--lp-bg) 100%);
+    linear-gradient(
+      90deg,
+      rgba(14, 9, 4, 0.9) 0%,
+      rgba(14, 9, 4, 0.65) 52%,
+      rgba(14, 9, 4, 0.28) 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(14, 9, 4, 0.5) 0%,
+      transparent 22%,
+      transparent 78%,
+      var(--lp-bg) 100%
+    );
 }
 
 .lp-blk {
@@ -876,7 +911,8 @@ html.lp-no-gl .lp-gl-fallback {
   width: 100%;
   max-width: var(--lp-max-w);
   margin: 0 auto;
-  padding: 0 max(var(--lp-gutter), env(safe-area-inset-right, 0px)) 0 max(var(--lp-gutter), env(safe-area-inset-left, 0px));
+  padding: 0 max(var(--lp-gutter), env(safe-area-inset-right, 0px)) 0
+    max(var(--lp-gutter), env(safe-area-inset-left, 0px));
 }
 
 .lp-sec-head {
@@ -894,7 +930,9 @@ html.lp-no-gl .lp-gl-fallback {
 .lp-reveal {
   opacity: 1;
   transform: translate3d(0, 0, 0);
-  transition: opacity 0.64s var(--lp-ease), transform 0.64s var(--lp-ease);
+  transition:
+    opacity 0.64s var(--lp-ease),
+    transform 0.64s var(--lp-ease);
 }
 
 html.lp-js .lp-reveal:not(.lp-in) {
@@ -1010,7 +1048,10 @@ html.lp-js .lp-reveal:not(.lp-in) {
   fill: #140f0a;
   stroke: rgba(255, 240, 215, 0.22);
   stroke-width: 1.5;
-  transition: fill 0.28s ease, stroke 0.28s ease, r 0.28s var(--lp-ease);
+  transition:
+    fill 0.28s ease,
+    stroke 0.28s ease,
+    r 0.28s var(--lp-ease);
 }
 
 .lp-step-rail-tick.is-lit {
@@ -1039,11 +1080,7 @@ html.lp-js .lp-reveal:not(.lp-in) {
   display: flex;
   flex-direction: column;
   padding: 30px 28px 32px;
-  background: linear-gradient(
-    162deg,
-    rgba(24, 18, 13, 0.82) 0%,
-    rgba(15, 11, 8, 0.90) 100%
-  );
+  background: linear-gradient(162deg, rgba(24, 18, 13, 0.82) 0%, rgba(15, 11, 8, 0.9) 100%);
 }
 
 .lp-step-badge-row {
@@ -1065,8 +1102,12 @@ html.lp-js .lp-reveal:not(.lp-in) {
   letter-spacing: 0.14em;
   color: rgba(245, 244, 247, 0.72);
   background: rgba(255, 240, 215, 0.04);
-  border: 1px solid rgba(255, 240, 215, 0.10);
-  transition: color 0.32s ease, background-color 0.32s ease, border-color 0.32s ease, box-shadow 0.32s ease;
+  border: 1px solid rgba(255, 240, 215, 0.1);
+  transition:
+    color 0.32s ease,
+    background-color 0.32s ease,
+    border-color 0.32s ease,
+    box-shadow 0.32s ease;
 }
 
 .lp-step-card.is-lit .lp-step-num {
@@ -1126,7 +1167,13 @@ html.lp-js .lp-reveal:not(.lp-in) {
   padding: 28px 26px;
   background:
     linear-gradient(162deg, rgba(30, 23, 16, 0.72) 0%, rgba(16, 12, 8, 0.86) 100%) padding-box,
-    linear-gradient(145deg, rgba(247, 230, 196, 0.18) 0%, rgba(255, 240, 215, 0.04) 65%, rgba(231, 189, 100, 0.11) 100%) border-box;
+    linear-gradient(
+        145deg,
+        rgba(247, 230, 196, 0.18) 0%,
+        rgba(255, 240, 215, 0.04) 65%,
+        rgba(231, 189, 100, 0.11) 100%
+      )
+      border-box;
   border: 1px solid transparent;
 }
 
@@ -1147,7 +1194,11 @@ html.lp-js .lp-reveal:not(.lp-in) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: transform 0.3s var(--lp-ease), background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+  transition:
+    transform 0.3s var(--lp-ease),
+    background-color 0.3s ease,
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
 }
 
 .lp-feat-icon svg {
@@ -1219,7 +1270,7 @@ html.lp-js .lp-reveal:not(.lp-in) {
 }
 
 .lp-live-dot::after {
-  content: "";
+  content: '';
   position: absolute;
   inset: -4px;
   border-radius: 50%;
@@ -1358,7 +1409,7 @@ html.lp-js .lp-reveal:not(.lp-in) {
 }
 
 .lp-hub-dot::after {
-  content: "";
+  content: '';
   position: absolute;
   inset: -4px;
   border-radius: 50%;
@@ -1391,7 +1442,10 @@ html.lp-js .lp-reveal:not(.lp-in) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+  transition:
+    border-color 0.2s ease,
+    color 0.2s ease,
+    background-color 0.2s ease;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -1454,11 +1508,7 @@ html.lp-js .lp-reveal:not(.lp-in) {
   gap: 9px;
   padding: 18px 18px 14px;
   border-radius: 13px;
-  background: linear-gradient(
-    160deg,
-    rgba(29, 22, 15, 0.82) 0%,
-    rgba(18, 13, 9, 0.90) 100%
-  );
+  background: linear-gradient(160deg, rgba(29, 22, 15, 0.82) 0%, rgba(18, 13, 9, 0.9) 100%);
 }
 
 .lp-team-card.lp-is-fresh {
@@ -1647,7 +1697,7 @@ html.lp-js .lp-reveal:not(.lp-in) {
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: rgba(231, 189, 100, 0.10);
+  background: rgba(231, 189, 100, 0.1);
   border: 1px solid rgba(231, 189, 100, 0.24);
   display: grid;
   place-items: center;
@@ -1828,7 +1878,9 @@ html.lp-js .lp-reveal:not(.lp-in) {
   position: relative;
   z-index: 4;
   text-align: center;
-  padding: 28px max(var(--lp-gutter), env(safe-area-inset-right, 0px)) calc(4px + env(safe-area-inset-bottom, 0px)) max(var(--lp-gutter), env(safe-area-inset-left, 0px));
+  padding: 28px max(var(--lp-gutter), env(safe-area-inset-right, 0px))
+    calc(4px + env(safe-area-inset-bottom, 0px))
+    max(var(--lp-gutter), env(safe-area-inset-left, 0px));
 }
 
 .lp-cta-copy {
@@ -1879,15 +1931,13 @@ html.lp-js .lp-reveal:not(.lp-in) {
   .lp-tilt-card {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
-    background: linear-gradient(
-      162deg,
-      rgba(25, 19, 13, 0.90) 0%,
-      rgba(15, 11, 8, 0.94) 100%
-    );
+    background: linear-gradient(162deg, rgba(25, 19, 13, 0.9) 0%, rgba(15, 11, 8, 0.94) 100%);
   }
 
   .lp-header {
-    transition: background-color 0.25s var(--lp-ease), box-shadow 0.25s var(--lp-ease);
+    transition:
+      background-color 0.25s var(--lp-ease),
+      box-shadow 0.25s var(--lp-ease);
   }
 }
 
@@ -1918,17 +1968,17 @@ html.lp-js .lp-reveal:not(.lp-in) {
   }
 
   .lp-step-rail-stem {
-  stroke: rgba(255, 240, 215, 0.14);
-  stroke-width: 1;
-  stroke-linecap: round;
-  transition: stroke 0.28s ease;
-}
+    stroke: rgba(255, 240, 215, 0.14);
+    stroke-width: 1;
+    stroke-linecap: round;
+    transition: stroke 0.28s ease;
+  }
 
-.lp-step-rail-stem.is-lit {
-  stroke: rgba(231, 189, 100, 0.55);
-}
+  .lp-step-rail-stem.is-lit {
+    stroke: rgba(231, 189, 100, 0.55);
+  }
 
-.lp-steps-grid {
+  .lp-steps-grid {
     grid-template-columns: 1fr;
     gap: 16px;
   }
@@ -2308,7 +2358,10 @@ html.lp-reduce .lp-btn-pri::after,
 html.lp-reduce .lp-btn-orb,
 html.lp-reduce .lp-tilt-card,
 html.lp-reduce .lp-nav-cta {
-  transition: opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease !important;
+  transition:
+    opacity 0.2s ease,
+    background-color 0.2s ease,
+    border-color 0.2s ease !important;
   transform: none !important;
 }
 

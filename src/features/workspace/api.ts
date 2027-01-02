@@ -82,7 +82,9 @@ function writeStoredTeamId(id: string | null): void {
   }
 }
 
-function isSchemaOrPolicyError(err: { code?: string; message?: string } | null | undefined): boolean {
+function isSchemaOrPolicyError(
+  err: { code?: string; message?: string } | null | undefined,
+): boolean {
   if (!err) return false
   const code = err.code ?? ''
   if (
@@ -176,9 +178,7 @@ async function fetchWorkspacesFromTeams(): Promise<Membership[]> {
     const tid = String(row.team_id)
     const [{ data: team }, { count }] = await Promise.all([
       rawFrom('teams').select('id, name').eq('id', tid).maybeSingle(),
-      rawFrom('team_members')
-        .select('user_id', { count: 'exact', head: true })
-        .eq('team_id', tid),
+      rawFrom('team_members').select('user_id', { count: 'exact', head: true }).eq('team_id', tid),
     ])
     if (!team) continue
     memberships.push({
@@ -401,8 +401,7 @@ export async function fetchMembers(workspaceId: string): Promise<Member[]> {
           joinedAt: String(m.joined_at ?? new Date().toISOString()),
           displayName,
           avatarPath: (p?.avatar_url ?? p?.avatar_path ?? selfMeta?.avatar_url ?? null) as
-            | string
-            | null,
+            string | null,
         }
       })
     }

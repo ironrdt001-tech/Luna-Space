@@ -45,7 +45,7 @@ export function OpportunityCard({
 
       <div className="relative px-5 pb-5">
         <div className="-mt-7 mb-2 flex items-end justify-between gap-2">
-          <div className="relative z-10 inline-flex items-center justify-center rounded-full border-[3px] border-[var(--color-surface)] bg-[#18181b] p-1 shadow-[0_4px_12px_rgba(0,0,0,0.18)]">
+          <div className="relative z-10 inline-flex items-center justify-center rounded-full border-[3px] border-surface bg-surface-raised p-1 shadow-[0_4px_12px_rgba(0,0,0,0.18)]">
             {deadline && days !== null ? (
               <CountdownRing
                 fraction={passed ? 0 : Math.min(1, days / RING_WINDOW_DAYS)}

@@ -1,17 +1,25 @@
 import { lazy, Suspense, type ReactNode } from 'react'
 import { Navigate, Route, Routes } from 'react-router'
 import { PageSpinner } from '@/components/ui/Spinner'
-import { AuthLayout, RequireAuth, useAuth } from '@/features/auth'
-import { HomePage } from '@/features/dashboard'
-import { NotificationsPage } from '@/features/notifications'
+import { RequireAuth, useAuth } from '@/features/auth'
 import { RequireWorkspace } from '@/features/workspace'
-import { AppShell, MorePage } from './AppShell'
-import { LandingPage } from './LandingPage'
-import { NotFoundPage } from './NotFoundPage'
-import { SharePage } from './SharePage'
 
-// Every page loads on demand, straight from its own module, so the first download holds only
-// the shell and Home (TR-FE-01, ADR 0022). Feature index files no longer re-export pages.
+// Every page and shell loads on demand, straight from its own module, so the first download stays
+// well within the 300 kB gzipped performance budget (TR-FE-01, NFR-PERF-05, ADR 0022).
+const AuthLayout = lazy(() =>
+  import('@/features/auth/AuthLayout').then((x) => ({ default: x.AuthLayout })),
+)
+const AppShell = lazy(() => import('./AppShell').then((x) => ({ default: x.AppShell })))
+const MorePage = lazy(() => import('./AppShell').then((x) => ({ default: x.MorePage })))
+const HomePage = lazy(() =>
+  import('@/features/dashboard/pages/HomePage').then((x) => ({ default: x.HomePage })),
+)
+const NotificationsPage = lazy(() =>
+  import('@/features/notifications/components').then((x) => ({ default: x.NotificationsPage })),
+)
+const LandingPage = lazy(() => import('./LandingPage').then((x) => ({ default: x.LandingPage })))
+const NotFoundPage = lazy(() => import('./NotFoundPage').then((x) => ({ default: x.NotFoundPage })))
+const SharePage = lazy(() => import('./SharePage').then((x) => ({ default: x.SharePage })))
 const SignInPage = lazy(() =>
   import('@/features/auth/pages/SignInPage').then((x) => ({ default: x.SignInPage })),
 )
@@ -41,7 +49,9 @@ const RecycleBinPage = lazy(() =>
   import('@/features/data/RecycleBinPage').then((x) => ({ default: x.RecycleBinPage })),
 )
 const NotificationSettingsPage = lazy(() =>
-  import('@/features/notifications').then((x) => ({ default: x.NotificationSettingsPage })),
+  import('@/features/notifications/NotificationSettingsPage').then((x) => ({
+    default: x.NotificationSettingsPage,
+  })),
 )
 const DataSettingsPage = lazy(() =>
   import('@/features/data/DataSettingsPage').then((x) => ({ default: x.DataSettingsPage })),
@@ -151,15 +161,15 @@ export function App() {
 function RootRoute() {
   const { user, loading } = useAuth()
   if (loading) return <PageSpinner label="Checking your session" fullScreen />
-  if (!user) return <LandingPage />
+  if (!user) return page(<LandingPage />)
   return <RequireWorkspace />
 }
 
 function AppRoutes() {
   return (
     <Routes>
-      <Route path="welcome" element={<LandingPage />} />
-      <Route path="auth" element={<AuthLayout />}>
+      <Route path="welcome" element={page(<LandingPage />)} />
+      <Route path="auth" element={page(<AuthLayout />)}>
         <Route index element={<Navigate to="sign-in" replace />} />
         <Route path="sign-in" element={page(<SignInPage />)} />
         <Route path="sign-up" element={page(<SignUpPage />)} />
@@ -172,8 +182,8 @@ function AppRoutes() {
       <Route path="join" element={page(<JoinRoomPage />)} />
 
       <Route path="/" element={<RootRoute />}>
-        <Route element={<AppShell />}>
-          <Route index element={<HomePage />} />
+        <Route element={page(<AppShell />)}>
+          <Route index element={page(<HomePage />)} />
         </Route>
       </Route>
 
@@ -184,10 +194,10 @@ function AppRoutes() {
           <Route index element={page(<GuestHomePage />)} />
           <Route path="rooms/:id" element={page(<GuestRoomPage />)} />
           <Route path="rooms/:id/:tab" element={page(<GuestRoomPage />)} />
-          <Route path="notifications" element={<NotificationsPage />} />
+          <Route path="notifications" element={page(<NotificationsPage />)} />
         </Route>
         <Route element={<RequireWorkspace />}>
-          <Route element={<AppShell />}>
+          <Route element={page(<AppShell />)}>
             <Route path="opportunities" element={page(<OpportunityListPage />)} />
             <Route
               path="hackathons"
@@ -204,7 +214,7 @@ function AppRoutes() {
             <Route path="meet" element={<Navigate to="/chat?view=meet" replace />} />
             <Route path="tasks" element={page(<MyTasksPage />)} />
             <Route path="calendar" element={page(<CalendarPage />)} />
-            <Route path="notifications" element={<NotificationsPage />} />
+            <Route path="notifications" element={page(<NotificationsPage />)} />
             <Route path="notes" element={page(<NotesPage />)} />
             <Route path="notes/:id" element={page(<NotesPage />)} />
             <Route path="chat" element={page(<ChatPage />)} />
@@ -214,16 +224,16 @@ function AppRoutes() {
             <Route path="mission/:id" element={page(<MissionPage />)} />
             <Route path="trophies" element={page(<TrophyWallPage />)} />
             <Route path="teams" element={page(<TeamFinderPage />)} />
-            <Route path="share" element={<SharePage />} />
+            <Route path="share" element={page(<SharePage />)} />
             <Route path="trash" element={page(<RecycleBinPage />)} />
             <Route path="settings/data" element={page(<DataSettingsPage />)} />
-            <Route path="more" element={<MorePage />} />
+            <Route path="more" element={page(<MorePage />)} />
             <Route path="more/notifications" element={page(<NotificationSettingsPage />)} />
             <Route path="settings/profile" element={page(<ProfileSettingsPage />)} />
             <Route path="settings/workspace" element={page(<WorkspaceSettingsPage />)} />
             <Route path="workspaces/new" element={page(<NewWorkspacePage />)} />
             <Route path="workspaces/join" element={page(<JoinWorkspacePage />)} />
-            <Route path="*" element={<NotFoundPage />} />
+            <Route path="*" element={page(<NotFoundPage />)} />
           </Route>
         </Route>
       </Route>

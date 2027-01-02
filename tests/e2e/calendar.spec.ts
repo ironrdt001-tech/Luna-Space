@@ -1,5 +1,10 @@
 import { expect, test, type Browser, type Page } from '@playwright/test'
-import { acceptInvite, onboardWithInvite } from './support/actions'
+import {
+  acceptInvite,
+  onboardWithInvite,
+  pickDateInDateTimeInput,
+  selectCustomOption,
+} from './support/actions'
 import { createTestUser, localBackend } from './support/backend'
 
 /** A in Kolkata, B in Los Angeles: date-only values must not move between them (AC-18). */
@@ -12,8 +17,8 @@ async function pair(browser: Browser): Promise<{ a: Page; b: Page }> {
   await acceptInvite(b, url, ub)
   await expect(b.getByRole('heading', { level: 1, name: /, Ben/ })).toBeVisible()
   await b.goto('/settings/profile')
-  await b.getByLabel('Time zone').selectOption('America/Los_Angeles')
-  await b.getByRole('button', { name: 'Save profile' }).click()
+  await selectCustomOption(b, 'Time zone', 'America/Los Angeles')
+  await b.getByRole('button', { name: 'Save', exact: true }).click()
   return { a, b }
 }
 
@@ -36,8 +41,9 @@ test.describe('calendar and notifications (Phase 5)', () => {
     // A: an interested hackathon with a date-only deadline, a shared and a private event.
     await a.goto('/opportunities/new/manual')
     await a.getByLabel('Name').fill('Aurora Hack')
-    await a.getByLabel('Registration deadline date').fill(deadline)
-    await a.getByRole('button', { name: 'Save opportunity' }).click()
+    await pickDateInDateTimeInput(a, 'Deadline', deadline)
+    await a.getByRole('button', { name: 'Add to Luna' }).click()
+    await a.getByRole('button', { name: 'Done', exact: true }).click()
     await expect(a.getByRole('heading', { name: 'Aurora Hack' })).toBeVisible()
 
     await a.goto(`/calendar?view=agenda&date=${isoIn(1)}`)
@@ -52,7 +58,7 @@ test.describe('calendar and notifications (Phase 5)', () => {
     await a.getByLabel('Title').fill('Dentist')
     await a.getByLabel('All day').check()
     await a.getByLabel('Date', { exact: true }).fill(isoIn(4))
-    await a.getByLabel('Private (only you can see it)').check()
+    await a.getByRole('switch', { name: 'Private' }).click()
     await a.getByRole('button', { name: 'Add event' }).click()
     await expect(a.getByTestId('calendar-agenda')).toContainText('Dentist')
 
@@ -62,17 +68,8 @@ test.describe('calendar and notifications (Phase 5)', () => {
     await expect(agenda).toContainText('Team sync')
     await expect(agenda).toContainText('Aurora Hack — registration deadline')
     await expect(agenda).not.toContainText('Dentist')
-    const deadlineDay = agenda
-      .locator('li', { hasText: 'Aurora Hack — registration deadline' })
-      .first()
-    const expectedLabel = new Intl.DateTimeFormat('en-IN', {
-      day: 'numeric',
-      month: 'short',
-      year: 'numeric',
-      weekday: 'short',
-      timeZone: 'UTC',
-    }).format(new Date(`${deadline}T00:00:00Z`))
-    await expect(deadlineDay).toContainText(expectedLabel)
+    const deadlineDay = agenda.getByTestId(`day-card-${deadline}`)
+    await expect(deadlineDay).toContainText('Aurora Hack — registration deadline')
 
     // Layers: hiding Deadlines removes it.
     await b.getByRole('button', { name: 'Deadlines' }).click()
@@ -95,7 +92,7 @@ test.describe('calendar and notifications (Phase 5)', () => {
       'Notifications',
     )
     await a.getByTestId('column-todo').getByText('Design the logo').click()
-    await a.getByLabel('Assignee').selectOption({ label: 'Ben' })
+    await selectCustomOption(a, 'Assignee', 'Ben')
     await expect(b.getByTestId('notification-bell').filter({ visible: true })).toHaveAccessibleName(
       'Notifications, 1 unread',
     )

@@ -66,7 +66,9 @@ export function ProfileSettingsPage() {
   const update = useUpdateProfile()
   const toast = useToast()
   const theme = readThemePreference()
-  const { enabled: completionSounds, setSounds: setCompletionSounds } = useCompletionSounds(user?.id)
+  const { enabled: completionSounds, setSounds: setCompletionSounds } = useCompletionSounds(
+    user?.id,
+  )
   const [palette, setPalette] = useState<Palette>(readPalette)
   const localTz = deviceTimeZone()
 

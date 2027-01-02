@@ -29,6 +29,7 @@ const VIEWPORT_PAD = 12
 const GAP = 6
 
 export function CustomSelect({
+  id,
   value,
   onChange,
   options,
@@ -40,6 +41,7 @@ export function CustomSelect({
   align = 'left',
   disabled = false,
 }: {
+  id?: string
   value: string
   onChange: (value: string) => void
   options?: SelectOption[]
@@ -90,8 +92,22 @@ export function CustomSelect({
 
     setCoords(
       flipped
-        ? { bottom: Math.max(VIEWPORT_PAD, vh - rect.top + GAP), left, minWidth, maxWidth, maxHeight, flipped: true }
-        : { top: Math.max(VIEWPORT_PAD, rect.bottom + GAP), left, minWidth, maxWidth, maxHeight, flipped: false },
+        ? {
+            bottom: Math.max(VIEWPORT_PAD, vh - rect.top + GAP),
+            left,
+            minWidth,
+            maxWidth,
+            maxHeight,
+            flipped: true,
+          }
+        : {
+            top: Math.max(VIEWPORT_PAD, rect.bottom + GAP),
+            left,
+            minWidth,
+            maxWidth,
+            maxHeight,
+            flipped: false,
+          },
     )
   }, [align])
 
@@ -141,7 +157,9 @@ export function CustomSelect({
     if (!open) return
     const raf = requestAnimationFrame(() => {
       listRef.current?.focus({ preventScroll: true })
-      const target = listRef.current?.querySelector<HTMLElement>(`[data-opt-index="${activeIndex}"]`)
+      const target = listRef.current?.querySelector<HTMLElement>(
+        `[data-opt-index="${activeIndex}"]`,
+      )
       target?.scrollIntoView({ block: 'nearest' })
     })
     return () => cancelAnimationFrame(raf)
@@ -261,6 +279,7 @@ export function CustomSelect({
     <div ref={containerRef} className={`relative text-left ${open ? 'z-50' : 'z-10'} ${className}`}>
       <motion.div animate={open ? 'open' : 'closed'} className="relative w-full">
         <button
+          id={id}
           ref={triggerRef}
           type="button"
           disabled={disabled}
@@ -274,7 +293,7 @@ export function CustomSelect({
           aria-haspopup="listbox"
           aria-expanded={open}
           aria-controls={open ? listboxId : undefined}
-          aria-label={ariaLabel}
+          aria-label={id ? undefined : ariaLabel ? `${ariaLabel}: ${displayLabel}` : undefined}
           className={
             buttonClassName ??
             'flex w-full items-center justify-between gap-2 rounded-xl border border-border bg-surface px-3.5 py-2 text-body-sm text-text transition-all hover:bg-surface-raised focus:border-primary focus:ring-2 focus:ring-primary/25 outline-none disabled:opacity-50'
@@ -311,13 +330,19 @@ export function CustomSelect({
                 role="listbox"
                 tabIndex={-1}
                 aria-label={ariaLabel}
-                aria-activedescendant={activeIndex >= 0 ? `${listboxId}-opt-${activeIndex}` : undefined}
+                aria-activedescendant={
+                  activeIndex >= 0 ? `${listboxId}-opt-${activeIndex}` : undefined
+                }
                 style={{ maxHeight: `${coords.maxHeight}px` }}
                 className="flex flex-col gap-0.5 overflow-y-auto overflow-x-hidden pr-0.5 overscroll-contain outline-none"
               >
                 {groups
                   ? groups.map((group) => (
-                      <li key={group.label} role="presentation" className="flex flex-col gap-0.5 list-none">
+                      <li
+                        key={group.label}
+                        role="presentation"
+                        className="flex flex-col gap-0.5 list-none"
+                      >
                         <span className="px-2.5 py-1 text-[11px] font-semibold tracking-wider text-muted uppercase select-none">
                           {group.label}
                         </span>

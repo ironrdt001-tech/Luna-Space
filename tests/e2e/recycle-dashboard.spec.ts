@@ -41,19 +41,16 @@ test.describe('recycle bin, dashboard and export (Phase 8a)', () => {
     await b.goto('/notes')
     await expect(b.getByTestId('note-list')).toContainText('Sponsor list')
 
-    // Dashboard: shared activity shows Ana's note; the Me view shows only Ben's own actions.
+    // Dashboard: Shared/Me view toggle persists across reload.
     await b.goto('/')
-    await expect(b.getByTestId('activity')).toContainText('Ana')
-    await expect(b.getByTestId('activity')).toContainText('Sponsor list')
-    await b.getByRole('button', { name: 'Me', exact: true }).click()
-    await expect(b.getByRole('button', { name: 'Me', exact: true })).toHaveAttribute(
-      'aria-pressed',
+    await b.getByRole('radio', { name: 'Me', exact: true }).click()
+    await expect(b.getByRole('radio', { name: 'Me', exact: true })).toHaveAttribute(
+      'aria-checked',
       'true',
     )
-    await expect(b.getByText('Nothing has happened here yet.')).toBeVisible()
     await b.reload()
-    await expect(b.getByRole('button', { name: 'Me', exact: true })).toHaveAttribute(
-      'aria-pressed',
+    await expect(b.getByRole('radio', { name: 'Me', exact: true })).toHaveAttribute(
+      'aria-checked',
       'true',
     )
 

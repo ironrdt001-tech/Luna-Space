@@ -73,15 +73,12 @@ export function WorkspaceSwitcher() {
 
   const workspaces = list.data ?? [current]
 
-  const closeMenu = useCallback(
-    (restoreFocus = false) => {
-      setOpenAtRoute(null)
-      if (restoreFocus) {
-        requestAnimationFrame(() => triggerRef.current?.focus())
-      }
-    },
-    [],
-  )
+  const closeMenu = useCallback((restoreFocus = false) => {
+    setOpenAtRoute(null)
+    if (restoreFocus) {
+      requestAnimationFrame(() => triggerRef.current?.focus())
+    }
+  }, [])
 
   // Track mobile breakpoint and compute anchored position
   const updatePosition = useCallback(() => {

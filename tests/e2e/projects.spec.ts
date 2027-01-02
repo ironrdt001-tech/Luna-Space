@@ -1,5 +1,10 @@
 import { expect, test, type Browser, type Page } from '@playwright/test'
-import { acceptInvite, onboardWithInvite } from './support/actions'
+import {
+  acceptInvite,
+  onboardWithInvite,
+  pickDateInDateTimeInput,
+  selectCustomOption,
+} from './support/actions'
 import { createTestUser, localBackend } from './support/backend'
 
 async function pair(browser: Browser): Promise<{ a: Page; b: Page }> {
@@ -26,12 +31,13 @@ test.describe('project rooms (Phase 4)', () => {
     // A converts a hackathon into a project room (AC-16).
     await a.goto('/opportunities/new/manual')
     await a.getByLabel('Name').fill('Lunar Build Week')
-    await a.getByLabel('Official website').fill('https://lunar.example/build')
-    await a.getByLabel('Submission deadline date').fill('2027-02-20')
-    await a.getByRole('button', { name: 'Save opportunity' }).click()
+    await a.getByLabel('Link').fill('https://lunar.example/build')
+    await pickDateInDateTimeInput(a, 'Deadline', '2027-02-20')
+    await a.getByRole('button', { name: 'Add to Luna' }).click()
+    await a.getByRole('button', { name: 'Done', exact: true }).click()
     await a.getByRole('button', { name: 'Convert to project' }).click()
     await expect(a.getByRole('heading', { level: 1, name: 'Lunar Build Week' })).toBeVisible()
-    await expect(a.getByLabel('Stage')).toHaveValue('planning')
+    await expect(a.getByRole('button', { name: /^Stage:/ })).toContainText('Planning')
     await expect(a.getByRole('link', { name: /Official website/ })).toBeVisible()
 
     // The opportunity now links to the room instead of offering a second conversion.
@@ -49,9 +55,9 @@ test.describe('project rooms (Phase 4)', () => {
 
     // A assigns it to B with a due date and moves it to In progress from the drawer.
     await a.getByTestId('column-todo').getByText('Record the demo video').click()
-    await a.getByLabel('Assignee').selectOption({ label: 'Ben' })
+    await selectCustomOption(a, 'Assignee', 'Ben')
     await a.getByLabel('Due date').fill('2027-02-18')
-    await a.getByLabel('Status').selectOption('in_progress')
+    await selectCustomOption(a, 'Status', 'In progress')
     await expect(a.getByText('Moved to In progress')).toBeVisible()
     await a.getByLabel('Write a comment').fill('Keep it under three minutes')
     await a.getByRole('button', { name: 'Comment' }).click()

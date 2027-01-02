@@ -70,7 +70,7 @@ export function AccountMenuDropdown({
           type="button"
           onClick={() => setOpen((prev) => !prev)}
           aria-expanded={open}
-          aria-label={wide ? 'Account menu' : `${name}, account menu`}
+          aria-label={wide ? undefined : `${name}, account menu`}
           className={`group flex h-9 min-h-[36px] items-center gap-2 text-body-sm transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
             wide
               ? 'rounded-xl pl-1.5 pr-1 hover:bg-surface-raised border border-transparent hover:border-border'
@@ -84,6 +84,7 @@ export function AccountMenuDropdown({
                 {name}
               </span>
               <span className="block truncate text-[11px] leading-tight text-muted">{email}</span>
+              <span className="sr-only">, account menu</span>
             </span>
           ) : null}
           <motion.span variants={iconVariants} className="inline-flex shrink-0">

@@ -69,7 +69,7 @@ export function ProfileCard({
       <RadixDialog.Trigger asChild>
         <button
           type="button"
-          aria-label={`${label}'s profile`}
+          aria-label={label === 'You' ? 'You — view profile' : `${label}'s profile`}
           className="text-left hover:underline"
         >
           {children}

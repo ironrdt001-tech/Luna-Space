@@ -13,7 +13,7 @@ import '@/styles/index.css'
 
 applyTheme(readThemePreference())
 applyPalette(readPalette())
-if (LOCAL_MODE && import.meta.env.DEV) {
+if (import.meta.env.DEV && LOCAL_MODE) {
   if ('serviceWorker' in navigator) {
     void navigator.serviceWorker
       .getRegistrations()
@@ -21,7 +21,7 @@ if (LOCAL_MODE && import.meta.env.DEV) {
         registrations.forEach((registration) => void registration.unregister()),
       )
   }
-} else if (!LOCAL_MODE) {
+} else if (!import.meta.env.DEV) {
   registerServiceWorker()
 }
 

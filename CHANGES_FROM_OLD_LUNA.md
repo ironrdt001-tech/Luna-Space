@@ -3,6 +3,7 @@
 Standalone clean copy of the new **Luna Space** workspace, sourced from `feat/makeover` (`44e050f`) plus the uncommitted Dec 20, 2026 working tree in `luna-space-main`. Old reference dumps, backups, demos, and slop artifacts have been excluded so any coding agent can start cleanly.
 
 **Baseline comparison:**
+
 - **Old Luna:** `master` commit `ac8b458` (`chore: baseline handover before audit and makeover`) / `luna handover`
 - **New Luna (`luna space 2`):** `feat/makeover` (`44e050f`) + Dec 20 working tree (with unreferenced demos/slop removed)
 
@@ -39,6 +40,7 @@ Standalone clean copy of the new **Luna Space** workspace, sourced from `feat/ma
 ## Old Slop Removed in `luna space 2`
 
 Excluded during copy:
+
 - `.git/` (replaced with a fresh standalone git repository; old worktree links and 40+ MB of reference video blobs dropped)
 - `node_modules/` (cleanly reinstalled via `npm ci`)
 - `dist/`
@@ -50,6 +52,7 @@ Excluded during copy:
 - `SLOP-REPORT.md`
 
 Removed unreferenced files inside `luna space 2`:
+
 - `public/fluid-aurora.html`
 - `public/fonts/review/`
 - `src/components/ui/cloud-shader-demo.tsx`

@@ -36,14 +36,7 @@ export function CountdownRing({
         className="absolute inset-0 size-full -rotate-90 overflow-visible"
         aria-hidden="true"
       >
-        <circle
-          cx="28"
-          cy="28"
-          r={r}
-          fill="none"
-          stroke="rgba(255, 255, 255, 0.15)"
-          strokeWidth="4"
-        />
+        <circle cx="28" cy="28" r={r} fill="none" stroke="var(--color-border)" strokeWidth="4" />
         <circle
           cx="28"
           cy="28"
@@ -61,11 +54,11 @@ export function CountdownRing({
         />
       </svg>
       <span className="relative text-center leading-none">
-        <span className="stat-number block text-[14px] font-semibold tracking-tight !text-white">
+        <span className="stat-number block text-[14px] font-semibold tracking-tight text-text">
           {label}
         </span>
         {sub ? (
-          <span className="block text-[10px] font-medium tracking-wider !text-white/60 uppercase mt-0.5">
+          <span className="mt-0.5 block text-[10px] font-medium tracking-wider text-muted uppercase">
             {sub}
           </span>
         ) : null}

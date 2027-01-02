@@ -2,7 +2,7 @@ import type { Session, User } from '@supabase/supabase-js'
 import { useQueryClient } from '@tanstack/react-query'
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { LOCAL_MODE } from '@/lib/local-backend'
-import { requireSupabase, setExtraTablesReady } from '@/lib/supabase'
+import { requireSupabase } from '@/lib/supabase'
 import { getStoredLocalSession, localSignIn, localSignOut, localSignUp } from './localAuth'
 import { authRedirectUrl } from './redirect'
 
@@ -48,7 +48,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setSession(nextSession ?? null)
       setLoading(false)
       if (!nextSession) {
-        setExtraTablesReady(false)
         queryClient.clear()
       }
     })
@@ -124,7 +123,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         } else {
           await requireSupabase().auth.signOut()
           setSession(null)
-          setExtraTablesReady(false)
         }
         queryClient.clear()
       },

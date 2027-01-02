@@ -6,7 +6,7 @@ import { Avatar } from '@/components/ui/Avatar'
 import { Button } from '@/components/ui/Button'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { useAuth } from '@/features/auth'
-import { useMyProfile, useViewerTimeZone } from '@/features/profile'
+import { useMyProfile, useViewerTimeZone, ProfileCard } from '@/features/profile'
 import { useCurrentWorkspace, useMembers, type Member } from '@/features/workspace'
 import { toAppError } from '@/lib/errors'
 import { requireSupabase } from '@/lib/supabase'
@@ -63,11 +63,7 @@ export function TeamCard() {
   }
 
   return (
-    <section
-      aria-labelledby="team-title"
-      className="panel space-y-3.5 p-5"
-      data-testid="team-card"
-    >
+    <section aria-labelledby="team-title" className="panel space-y-3.5 p-5" data-testid="team-card">
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <h2 id="team-title" className="text-body font-semibold text-text">
@@ -99,27 +95,35 @@ export function TeamCard() {
         </div>
       ) : (
         <>
-          <ul
-            aria-label="Team members"
-            className="flex flex-wrap items-start gap-3"
-          >
+          <ul aria-label="Team members" className="flex flex-wrap items-start gap-3">
             {visibleMembers.map((m) => {
               const isMe = m.userId === user?.id
               const roleLabel = m.role === 'owner' ? 'Owner' : 'Member'
               const isSelected = selectedId === m.userId
               return (
                 <li key={m.userId} className="group relative flex flex-col items-center gap-1">
-                  <button
-                    type="button"
-                    onClick={() => setSelectedId((prev) => (prev === m.userId ? null : m.userId))}
-                    onBlur={() => setSelectedId((prev) => (prev === m.userId ? null : prev))}
-                    title={`${m.displayName} · ${roleLabel}`}
-                    aria-label={`${m.displayName}${isMe ? ' (You)' : ''}, ${roleLabel}`}
-                    aria-expanded={isSelected}
-                    className="inline-flex size-11 items-center justify-center rounded-full transition-transform duration-150 hover:scale-[1.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
-                  >
-                    <Avatar src={m.avatarPath} name={m.displayName} size="md" />
-                  </button>
+                  {isMe ? (
+                    <button
+                      type="button"
+                      onClick={() => setSelectedId((prev) => (prev === m.userId ? null : m.userId))}
+                      onBlur={() => setSelectedId((prev) => (prev === m.userId ? null : prev))}
+                      title={`${m.displayName} · ${roleLabel}`}
+                      aria-label={`${m.displayName} (You), ${roleLabel}`}
+                      aria-expanded={isSelected}
+                      className="inline-flex size-11 items-center justify-center rounded-full transition-transform duration-150 hover:scale-[1.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+                    >
+                      <Avatar src={m.avatarPath} name={m.displayName} size="md" />
+                    </button>
+                  ) : (
+                    <ProfileCard userId={m.userId} label={m.displayName}>
+                      <span
+                        title={`${m.displayName} · ${roleLabel}`}
+                        className="inline-flex size-11 items-center justify-center rounded-full transition-transform duration-150 hover:scale-[1.04]"
+                      >
+                        <Avatar src={m.avatarPath} name={m.displayName} size="md" />
+                      </span>
+                    </ProfileCard>
+                  )}
                   {isMe ? (
                     <span className="text-[11px] font-medium leading-none text-muted">You</span>
                   ) : null}

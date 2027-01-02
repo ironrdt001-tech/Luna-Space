@@ -336,10 +336,7 @@ export function AddOpportunityPage() {
   const isGuess = (k: string) => confidence[k] === 'inferred' || confidence[k] === 'conflicting'
 
   return (
-    <section
-      aria-labelledby="add-opp-title"
-      className="mx-auto w-full max-w-[640px] space-y-6"
-    >
+    <section aria-labelledby="add-opp-title" className="mx-auto w-full max-w-[640px] space-y-6">
       <div className="space-y-2">
         <Link to="/opportunities" className="inline-block text-body-sm text-muted hover:text-text">
           ← Opportunities
@@ -392,7 +389,10 @@ export function AddOpportunityPage() {
             className="space-y-3"
           >
             <div>
-              <label htmlFor="paste-link-input" className="mb-2 block text-body-sm font-medium text-muted">
+              <label
+                htmlFor="paste-link-input"
+                className="mb-2 block text-body-sm font-medium text-muted"
+              >
                 Paste a link
               </label>
               <div className="relative">
@@ -433,9 +433,19 @@ export function AddOpportunityPage() {
               {urlError ? <p className="mt-1.5 text-caption text-danger">{urlError}</p> : null}
             </div>
 
+            {url.trim() && !fetchFailed && !pasteOpen ? (
+              <div>
+                <Button type="submit" size="sm" loading={fetching}>
+                  Fetch details
+                </Button>
+              </div>
+            ) : null}
+
             {fetchFailed ? (
               <div className="rounded-xl border border-border bg-surface-raised/60 p-3.5 space-y-2.5">
-                <p className="text-body-sm text-text">Couldn&apos;t read that page</p>
+                <p className="text-body-sm text-text" data-testid="fallback-reason">
+                  {fetchFailed}
+                </p>
                 <div className="flex flex-wrap items-center gap-3">
                   <button
                     type="button"

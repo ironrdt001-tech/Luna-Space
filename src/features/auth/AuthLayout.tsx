@@ -14,7 +14,14 @@ function AuthCrescentLogo({ className = 'size-7' }: { className?: string }) {
       className={className}
     >
       <defs>
-        <linearGradient id="auth-luna-gold" x1="4" y1="3" x2="27" y2="29" gradientUnits="userSpaceOnUse">
+        <linearGradient
+          id="auth-luna-gold"
+          x1="4"
+          y1="3"
+          x2="27"
+          y2="29"
+          gradientUnits="userSpaceOnUse"
+        >
           <stop offset="0%" stopColor="#f7e6c4" />
           <stop offset="52%" stopColor="#e7bd64" />
           <stop offset="100%" stopColor="#a56e36" />
@@ -122,9 +129,7 @@ export function AuthFrame({ children }: { children?: React.ReactNode }) {
     el.style.setProperty('--auth-py', '0px')
   }
 
-  const headline = isSignUp
-    ? 'Pick your college and find your team.'
-    : 'Find your hackathon team.'
+  const headline = isSignUp ? 'Pick your college and find your team.' : 'Find your hackathon team.'
   const supporting = isSignUp
     ? 'Join your campus space, claim an open role, and build with people who show up.'
     : 'Track live hackathons, spot open teammate slots at your college, and chat in focused rooms.'

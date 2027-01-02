@@ -2,12 +2,12 @@
    LUNA SPACE LANDING — DATA & CONFIG
    Classic script (no ES modules). All sample data is clearly marked below.
    ============================================================================ */
-(function (global) {
-  'use strict';
+;(function (global) {
+  'use strict'
 
   /* Auth & app entry URLs — same-origin relative paths so dev and prod work cleanly */
-  var SIGNUP_URL = '/auth/sign-up';
-  var LOGIN_URL = '/auth/sign-in';
+  var SIGNUP_URL = '/auth/sign-up'
+  var LOGIN_URL = '/auth/sign-in'
 
   var LUNA_DATA = {
     /* Primary CTAs (hero, nav pill, final CTA, join links) go to SIGNUP_URL;
@@ -30,13 +30,13 @@
         lines: ['Find Your Team.', "Build What's Next."],
         body: 'Track every hackathon, see who at your college is looking for a team, and chat in small rooms. All in one place.',
         primaryCta: 'GET STARTED',
-        secondaryCta: 'SEE HOW IT WORKS'
+        secondaryCta: 'SEE HOW IT WORKS',
       },
       beat2: {
         eyebrow: 'ABOUT LUNA SPACE',
         lines: ['One Space.', 'Every Hackathon.'],
-        body: 'Deadlines, open teammate slots, and focused team chat — built for students who want to ship, not hunt across ten group chats.'
-      }
+        body: 'Deadlines, open teammate slots, and focused team chat — built for students who want to ship, not hunt across ten group chats.',
+      },
     },
 
     /* ------------------------------------------------------------------------
@@ -46,18 +46,18 @@
       {
         step: '01',
         title: 'Pick your college',
-        body: 'Join your campus space to see active hackathons, open teammate requests, and builders around you.'
+        body: 'Join your campus space to see active hackathons, open teammate requests, and builders around you.',
       },
       {
         step: '02',
         title: 'Find or form a team',
-        body: 'Claim an open slot — frontend, ML, design, or pitch — or post what roles your squad still needs.'
+        body: 'Claim an open slot — frontend, ML, design, or pitch — or post what roles your squad still needs.',
       },
       {
         step: '03',
         title: 'Chat and ship',
-        body: 'Coordinate inside a quiet hackathon room capped at 50 builders, track deadlines, and submit on time.'
-      }
+        body: 'Coordinate inside a quiet hackathon room capped at 50 builders, track deadlines, and submit on time.',
+      },
     ],
 
     /* ------------------------------------------------------------------------
@@ -68,45 +68,51 @@
       {
         id: 'hackathon-feed',
         title: 'Hackathon feed',
-        description: 'Upcoming college, national, and online hackathons in one clean timeline with tracks and deadlines.',
+        description:
+          'Upcoming college, national, and online hackathons in one clean timeline with tracks and deadlines.',
         status: 'Live',
-        icon: 'compass'
+        icon: 'compass',
       },
       {
         id: 'rooms-50',
         title: 'Rooms up to 50',
-        description: 'Small, focused chat rooms per hackathon so teammate calls never get buried in noisy channels.',
+        description:
+          'Small, focused chat rooms per hackathon so teammate calls never get buried in noisy channels.',
         status: 'Live',
-        icon: 'chat'
+        icon: 'chat',
       },
       {
         id: 'college-hub',
         title: 'College hub',
-        description: 'A dedicated directory for your campus showing who is free this weekend and what they build.',
+        description:
+          'A dedicated directory for your campus showing who is free this weekend and what they build.',
         status: 'Soon',
-        icon: 'campus'
+        icon: 'campus',
       },
       {
         id: 'team-slots',
         title: 'Team slots',
-        description: 'Post exact open roles like "need a designer" or "need a backend dev" and fill your squad fast.',
+        description:
+          'Post exact open roles like "need a designer" or "need a backend dev" and fill your squad fast.',
         status: 'Soon',
-        icon: 'slots'
+        icon: 'slots',
       },
       {
         id: 'deadline-reminders',
         title: 'Deadline reminders',
-        description: 'Automatic nudges before registration cutoffs, PPT rounds, and final GitHub submission windows.',
+        description:
+          'Automatic nudges before registration cutoffs, PPT rounds, and final GitHub submission windows.',
         status: 'Soon',
-        icon: 'bell'
+        icon: 'bell',
       },
       {
         id: 'link-vault',
         title: 'Link vault & submission checklist',
-        description: 'Keep repo, Figma, deck, and demo video links together with a shared checklist before submission.',
+        description:
+          'Keep repo, Figma, deck, and demo video links together with a shared checklist before submission.',
         status: 'Soon',
-        icon: 'checklist'
-      }
+        icon: 'checklist',
+      },
     ],
 
     /* ------------------------------------------------------------------------
@@ -129,7 +135,7 @@
           totalSlots: 4,
           tags: ['UI/UX', 'Figma', 'React'],
           lead: 'Aarav',
-          updated: '12m ago'
+          updated: '12m ago',
         },
         {
           id: 'nightshift-ml',
@@ -141,7 +147,7 @@
           totalSlots: 4,
           tags: ['Web3', 'Solidity', 'TypeScript'],
           lead: 'Meera',
-          updated: '38m ago'
+          updated: '38m ago',
         },
         {
           id: 'signal-craft',
@@ -153,7 +159,7 @@
           totalSlots: 4,
           tags: ['ML', 'Python', 'PyTorch'],
           lead: 'Rohan',
-          updated: '1h ago'
+          updated: '1h ago',
         },
         {
           id: 'zero-latency',
@@ -165,7 +171,7 @@
           totalSlots: 4,
           tags: ['Unity', 'GLSL', 'Web3'],
           lead: 'Diya',
-          updated: '2h ago'
+          updated: '2h ago',
         },
         {
           id: 'pulse-labs',
@@ -177,7 +183,7 @@
           totalSlots: 4,
           tags: ['ML', 'Agents', 'FastAPI'],
           lead: 'Ishaan',
-          updated: 'just now'
+          updated: 'just now',
         },
         {
           id: 'atelier-grid',
@@ -189,7 +195,7 @@
           totalSlots: 4,
           tags: ['Design', 'Figma', 'Motion'],
           lead: 'Tara',
-          updated: 'just now'
+          updated: 'just now',
         },
         {
           id: 'cipher-mesh',
@@ -201,16 +207,31 @@
           totalSlots: 4,
           tags: ['Web3', 'Viem', 'Next.js'],
           lead: 'Kabir',
-          updated: 'just now'
-        }
+          updated: 'just now',
+        },
       ],
       sampleMessages: [
-        { author: 'Aarav', role: 'Frontend', text: 'Anyone free for SIH problem statement #142? We need a UI/UX designer.', time: '9:14 PM' },
-        { author: 'Kavya', role: 'Design', text: 'I can join! Already sketched wireframes for a similar flow last month.', time: '9:16 PM' },
-        { author: 'Rohan', role: 'ML', text: 'Pinned the submission checklist and repo link in the vault.', time: '9:19 PM' }
-      ]
-    }
-  };
+        {
+          author: 'Aarav',
+          role: 'Frontend',
+          text: 'Anyone free for SIH problem statement #142? We need a UI/UX designer.',
+          time: '9:14 PM',
+        },
+        {
+          author: 'Kavya',
+          role: 'Design',
+          text: 'I can join! Already sketched wireframes for a similar flow last month.',
+          time: '9:16 PM',
+        },
+        {
+          author: 'Rohan',
+          role: 'ML',
+          text: 'Pinned the submission checklist and repo link in the vault.',
+          time: '9:19 PM',
+        },
+      ],
+    },
+  }
 
-  global.LUNA_DATA = LUNA_DATA;
-})(window);
+  global.LUNA_DATA = LUNA_DATA
+})(window)

@@ -68,10 +68,7 @@ export const actionIconVariants: Variants = {
  * disables interaction/focus immediately on close (`inert`, `visibility: hidden`, `pointer-events: none`),
  * and honors prefers-reduced-motion.
  */
-export function useMenuMotion(
-  open: boolean,
-  options: { originY?: 0 | 1 } = {},
-) {
+export function useMenuMotion(open: boolean, options: { originY?: 0 | 1 } = {}) {
   const reducedMotion = useReducedMotion()
   const originY = options.originY ?? 0
   return {

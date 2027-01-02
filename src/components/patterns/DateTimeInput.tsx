@@ -150,9 +150,7 @@ export function DateTimeInput({
             <span className="flex min-w-0 items-center gap-2.5">
               <Calendar className="size-4 shrink-0 text-muted" aria-hidden />
               {value.date ? (
-                <span className="truncate font-medium text-text">
-                  {formatDateOnly(value.date)}
-                </span>
+                <span className="truncate font-medium text-text">{formatDateOnly(value.date)}</span>
               ) : (
                 <span className="truncate text-muted">Select date</span>
               )}
@@ -183,63 +181,63 @@ export function DateTimeInput({
           style={calendarMotion.style}
           className="absolute left-0 top-full z-50 mt-2 w-[296px] rounded-2xl border border-border bg-surface p-3 shadow-2"
         >
-            <div className="mb-2 flex items-center justify-between">
-              <button
-                type="button"
-                onClick={() => shiftMonth(-1)}
-                aria-label="Previous month"
-                className="flex size-8 items-center justify-center rounded-lg text-muted hover:bg-surface-raised hover:text-text cursor-pointer"
-              >
-                <ChevronLeft className="size-4" aria-hidden />
-              </button>
-              <span className="text-body-sm font-semibold text-text">
-                {MONTHS[viewMonth.month]} {viewMonth.year}
+          <div className="mb-2 flex items-center justify-between">
+            <button
+              type="button"
+              onClick={() => shiftMonth(-1)}
+              aria-label="Previous month"
+              className="flex size-8 items-center justify-center rounded-lg text-muted hover:bg-surface-raised hover:text-text cursor-pointer"
+            >
+              <ChevronLeft className="size-4" aria-hidden />
+            </button>
+            <span className="text-body-sm font-semibold text-text">
+              {MONTHS[viewMonth.month]} {viewMonth.year}
+            </span>
+            <button
+              type="button"
+              onClick={() => shiftMonth(1)}
+              aria-label="Next month"
+              className="flex size-8 items-center justify-center rounded-lg text-muted hover:bg-surface-raised hover:text-text cursor-pointer"
+            >
+              <ChevronRight className="size-4" aria-hidden />
+            </button>
+          </div>
+
+          <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-medium text-muted">
+            {WEEKDAYS.map((wd) => (
+              <span key={wd} className="py-1">
+                {wd}
               </span>
-              <button
-                type="button"
-                onClick={() => shiftMonth(1)}
-                aria-label="Next month"
-                className="flex size-8 items-center justify-center rounded-lg text-muted hover:bg-surface-raised hover:text-text cursor-pointer"
-              >
-                <ChevronRight className="size-4" aria-hidden />
-              </button>
-            </div>
+            ))}
+          </div>
 
-            <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-medium text-muted">
-              {WEEKDAYS.map((wd) => (
-                <span key={wd} className="py-1">
-                  {wd}
-                </span>
-              ))}
-            </div>
-
-            <div className="mt-1 grid grid-cols-7 gap-1">
-              {calendarCells.map((day, idx) => {
-                if (day === null) return <span key={`blank-${idx}`} />
-                const iso = toIsoDate(viewMonth.year, viewMonth.month, day)
-                const isSelected = value.date === iso
-                const isToday = iso === today
-                return (
-                  <button
-                    key={iso}
-                    type="button"
-                    onClick={() => {
-                      onChange({ ...value, date: iso })
-                      setOpen(false)
-                    }}
-                    className={`flex h-9 items-center justify-center rounded-lg text-caption transition-colors cursor-pointer ${
-                      isSelected
-                        ? 'bg-primary font-semibold text-on-primary'
-                        : isToday
-                          ? 'border border-primary/50 font-semibold text-primary hover:bg-surface-raised'
-                          : 'text-text hover:bg-surface-raised'
-                    }`}
-                  >
-                    {day}
-                  </button>
-                )
-              })}
-            </div>
+          <div className="mt-1 grid grid-cols-7 gap-1">
+            {calendarCells.map((day, idx) => {
+              if (day === null) return <span key={`blank-${idx}`} />
+              const iso = toIsoDate(viewMonth.year, viewMonth.month, day)
+              const isSelected = value.date === iso
+              const isToday = iso === today
+              return (
+                <button
+                  key={iso}
+                  type="button"
+                  onClick={() => {
+                    onChange({ ...value, date: iso })
+                    setOpen(false)
+                  }}
+                  className={`flex h-9 items-center justify-center rounded-lg text-caption transition-colors cursor-pointer ${
+                    isSelected
+                      ? 'bg-primary font-semibold text-on-primary'
+                      : isToday
+                        ? 'border border-primary/50 font-semibold text-primary hover:bg-surface-raised'
+                        : 'text-text hover:bg-surface-raised'
+                  }`}
+                >
+                  {day}
+                </button>
+              )
+            })}
+          </div>
         </motion.div>
       </div>
 

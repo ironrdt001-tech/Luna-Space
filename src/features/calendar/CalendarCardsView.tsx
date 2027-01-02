@@ -65,7 +65,11 @@ function itemInstantMs(item: ExtendedFeedItem, viewerTz: string): number {
   return Date.parse(zonedLocalToUtcIso(`${d}T${time}`, viewerTz))
 }
 
-function formatCountdown(targetMs: number, nowMs: number, isDeadline: boolean): {
+function formatCountdown(
+  targetMs: number,
+  nowMs: number,
+  isDeadline: boolean,
+): {
   text: string
   urgent: boolean
 } {
@@ -78,8 +82,7 @@ function formatCountdown(targetMs: number, nowMs: number, isDeadline: boolean): 
   const hours = Math.floor(totalMins / 60)
   const mins = totalMins % 60
   if (hours < 24) {
-    const label =
-      hours === 0 ? `${mins}m` : mins === 0 ? `${hours}h` : `${hours}h ${mins}m`
+    const label = hours === 0 ? `${mins}m` : mins === 0 ? `${hours}h` : `${hours}h ${mins}m`
     return { text: `${verb} in ${label}`, urgent: true }
   }
   const days = Math.ceil(diffMs / 86_400_000)
@@ -375,7 +378,10 @@ export function CalendarCardsView({
   }
 
   return (
-    <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_296px]">
+    <div
+      data-testid="calendar-agenda"
+      className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_296px]"
+    >
       {/* Left column: Sticky week strip + Up next + Day cards */}
       <div className="min-w-0 space-y-4">
         {/* 1. Sticky Week Strip */}
@@ -427,7 +433,6 @@ export function CalendarCardsView({
                   type="button"
                   onClick={() => jumpToDay(d)}
                   aria-current={isToday ? 'date' : undefined}
-                  aria-label={`${formatDateOnly(d, { weekday: true })}, ${dayItems.length} ${dayItems.length === 1 ? 'item' : 'items'}`}
                   className={`flex min-h-[54px] flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer ${
                     isToday
                       ? 'bg-btn-primary/15 text-warning border border-btn-primary/35'
@@ -436,11 +441,16 @@ export function CalendarCardsView({
                         : 'text-muted hover:bg-surface hover:text-text border border-transparent'
                   }`}
                 >
-                  <span className="text-[11px] font-medium leading-none">{WEEKDAYS_SHORT[idx]}</span>
+                  <span className="text-[11px] font-medium leading-none">
+                    {WEEKDAYS_SHORT[idx]}
+                  </span>
                   <span
                     className={`text-body-sm font-semibold leading-none ${isToday ? 'text-warning' : 'text-text'}`}
                   >
                     {Number(d.slice(8))}
+                  </span>
+                  <span className="sr-only">
+                    {`, ${formatDateOnly(d)}, ${dayItems.length} ${dayItems.length === 1 ? 'item' : 'items'}`}
                   </span>
                   <span className="flex h-1.5 items-center gap-0.5" aria-hidden="true">
                     {layers.map((l) => (
@@ -496,7 +506,9 @@ export function CalendarCardsView({
                 className="flex min-h-[44px] w-full flex-col gap-1 rounded-xl text-left transition-colors hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
               >
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-h3 font-semibold text-text">{upNext.primary.item.title}</span>
+                  <span className="text-h3 font-semibold text-text">
+                    {upNext.primary.item.title}
+                  </span>
                   <span className="rounded-md bg-surface-raised px-2 py-0.5 text-[11px] font-medium text-muted">
                     {typeLabelOf(upNext.primary.item)}
                   </span>
@@ -521,10 +533,14 @@ export function CalendarCardsView({
                   className="flex w-full items-center justify-between gap-2 border-t border-hairline pt-2 text-left text-caption text-muted transition-colors hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
                 >
                   <span className="truncate">
-                    Next: <span className="font-medium text-text">{upNext.nextTimed.item.title}</span>
+                    Next:{' '}
+                    <span className="font-medium text-text">{upNext.nextTimed.item.title}</span>
                   </span>
                   <span className="shrink-0 tabular-nums">
-                    {formatCountdown(upNext.nextTimed.atMs, nowMs, upNext.nextTimed.isDeadline).text}
+                    {
+                      formatCountdown(upNext.nextTimed.atMs, nowMs, upNext.nextTimed.isDeadline)
+                        .text
+                    }
                   </span>
                 </button>
               ) : null}

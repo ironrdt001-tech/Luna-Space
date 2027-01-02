@@ -21,16 +21,13 @@ test.describe('URL extraction (Phase 3)', () => {
     const page = await (await browser.newContext()).newPage()
     await onboardWithInvite(page, user, 'Fetch Crew')
     await page.goto('/opportunities/new')
-    await page
-      .getByLabel('Link to the opportunity')
-      .fill('http://169.254.169.254/latest/meta-data/')
+    await page.getByLabel('Paste a link').fill('http://169.254.169.254/latest/meta-data/')
     await page.getByRole('button', { name: 'Fetch details' }).click()
     await expect(page.getByTestId('fallback-reason')).toContainText('cannot be fetched', {
       timeout: 30_000,
     })
-    await expect(page.getByLabel('Official website')).toHaveValue(
-      'http://169.254.169.254/latest/meta-data/',
-    )
+    await page.getByRole('button', { name: 'Enter manually' }).click()
+    await expect(page.getByLabel('Link')).toHaveValue('http://169.254.169.254/latest/meta-data/')
   })
 
   test('a pasted page is read when the site blocks automated reading', async ({
@@ -42,10 +39,12 @@ test.describe('URL extraction (Phase 3)', () => {
     const page = await (await browser.newContext()).newPage()
     await onboardWithInvite(page, user, 'Paste Crew')
     await page.goto('/opportunities/new')
-    await page
-      .getByLabel('Link to the opportunity')
-      .fill('https://example.test/hackathons/code-sprint')
-    await page.getByRole('button', { name: 'Paste the page text instead' }).click()
+    await page.getByLabel('Paste a link').fill('https://example.test/hackathons/code-sprint')
+    await page.getByRole('button', { name: 'Fetch details' }).click()
+    await expect(page.getByRole('button', { name: 'Paste the page text' })).toBeVisible({
+      timeout: 30_000,
+    })
+    await page.getByRole('button', { name: 'Paste the page text' }).click()
     await page
       .getByLabel('Page text')
       .fill(
@@ -61,10 +60,11 @@ test.describe('URL extraction (Phase 3)', () => {
           'Winner: ₹50,000',
         ].join('\n'),
       )
-    await page.getByRole('button', { name: 'Read pasted text' }).click()
-    await expect(page).toHaveURL(/\/opportunities\/review\//, { timeout: 30_000 })
-    await expect(page.getByLabel('Name')).toHaveValue('Code Sprint 2026')
-    await expect(page.getByLabel('Maximum team size')).toHaveValue('4')
+    await page.getByRole('button', { name: 'Read page text' }).click()
+    await expect(page.getByRole('button', { name: 'Code Sprint 2026' })).toBeVisible({
+      timeout: 30_000,
+    })
+    await expect(page.getByRole('button', { name: '2–4' })).toBeVisible()
   })
 
   test('review: statuses, resolve a conflict, check an inferred value, save with provenance (AC-08–AC-12)', async ({
@@ -161,9 +161,9 @@ test.describe('URL extraction (Phase 3)', () => {
 
     // Pasting the same link again shows the existing opportunity instead of a new extraction.
     await page.goto('/opportunities/new')
-    await page.getByLabel('Link to the opportunity').fill(url)
+    await page.getByLabel('Paste a link').fill(url)
     await page.getByRole('button', { name: 'Fetch details' }).click()
-    await expect(page.getByText('You already track this link as')).toBeVisible()
-    await expect(page.getByRole('link', { name: 'Nova Hack' })).toBeVisible()
+    await expect(page.getByText('already added this as')).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Open it' })).toBeVisible()
   })
 })

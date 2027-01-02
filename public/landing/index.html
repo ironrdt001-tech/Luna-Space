@@ -1,278 +1,151 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Luna Space — Find Your Hackathon Team Inside Your College</title>
-  <meta name="description" content="Track every hackathon, see who at your college is looking for a team, and chat in small rooms capped at 50 builders. All in one place.">
-  <meta property="og:title" content="Luna Space — Find Your Hackathon Team">
-  <meta property="og:description" content="Track every hackathon, see who at your college is looking for a team, and chat in small rooms. All in one place.">
-  <meta property="og:type" content="website">
-  <meta property="og:image" content="assets/posters/bg-earth.jpg">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Luna Space — Find Your Hackathon Team">
-  <meta name="twitter:description" content="Track every hackathon, see who at your college is looking for a team, and chat in small rooms. All in one place.">
-  <meta name="twitter:image" content="assets/posters/bg-earth.jpg">
-  <meta name="theme-color" content="#0e0904">
-  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="css/style.css">
-  <script src="js/init.js"></script>
-</head>
-<body class="lp-body">
-  <a class="lp-skip" href="#main-content">Skip to main content</a>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Luna Space — Find Your Hackathon Team Inside Your College</title>
+    <meta
+      name="description"
+      content="Track every hackathon, see who at your college is looking for a team, and chat in small rooms capped at 50 builders. All in one place."
+    />
+    <meta property="og:title" content="Luna Space — Find Your Hackathon Team" />
+    <meta
+      property="og:description"
+      content="Track every hackathon, see who at your college is looking for a team, and chat in small rooms. All in one place."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="assets/posters/bg-earth.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Luna Space — Find Your Hackathon Team" />
+    <meta
+      name="twitter:description"
+      content="Track every hackathon, see who at your college is looking for a team, and chat in small rooms. All in one place."
+    />
+    <meta name="twitter:image" content="assets/posters/bg-earth.jpg" />
+    <meta name="theme-color" content="#0e0904" />
+    <link rel="icon" href="assets/logo.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="css/style.css" />
+    <script src="js/init.js"></script>
+  </head>
+  <body class="lp-body">
+    <a class="lp-skip" href="#main-content">Skip to main content</a>
 
-  <!-- Subtle desktop-only ambient cursor glow (~6% opacity) over Part B sections -->
-  <div class="lp-cursor-glow" id="lp-cursor-glow" aria-hidden="true"></div>
+    <!-- Subtle desktop-only ambient cursor glow (~6% opacity) over Part B sections -->
+    <div class="lp-cursor-glow" id="lp-cursor-glow" aria-hidden="true"></div>
 
-  <header class="lp-header" id="lp-header">
-    <nav class="lp-nav" aria-label="Primary navigation">
-      <a class="lp-logo" href="#story">
-        <img class="lp-logo-mark" src="assets/logo.svg" alt="" width="24" height="24">
-        <span>LUNA SPACE</span>
-      </a>
+    <header class="lp-header" id="lp-header">
+      <nav class="lp-nav" aria-label="Primary navigation">
+        <a class="lp-logo" href="#story">
+          <img class="lp-logo-mark" src="assets/logo.svg" alt="" width="24" height="24" />
+          <span>LUNA SPACE</span>
+        </a>
 
-      <div class="lp-nav-links">
-        <a class="lp-nav-link" href="#how-it-works">HOW IT WORKS</a>
-        <a class="lp-nav-link" href="#features">FEATURES</a>
-        <a class="lp-nav-link" href="#community">COMMUNITY</a>
-      </div>
+        <div class="lp-nav-links">
+          <a class="lp-nav-link" href="#how-it-works">HOW IT WORKS</a>
+          <a class="lp-nav-link" href="#features">FEATURES</a>
+          <a class="lp-nav-link" href="#community">COMMUNITY</a>
+        </div>
 
-      <div class="lp-nav-actions">
-        <a class="lp-nav-link lp-nav-signin" href="#" data-lp-login>Sign in</a>
-        <a class="lp-nav-cta" href="#" data-lp-cta>GET STARTED</a>
-      </div>
-    </nav>
-  </header>
+        <div class="lp-nav-actions">
+          <a class="lp-nav-link lp-nav-signin" href="#" data-lp-login>Sign in</a>
+          <a class="lp-nav-cta" href="#" data-lp-cta>GET STARTED</a>
+        </div>
+      </nav>
+    </header>
 
-  <main id="main-content">
-    <!-- ======================================================================
+    <main id="main-content">
+      <!-- ======================================================================
          PART A — 2-BEAT WEBGL2 FIBRES INTRO (~3vh, untouched except natural wrap)
          ====================================================================== -->
-    <div id="story" class="lp-story">
-      <div id="lp-stage" class="lp-stage">
-        <canvas id="lp-gl" class="lp-gl" aria-hidden="true"></canvas>
+      <div id="story" class="lp-story">
+        <div id="lp-stage" class="lp-stage">
+          <canvas id="lp-gl" class="lp-gl" aria-hidden="true"></canvas>
 
-        <div id="lp-gl-fallback" class="lp-gl-fallback" hidden aria-hidden="true">
-          <img class="lp-bg-poster" src="assets/posters/bg-hud.jpg" alt="" width="1920" height="1080" loading="lazy" decoding="async">
-          <div class="lp-gl-fallback-scrim"></div>
-        </div>
-
-        <!-- Beat 1: Hero -->
-        <section class="lp-blk lp-hero" id="lp-hero" aria-labelledby="lp-hero-title">
-          <div class="lp-eyebrow lp-story-eyebrow lp-hide">
-            <span class="lp-eyebrow-dot" aria-hidden="true"></span>
-            <span>FOR HACKATHON TEAMS</span>
-          </div>
-          <h1 id="lp-hero-title" class="lp-h" data-lines="Find Your Team.|Build What's Next." aria-label="Find Your Team. Build What's Next.">
-            <span class="lp-ln" aria-hidden="true">Find Your Team.</span>
-            <span class="lp-ln" aria-hidden="true">Build What's Next.</span>
-          </h1>
-          <p class="lp-p lp-hero-p lp-hide">
-            Track every hackathon, see who at your college is looking for a team, and chat in small rooms. All in one place.
-          </p>
-          <div class="lp-btns lp-hero-btns">
-            <a class="lp-btn lp-btn-pri lp-magnetic lp-hide" href="#" data-lp-cta>
-              <span class="lp-btn-label">GET STARTED</span>
-              <span class="lp-btn-orb" aria-hidden="true">+</span>
-            </a>
-            <a class="lp-btn lp-btn-sec lp-hide" href="#how-it-works">SEE HOW IT WORKS</a>
-          </div>
-        </section>
-
-        <!-- Beat 2: About Luna Space -->
-        <section class="lp-blk lp-secB" id="lp-secB" aria-labelledby="lp-secB-title">
-          <div class="lp-eyebrow lp-story-eyebrow">
-            <span class="lp-eyebrow-dot" aria-hidden="true"></span>
-            <span>ABOUT LUNA SPACE</span>
-          </div>
-          <h2 id="lp-secB-title" class="lp-h" data-lines="One Space.|Every Hackathon." aria-label="One Space. Every Hackathon.">
-            <span class="lp-ln" aria-hidden="true">One Space.</span>
-            <span class="lp-ln" aria-hidden="true">Every Hackathon.</span>
-          </h2>
-          <p class="lp-p">
-            Deadlines, open teammate slots, and focused team chat —<br class="lp-desk-br"> built for students who want to ship, not hunt across ten group chats.
-          </p>
-        </section>
-
-        <!-- Hero-only minimal scroll cue -->
-        <div id="lp-scroll-hint" class="lp-scroll-hint" aria-hidden="true">
-          <span class="lp-scroll-line"></span>
-          <span>SCROLL TO EXPLORE</span>
-        </div>
-
-        <noscript>
-          <div class="lp-noscript">
-            <strong>Luna Space</strong> — Find Your Team. Build What&rsquo;s Next. Track every hackathon, see who at your college is looking for a team, and chat in small rooms. All in one place.
-          </div>
-        </noscript>
-      </div>
-    </div>
-
-    <!-- ======================================================================
-         PART B · SECTION 1 — HOW IT WORKS (bg-hud video + scroll-drawn 01->02->03 path)
-         ====================================================================== -->
-    <section id="how-it-works" class="lp-section lp-how" aria-labelledby="lp-how-title">
-      <div class="lp-media-layer" aria-hidden="true">
-        <video
-          class="lp-bg-video lp-bg-video-hud"
-          width="1920"
-          height="1080"
-          muted
-          loop
-          playsinline
-          webkit-playsinline
-          preload="none"
-          data-poster="assets/posters/bg-hud.jpg"
-          data-lp-video="hud"
-          data-lp-mobile-poster
-        >
-          <source data-src="assets/video/bg-hud.webm" type="video/webm">
-          <source data-src="assets/video/bg-hud.mp4" type="video/mp4">
-        </video>
-        <img
-          class="lp-bg-poster lp-bg-poster-fallback lp-bg-poster-hud"
-          src="assets/posters/bg-hud.jpg"
-          alt=""
-          width="1920"
-          height="1080"
-          loading="lazy"
-          decoding="async"
-        >
-        <div class="lp-video-scrim lp-video-scrim-hud"></div>
-      </div>
-
-      <div class="lp-container">
-        <div class="lp-sec-rule lp-reveal-head" aria-hidden="true"></div>
-        <div class="lp-sec-head lp-reveal-head">
-          <div class="lp-eyebrow">
-            <span class="lp-eyebrow-dot" aria-hidden="true"></span>
-            <span>HOW IT WORKS</span>
-          </div>
-          <h2 id="lp-how-title" class="lp-heading lp-h2 lp-mask-h">
-            <span class="lp-line-mask"><span class="lp-line-inner">From solo builder to</span></span>
-            <span class="lp-line-mask"><span class="lp-line-inner">ready squad in minutes.</span></span>
-          </h2>
-          <p class="lp-lead">
-            No dead forms or endless group chats. Pick your campus, lock your roles, and keep every deadline in sight.
-          </p>
-        </div>
-
-        <div class="lp-steps-stage" id="lp-steps-stage">
-          <svg class="lp-steps-svg" id="lp-steps-svg" aria-hidden="true">
-            <defs>
-              <radialGradient id="lp-step-dot-glow" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stop-color="#f7e6c4" stop-opacity="0.95"/>
-                <stop offset="45%" stop-color="#e7bd64" stop-opacity="0.45"/>
-                <stop offset="100%" stop-color="#e7bd64" stop-opacity="0"/>
-              </radialGradient>
-            </defs>
-            <path class="lp-steps-track" id="lp-steps-track" d=""/>
-            <path class="lp-steps-progress" id="lp-steps-progress" d=""/>
-            <g class="lp-steps-nodes" id="lp-steps-nodes"></g>
-            <g class="lp-steps-traveler" id="lp-steps-traveler">
-              <circle class="lp-steps-halo" r="13" fill="url(#lp-step-dot-glow)"/>
-              <circle class="lp-steps-dot" r="3.5" fill="#f7e6c4"/>
-            </g>
-          </svg>
-          <div class="lp-steps-grid" id="lp-steps-grid"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ======================================================================
-         PART B · SECTION 2 — FEATURES (canvas gold meteor shower + glass tilt cards)
-         ====================================================================== -->
-    <section id="features" class="lp-section lp-features" aria-labelledby="lp-features-title">
-      <div class="lp-media-layer" aria-hidden="true">
-        <canvas class="lp-meteors-canvas" id="lp-meteors"></canvas>
-      </div>
-
-      <div class="lp-container">
-        <div class="lp-sec-rule lp-reveal-head" aria-hidden="true"></div>
-        <div class="lp-sec-head lp-reveal-head">
-          <div class="lp-eyebrow">
-            <span class="lp-eyebrow-dot" aria-hidden="true"></span>
-            <span>FEATURES</span>
-          </div>
-          <h2 id="lp-features-title" class="lp-heading lp-h2 lp-mask-h">
-            <span class="lp-line-mask"><span class="lp-line-inner">Everything a hackathon</span></span>
-            <span class="lp-line-mask"><span class="lp-line-inner">team actually needs.</span></span>
-          </h2>
-          <p class="lp-lead">
-            Built around how student teams really work — from spotting a deadline to submitting the final demo link.
-          </p>
-        </div>
-
-        <div class="lp-features-grid" id="lp-features-grid"></div>
-      </div>
-    </section>
-
-    <!-- ======================================================================
-         PART B · SECTION 3 — COMMUNITY (breathing/parallax bg-bands + live FLIP hub)
-         ====================================================================== -->
-    <section id="community" class="lp-section lp-community" aria-labelledby="lp-community-title">
-      <div class="lp-media-layer" aria-hidden="true">
-        <div class="lp-bands-parallax" id="lp-bands-parallax">
-          <div class="lp-bands-breathe">
-            <video
-              class="lp-bg-video lp-bg-video-bands"
-              width="1920"
-              height="1080"
-              muted
-              loop
-              playsinline
-              webkit-playsinline
-              preload="none"
-              data-poster="assets/posters/bg-bands.jpg"
-              data-lp-video="bands"
-              data-lp-mobile-poster
-            >
-              <source data-src="assets/video/bg-bands.webm" type="video/webm">
-              <source data-src="assets/video/bg-bands.mp4" type="video/mp4">
-            </video>
+          <div id="lp-gl-fallback" class="lp-gl-fallback" hidden aria-hidden="true">
             <img
-              class="lp-bg-poster lp-bg-poster-fallback lp-bg-poster-bands"
-              src="assets/posters/bg-bands.jpg"
+              class="lp-bg-poster"
+              src="assets/posters/bg-hud.jpg"
               alt=""
               width="1920"
               height="1080"
               loading="lazy"
               decoding="async"
+            />
+            <div class="lp-gl-fallback-scrim"></div>
+          </div>
+
+          <!-- Beat 1: Hero -->
+          <section class="lp-blk lp-hero" id="lp-hero" aria-labelledby="lp-hero-title">
+            <div class="lp-eyebrow lp-story-eyebrow lp-hide">
+              <span class="lp-eyebrow-dot" aria-hidden="true"></span>
+              <span>FOR HACKATHON TEAMS</span>
+            </div>
+            <h1
+              id="lp-hero-title"
+              class="lp-h"
+              data-lines="Find Your Team.|Build What's Next."
+              aria-label="Find Your Team. Build What's Next."
             >
+              <span class="lp-ln" aria-hidden="true">Find Your Team.</span>
+              <span class="lp-ln" aria-hidden="true">Build What's Next.</span>
+            </h1>
+            <p class="lp-p lp-hero-p lp-hide">
+              Track every hackathon, see who at your college is looking for a team, and chat in
+              small rooms. All in one place.
+            </p>
+            <div class="lp-btns lp-hero-btns">
+              <a class="lp-btn lp-btn-pri lp-magnetic lp-hide" href="#" data-lp-cta>
+                <span class="lp-btn-label">GET STARTED</span>
+                <span class="lp-btn-orb" aria-hidden="true">+</span>
+              </a>
+              <a class="lp-btn lp-btn-sec lp-hide" href="#how-it-works">SEE HOW IT WORKS</a>
+            </div>
+          </section>
+
+          <!-- Beat 2: About Luna Space -->
+          <section class="lp-blk lp-secB" id="lp-secB" aria-labelledby="lp-secB-title">
+            <div class="lp-eyebrow lp-story-eyebrow">
+              <span class="lp-eyebrow-dot" aria-hidden="true"></span>
+              <span>ABOUT LUNA SPACE</span>
+            </div>
+            <h2
+              id="lp-secB-title"
+              class="lp-h"
+              data-lines="One Space.|Every Hackathon."
+              aria-label="One Space. Every Hackathon."
+            >
+              <span class="lp-ln" aria-hidden="true">One Space.</span>
+              <span class="lp-ln" aria-hidden="true">Every Hackathon.</span>
+            </h2>
+            <p class="lp-p">
+              Deadlines, open teammate slots, and focused team chat —<br class="lp-desk-br" />
+              built for students who want to ship, not hunt across ten group chats.
+            </p>
+          </section>
+
+          <!-- Hero-only minimal scroll cue -->
+          <div id="lp-scroll-hint" class="lp-scroll-hint" aria-hidden="true">
+            <span class="lp-scroll-line"></span>
+            <span>SCROLL TO EXPLORE</span>
           </div>
+
+          <noscript>
+            <div class="lp-noscript">
+              <strong>Luna Space</strong> — Find Your Team. Build What&rsquo;s Next. Track every
+              hackathon, see who at your college is looking for a team, and chat in small rooms. All
+              in one place.
+            </div>
+          </noscript>
         </div>
-        <div class="lp-video-scrim lp-video-scrim-bands"></div>
       </div>
 
-      <div class="lp-container">
-        <div class="lp-sec-rule lp-reveal-head" aria-hidden="true"></div>
-        <div class="lp-sec-head lp-reveal-head">
-          <div class="lp-eyebrow">
-            <span class="lp-eyebrow-dot" aria-hidden="true"></span>
-            <span>THE COMMUNITY</span>
-          </div>
-          <h2 id="lp-community-title" class="lp-heading lp-h2 lp-mask-h">
-            <span class="lp-line-mask"><span class="lp-line-inner">Find your people</span></span>
-            <span class="lp-line-mask"><span class="lp-line-inner">inside your college.</span></span>
-          </h2>
-          <p class="lp-lead">
-            Browse open team slots on your campus and jump straight into a focused room capped at 50 students per hackathon.
-          </p>
-        </div>
-
-        <div class="lp-hub-shell lp-reveal" id="lp-community-hub"></div>
-        <p class="lp-sample-note">Sample campus hub preview — illustrative teams &amp; rooms.</p>
-      </div>
-    </section>
-
-    <!-- ======================================================================
-         PART B · SECTION 4 — FINAL CTA (drifting golden Earth + pulsing CTA + centered copy)
+      <!-- ======================================================================
+         PART B · SECTION 1 — HOW IT WORKS (bg-hud video + scroll-drawn 01->02->03 path)
          ====================================================================== -->
-    <section id="cta" class="lp-cta-wrap" aria-labelledby="lp-cta-title">
-      <div class="lp-media-layer" aria-hidden="true">
-        <div class="lp-earth-drift">
+      <section id="how-it-works" class="lp-section lp-how" aria-labelledby="lp-how-title">
+        <div class="lp-media-layer" aria-hidden="true">
           <video
-            class="lp-bg-video lp-bg-video-earth"
+            class="lp-bg-video lp-bg-video-hud"
             width="1920"
             height="1080"
             muted
@@ -280,60 +153,234 @@
             playsinline
             webkit-playsinline
             preload="none"
-            data-poster="assets/posters/bg-earth.jpg"
-            data-lp-video="earth"
+            data-poster="assets/posters/bg-hud.jpg"
+            data-lp-video="hud"
             data-lp-mobile-poster
           >
-            <source data-src="assets/video/bg-earth.webm" type="video/webm">
-            <source data-src="assets/video/bg-earth.mp4" type="video/mp4">
+            <source data-src="assets/video/bg-hud.webm" type="video/webm" />
+            <source data-src="assets/video/bg-hud.mp4" type="video/mp4" />
           </video>
           <img
-            class="lp-bg-poster lp-bg-poster-fallback lp-bg-poster-earth"
-            src="assets/posters/bg-earth.jpg"
+            class="lp-bg-poster lp-bg-poster-fallback lp-bg-poster-hud"
+            src="assets/posters/bg-hud.jpg"
             alt=""
             width="1920"
             height="1080"
             loading="lazy"
             decoding="async"
-          >
+          />
+          <div class="lp-video-scrim lp-video-scrim-hud"></div>
         </div>
-        <div class="lp-video-scrim lp-video-scrim-earth"></div>
-      </div>
 
-      <div class="lp-cta-inner lp-reveal-head">
-        <div class="lp-sec-rule lp-sec-rule-center" aria-hidden="true"></div>
-        <div class="lp-eyebrow">
-          <span class="lp-eyebrow-dot" aria-hidden="true"></span>
-          <span>GET STARTED</span>
-        </div>
-        <h2 id="lp-cta-title" class="lp-heading lp-h2 lp-cta-h2 lp-mask-h">
-          <span class="lp-line-mask"><span class="lp-line-inner">Your Next Hackathon Team</span></span>
-          <span class="lp-line-mask"><span class="lp-line-inner">Is One Tap Away</span></span>
-        </h2>
-        <p class="lp-lead">
-          Open your campus space, pick a hackathon, and start building with people who actually show up.
-        </p>
-        <div class="lp-btns">
-          <div class="lp-cta-btn-wrap">
-            <span class="lp-cta-halo" aria-hidden="true"></span>
-            <a class="lp-btn lp-btn-pri lp-magnetic" href="#" data-lp-cta>
-              <span class="lp-btn-label">GET STARTED</span>
-              <span class="lp-btn-orb" aria-hidden="true">+</span>
-            </a>
+        <div class="lp-container">
+          <div class="lp-sec-rule lp-reveal-head" aria-hidden="true"></div>
+          <div class="lp-sec-head lp-reveal-head">
+            <div class="lp-eyebrow">
+              <span class="lp-eyebrow-dot" aria-hidden="true"></span>
+              <span>HOW IT WORKS</span>
+            </div>
+            <h2 id="lp-how-title" class="lp-heading lp-h2 lp-mask-h">
+              <span class="lp-line-mask"
+                ><span class="lp-line-inner">From solo builder to</span></span
+              >
+              <span class="lp-line-mask"
+                ><span class="lp-line-inner">ready squad in minutes.</span></span
+              >
+            </h2>
+            <p class="lp-lead">
+              No dead forms or endless group chats. Pick your campus, lock your roles, and keep
+              every deadline in sight.
+            </p>
+          </div>
+
+          <div class="lp-steps-stage" id="lp-steps-stage">
+            <svg class="lp-steps-svg" id="lp-steps-svg" aria-hidden="true">
+              <defs>
+                <radialGradient id="lp-step-dot-glow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#f7e6c4" stop-opacity="0.95" />
+                  <stop offset="45%" stop-color="#e7bd64" stop-opacity="0.45" />
+                  <stop offset="100%" stop-color="#e7bd64" stop-opacity="0" />
+                </radialGradient>
+              </defs>
+              <path class="lp-steps-track" id="lp-steps-track" d="" />
+              <path class="lp-steps-progress" id="lp-steps-progress" d="" />
+              <g class="lp-steps-nodes" id="lp-steps-nodes"></g>
+              <g class="lp-steps-traveler" id="lp-steps-traveler">
+                <circle class="lp-steps-halo" r="13" fill="url(#lp-step-dot-glow)" />
+                <circle class="lp-steps-dot" r="3.5" fill="#f7e6c4" />
+              </g>
+            </svg>
+            <div class="lp-steps-grid" id="lp-steps-grid"></div>
           </div>
         </div>
-      </div>
+      </section>
 
-      <footer class="lp-cta-footer">
-        <p class="lp-cta-copy">&copy; <span id="lp-year">2026</span> Luna Space</p>
-      </footer>
-    </section>
-  </main>
+      <!-- ======================================================================
+         PART B · SECTION 2 — FEATURES (canvas gold meteor shower + glass tilt cards)
+         ====================================================================== -->
+      <section id="features" class="lp-section lp-features" aria-labelledby="lp-features-title">
+        <div class="lp-media-layer" aria-hidden="true">
+          <canvas class="lp-meteors-canvas" id="lp-meteors"></canvas>
+        </div>
 
-  <!-- Classic scripts only (no ES modules, works via double-click file://) -->
-  <script src="js/data.js"></script>
-  <script src="js/fibres.js"></script>
-  <script src="js/story.js"></script>
-  <script src="js/main.js"></script>
-</body>
+        <div class="lp-container">
+          <div class="lp-sec-rule lp-reveal-head" aria-hidden="true"></div>
+          <div class="lp-sec-head lp-reveal-head">
+            <div class="lp-eyebrow">
+              <span class="lp-eyebrow-dot" aria-hidden="true"></span>
+              <span>FEATURES</span>
+            </div>
+            <h2 id="lp-features-title" class="lp-heading lp-h2 lp-mask-h">
+              <span class="lp-line-mask"
+                ><span class="lp-line-inner">Everything a hackathon</span></span
+              >
+              <span class="lp-line-mask"
+                ><span class="lp-line-inner">team actually needs.</span></span
+              >
+            </h2>
+            <p class="lp-lead">
+              Built around how student teams really work — from spotting a deadline to submitting
+              the final demo link.
+            </p>
+          </div>
+
+          <div class="lp-features-grid" id="lp-features-grid"></div>
+        </div>
+      </section>
+
+      <!-- ======================================================================
+         PART B · SECTION 3 — COMMUNITY (breathing/parallax bg-bands + live FLIP hub)
+         ====================================================================== -->
+      <section id="community" class="lp-section lp-community" aria-labelledby="lp-community-title">
+        <div class="lp-media-layer" aria-hidden="true">
+          <div class="lp-bands-parallax" id="lp-bands-parallax">
+            <div class="lp-bands-breathe">
+              <video
+                class="lp-bg-video lp-bg-video-bands"
+                width="1920"
+                height="1080"
+                muted
+                loop
+                playsinline
+                webkit-playsinline
+                preload="none"
+                data-poster="assets/posters/bg-bands.jpg"
+                data-lp-video="bands"
+                data-lp-mobile-poster
+              >
+                <source data-src="assets/video/bg-bands.webm" type="video/webm" />
+                <source data-src="assets/video/bg-bands.mp4" type="video/mp4" />
+              </video>
+              <img
+                class="lp-bg-poster lp-bg-poster-fallback lp-bg-poster-bands"
+                src="assets/posters/bg-bands.jpg"
+                alt=""
+                width="1920"
+                height="1080"
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
+          </div>
+          <div class="lp-video-scrim lp-video-scrim-bands"></div>
+        </div>
+
+        <div class="lp-container">
+          <div class="lp-sec-rule lp-reveal-head" aria-hidden="true"></div>
+          <div class="lp-sec-head lp-reveal-head">
+            <div class="lp-eyebrow">
+              <span class="lp-eyebrow-dot" aria-hidden="true"></span>
+              <span>THE COMMUNITY</span>
+            </div>
+            <h2 id="lp-community-title" class="lp-heading lp-h2 lp-mask-h">
+              <span class="lp-line-mask"><span class="lp-line-inner">Find your people</span></span>
+              <span class="lp-line-mask"
+                ><span class="lp-line-inner">inside your college.</span></span
+              >
+            </h2>
+            <p class="lp-lead">
+              Browse open team slots on your campus and jump straight into a focused room capped at
+              50 students per hackathon.
+            </p>
+          </div>
+
+          <div class="lp-hub-shell lp-reveal" id="lp-community-hub"></div>
+          <p class="lp-sample-note">Sample campus hub preview — illustrative teams &amp; rooms.</p>
+        </div>
+      </section>
+
+      <!-- ======================================================================
+         PART B · SECTION 4 — FINAL CTA (drifting golden Earth + pulsing CTA + centered copy)
+         ====================================================================== -->
+      <section id="cta" class="lp-cta-wrap" aria-labelledby="lp-cta-title">
+        <div class="lp-media-layer" aria-hidden="true">
+          <div class="lp-earth-drift">
+            <video
+              class="lp-bg-video lp-bg-video-earth"
+              width="1920"
+              height="1080"
+              muted
+              loop
+              playsinline
+              webkit-playsinline
+              preload="none"
+              data-poster="assets/posters/bg-earth.jpg"
+              data-lp-video="earth"
+              data-lp-mobile-poster
+            >
+              <source data-src="assets/video/bg-earth.webm" type="video/webm" />
+              <source data-src="assets/video/bg-earth.mp4" type="video/mp4" />
+            </video>
+            <img
+              class="lp-bg-poster lp-bg-poster-fallback lp-bg-poster-earth"
+              src="assets/posters/bg-earth.jpg"
+              alt=""
+              width="1920"
+              height="1080"
+              loading="lazy"
+              decoding="async"
+            />
+          </div>
+          <div class="lp-video-scrim lp-video-scrim-earth"></div>
+        </div>
+
+        <div class="lp-cta-inner lp-reveal-head">
+          <div class="lp-sec-rule lp-sec-rule-center" aria-hidden="true"></div>
+          <div class="lp-eyebrow">
+            <span class="lp-eyebrow-dot" aria-hidden="true"></span>
+            <span>GET STARTED</span>
+          </div>
+          <h2 id="lp-cta-title" class="lp-heading lp-h2 lp-cta-h2 lp-mask-h">
+            <span class="lp-line-mask"
+              ><span class="lp-line-inner">Your Next Hackathon Team</span></span
+            >
+            <span class="lp-line-mask"><span class="lp-line-inner">Is One Tap Away</span></span>
+          </h2>
+          <p class="lp-lead">
+            Open your campus space, pick a hackathon, and start building with people who actually
+            show up.
+          </p>
+          <div class="lp-btns">
+            <div class="lp-cta-btn-wrap">
+              <span class="lp-cta-halo" aria-hidden="true"></span>
+              <a class="lp-btn lp-btn-pri lp-magnetic" href="#" data-lp-cta>
+                <span class="lp-btn-label">GET STARTED</span>
+                <span class="lp-btn-orb" aria-hidden="true">+</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <footer class="lp-cta-footer">
+          <p class="lp-cta-copy">&copy; <span id="lp-year">2026</span> Luna Space</p>
+        </footer>
+      </section>
+    </main>
+
+    <!-- Classic scripts only (no ES modules, works via double-click file://) -->
+    <script src="js/data.js"></script>
+    <script src="js/fibres.js"></script>
+    <script src="js/story.js"></script>
+    <script src="js/main.js"></script>
+  </body>
 </html>

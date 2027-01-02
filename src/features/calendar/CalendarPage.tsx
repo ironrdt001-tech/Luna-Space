@@ -1,12 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query'
-import {
-  AlertTriangle,
-  CalendarSync,
-  ChevronLeft,
-  ChevronRight,
-  Lock,
-  Repeat,
-} from 'lucide-react'
+import { AlertTriangle, CalendarSync, ChevronLeft, ChevronRight, Lock, Repeat } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { EmptyState } from '@/components/patterns/EmptyState'
@@ -127,9 +120,7 @@ export function CalendarPage() {
   const toast = useToast()
   const { enabled: soundsEnabled } = useCompletionSounds(user?.id)
 
-  const [savedPrefs, setSavedPrefs] = useState<CalendarViewPrefs>(() =>
-    readCalendarPrefs(user?.id),
-  )
+  const [savedPrefs, setSavedPrefs] = useState<CalendarViewPrefs>(() => readCalendarPrefs(user?.id))
   const [weeksShown, setWeeksShown] = useState(1)
   const [staggerKey, setStaggerKey] = useState(0)
   const [completingTaskIds, setCompletingTaskIds] = useState<Record<string, boolean>>({})
@@ -504,7 +495,9 @@ export function CalendarPage() {
               aria-pressed={!hidden.has(l.id)}
               onClick={() => toggleLayer(l.id)}
               className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-caption transition-opacity cursor-pointer ${
-                hidden.has(l.id) ? 'border-hairline text-muted opacity-60' : 'border-border text-text'
+                hidden.has(l.id)
+                  ? 'border-hairline text-muted opacity-60'
+                  : 'border-border text-text'
               }`}
             >
               <span aria-hidden className={`size-2 rounded-full ${dot[l.id]}`} />

@@ -83,7 +83,7 @@ export function ProjectListPage() {
                 </div>
                 <div className="relative px-5 pb-5">
                   <div className="-mt-7 mb-2 flex items-end justify-between gap-2">
-                    <div className="relative z-10 inline-flex items-center justify-center rounded-full bg-[#15171D] border border-border p-1 shadow-md">
+                    <div className="relative z-10 inline-flex items-center justify-center rounded-full border border-border bg-surface p-1 shadow-md">
                       <ProgressRing
                         done={progress.data?.get(p.id)?.done ?? 0}
                         total={progress.data?.get(p.id)?.total ?? 0}

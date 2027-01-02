@@ -72,10 +72,9 @@ function OpportunityForm({
   const errors = form.formState.errors
   const values = useWatch({ control: form.control })
 
-  const initialMoreLinks = [
-    initial?.registration_url,
-    initial?.rules_url,
-  ].filter((v): v is string => Boolean(v))
+  const initialMoreLinks = [initial?.registration_url, initial?.rules_url].filter(
+    (v): v is string => Boolean(v),
+  )
   const [moreLinks, setMoreLinks] = useState<string[]>(initialMoreLinks)
 
   useEffect(() => {
@@ -193,7 +192,8 @@ function OpportunityForm({
             teamError={errors.teamMax?.message ?? errors.teamMin?.message}
             feeError={errors.feeAmount?.message}
             onChange={(patch) => {
-              if (patch.eventStart !== undefined) form.setValue('dates.event_start', patch.eventStart)
+              if (patch.eventStart !== undefined)
+                form.setValue('dates.event_start', patch.eventStart)
               if (patch.eventEnd !== undefined) form.setValue('dates.event_end', patch.eventEnd)
               if (patch.mode !== undefined) form.setValue('mode', patch.mode)
               if (patch.location !== undefined) form.setValue('location', patch.location)

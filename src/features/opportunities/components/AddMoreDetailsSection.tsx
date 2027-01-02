@@ -125,9 +125,7 @@ export function AddMoreDetailsSection({
             <SelectField
               label="Mode"
               value={state.mode}
-              onChange={(e) =>
-                onChange({ mode: e.target.value as MoreDetailsState['mode'] })
-              }
+              onChange={(e) => onChange({ mode: e.target.value as MoreDetailsState['mode'] })}
               options={[
                 { value: 'unknown', label: 'Not specified' },
                 ...Object.entries(MODE_LABELS).map(([value, label]) => ({ value, label })),
@@ -192,7 +190,9 @@ export function AddMoreDetailsSection({
                         type="button"
                         role="radio"
                         aria-checked={active}
-                        onClick={() => onChange({ fee: f, feeAmount: f === 'free' ? '' : state.feeAmount })}
+                        onClick={() =>
+                          onChange({ fee: f, feeAmount: f === 'free' ? '' : state.feeAmount })
+                        }
                         className={`min-h-[34px] rounded-[9px] text-caption capitalize transition-colors cursor-pointer ${
                           active
                             ? 'border border-border bg-surface font-semibold text-text shadow-1'

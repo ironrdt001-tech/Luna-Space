@@ -22,7 +22,7 @@ const CORE_REST_PATHS = new Set([
 ])
 
 let workspaceHeader: string | null = null
-let extraTablesReady = false
+let extraTablesReady = true
 
 /** Marks whether `supabase/extra_tables.sql` columns & workspace tables exist in Postgres. */
 export function setExtraTablesReady(ready: boolean) {

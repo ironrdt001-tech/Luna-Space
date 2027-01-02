@@ -11,12 +11,7 @@ import { useMenuMotion } from '@/components/ui/staggered-variants'
 import { TaskCheckbox } from '@/components/ui/TaskCheckbox'
 import { useToast } from '@/components/ui/Toast'
 import { useViewerTimeZone } from '@/features/profile'
-import {
-  useCreateTask,
-  useProjects,
-  useUpdateTask,
-  useWorkspaceTasks,
-} from '@/features/projects'
+import { useCreateTask, useProjects, useUpdateTask, useWorkspaceTasks } from '@/features/projects'
 import { useCurrentWorkspace, useMembers } from '@/features/workspace'
 import { celebrate, useCompletionSounds } from '@/lib/celebrate'
 import { formatDateOnly, todayIn } from '@/lib/dates'
@@ -85,13 +80,7 @@ function formatDueLabel(dueDate: string | null, today: string): { text: string; 
  * Home "My tasks" card with inline neutral project pill dropdown ("Personal ▾" / "All ▾"),
  * per-user/workspace persistence, shared TaskCheckbox + celebrate(), and inline Add a task.
  */
-export function MyTasksHomeCard({
-  mine,
-  userId,
-}: {
-  mine: boolean
-  userId: string | undefined
-}) {
+export function MyTasksHomeCard({ mine, userId }: { mine: boolean; userId: string | undefined }) {
   const projects = useProjects()
   const allTasks = useWorkspaceTasks()
   const ws = useCurrentWorkspace()
@@ -616,14 +605,10 @@ export function MyTasksHomeCard({
                   }
                 }}
                 placeholder={
-                  selectedProject
-                    ? `Add a task to ${selectedProject.name}...`
-                    : 'Add a task...'
+                  selectedProject ? `Add a task to ${selectedProject.name}...` : 'Add a task...'
                 }
                 aria-label={
-                  selectedProject
-                    ? `Add a task to ${selectedProject.name}`
-                    : 'Add a task'
+                  selectedProject ? `Add a task to ${selectedProject.name}` : 'Add a task'
                 }
                 maxLength={140}
                 className="h-10 w-full rounded-xl border border-border bg-surface-raised/60 px-3 text-body-sm text-text placeholder:text-muted outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20"

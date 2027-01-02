@@ -153,9 +153,10 @@ export function SelectField({
   const strValue = String(value ?? options[0]?.value ?? '')
   return (
     <FieldShell label={label} error={error} hint={hint}>
-      {() => (
+      {({ id }) => (
         <div className={`relative ${className}`}>
           <CustomSelect
+            id={id}
             ariaLabel={label}
             value={strValue}
             disabled={disabled}

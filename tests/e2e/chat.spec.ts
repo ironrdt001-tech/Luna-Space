@@ -20,12 +20,14 @@ test.describe('chat (Phase 6)', () => {
 
     // A writes; B (on Home) sees the unread badge, then the message.
     await a.goto('/chat')
+    await a.getByRole('button', { name: /Ben/ }).first().click()
     await expect(a.getByRole('heading', { name: 'Ben' })).toBeVisible()
     await a.getByLabel('Message', { exact: true }).fill('Hi **Ben**, ready for the hackathon?')
     await a.keyboard.press('Enter')
     await expect(a.getByTestId('chat-messages')).toContainText('ready for the hackathon?')
     await expect(b.getByTestId('chat-unread')).toHaveText('1', { timeout: 15_000 })
     await b.getByRole('link', { name: /^Chat/ }).click()
+    await b.getByRole('button', { name: /Ana/ }).first().click()
     const first = b.getByTestId('chat-message').filter({ hasText: 'ready for the hackathon?' })
     await expect(first).toBeVisible()
     await expect(first.locator('strong')).toHaveText('Ben')

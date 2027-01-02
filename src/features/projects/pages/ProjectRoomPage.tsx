@@ -118,7 +118,7 @@ export function ProjectRoomPage({ base = '/projects' }: { base?: string }) {
           <div className="panel relative overflow-hidden p-0">
             <ProjectCover name={p.name} className="h-28 sm:h-32" />
             <div className="flex flex-wrap items-end gap-4 px-5 pb-4">
-              <span className="-mt-9 rounded-full bg-[var(--color-surface)] p-1.5">
+              <span className="-mt-9 rounded-full border border-border bg-surface p-1.5 shadow-md">
                 <ProgressRing done={progressDone} total={progressTotal} size={64} />
               </span>
               <div className="min-w-0 flex-1 pt-3">
