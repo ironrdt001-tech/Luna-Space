@@ -174,6 +174,8 @@ test.describe('MCP Phase 1 OAuth 2.1 security & isolation', () => {
             owner_id: ua.id,
             visibility: 'shared',
             title: 'WS1 Shared MCP Task',
+            status: 'todo',
+            completed_at: null,
             due_date: '2027-02-15',
           },
           {
@@ -181,6 +183,8 @@ test.describe('MCP Phase 1 OAuth 2.1 security & isolation', () => {
             owner_id: ua.id,
             visibility: 'private',
             title: 'WS1 Ana Secret Task',
+            status: 'todo',
+            completed_at: null,
             due_date: '2027-02-16',
           },
           {
@@ -217,6 +221,8 @@ test.describe('MCP Phase 1 OAuth 2.1 security & isolation', () => {
             all_day: true,
             start_date: '2027-02-27',
             end_date: '2027-03-03',
+            rrule: null,
+            exdates: [],
           },
           {
             workspace_id: ws1,
@@ -225,7 +231,9 @@ test.describe('MCP Phase 1 OAuth 2.1 security & isolation', () => {
             title: 'WS1 Month-End Sync',
             all_day: true,
             start_date: '2027-01-31',
+            end_date: null,
             rrule: 'FREQ=MONTHLY',
+            exdates: [],
           },
           {
             workspace_id: ws1,
@@ -234,6 +242,7 @@ test.describe('MCP Phase 1 OAuth 2.1 security & isolation', () => {
             title: 'WS1 Weekly Exdate',
             all_day: true,
             start_date: '2027-03-01',
+            end_date: null,
             rrule: 'FREQ=WEEKLY;INTERVAL=1',
             exdates: ['2027-03-08'],
           },
@@ -244,6 +253,9 @@ test.describe('MCP Phase 1 OAuth 2.1 security & isolation', () => {
             title: 'WS1 Ana Private Event',
             all_day: true,
             start_date: '2027-03-12',
+            end_date: null,
+            rrule: null,
+            exdates: [],
           },
         ]),
       })
