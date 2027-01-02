@@ -31,7 +31,7 @@ export function AccountMenuDropdown({
   const email = user?.email || ''
 
   useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
+    const handleClickOutside = (e: PointerEvent) => {
       if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
         setOpen(false)
       }
@@ -40,11 +40,11 @@ export function AccountMenuDropdown({
       if (e.key === 'Escape') setOpen(false)
     }
     if (open) {
-      document.addEventListener('mousedown', handleClickOutside)
+      document.addEventListener('pointerdown', handleClickOutside)
       document.addEventListener('keydown', handleKeyDown)
     }
     return () => {
-      document.removeEventListener('mousedown', handleClickOutside)
+      document.removeEventListener('pointerdown', handleClickOutside)
       document.removeEventListener('keydown', handleKeyDown)
     }
   }, [open])
@@ -247,7 +247,7 @@ export function AccountMenuDropdown({
                 await signOut()
                 void navigate('/auth/sign-in')
               }}
-              className="rounded-lg px-2.5 py-1.5 text-[14px] font-medium text-danger transition-colors hover:bg-danger-subtle"
+              className="inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-lg px-3 py-2 text-[14px] font-medium text-danger transition-colors hover:bg-danger-subtle"
             >
               Log out
             </button>
