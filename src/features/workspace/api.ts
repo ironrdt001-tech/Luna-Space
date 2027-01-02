@@ -177,7 +177,7 @@ async function fetchWorkspacesFromTeams(): Promise<Membership[]> {
   for (const row of myRows) {
     const tid = String(row.team_id)
     const [{ data: team }, { count }] = await Promise.all([
-      rawFrom('teams').select('id, name').eq('id', tid).maybeSingle(),
+      rawFrom('teams').select('id, name').eq('id', tid).is('deleted_at', null).maybeSingle(),
       rawFrom('team_members').select('user_id', { count: 'exact', head: true }).eq('team_id', tid),
     ])
     if (!team) continue
@@ -274,7 +274,10 @@ export async function updateWorkspace(patch: {
   if (!LOCAL_MODE && !isExtraTablesReady()) {
     const teamId = readStoredTeamId()
     if (!teamId || !patch.name) return
-    const { error } = await rawFrom('teams').update({ name: patch.name }).eq('id', teamId)
+    const { error } = await rawFrom('teams')
+      .update({ name: patch.name })
+      .eq('id', teamId)
+      .is('deleted_at', null)
     if (error) throw toAppError(error)
     return
   }
