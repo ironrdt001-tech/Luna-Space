@@ -192,6 +192,7 @@ test.describe('MCP Phase 1 OAuth 2.1 security & isolation', () => {
           workspace_id: ws1,
           owner_id: ua.id,
           visibility: 'private',
+          type: 'hackathon',
           title: 'Ana Secret Hack',
         }),
       })

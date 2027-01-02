@@ -14,10 +14,10 @@ insert into public.workspaces (id, name, created_by) values
   ('20000000-0000-4000-8000-000000000001', 'MCP WS One', '10000000-0000-4000-8000-000000000001'),
   ('20000000-0000-4000-8000-000000000002', 'MCP WS Two', '10000000-0000-4000-8000-000000000003');
 
-insert into public.workspace_members (workspace_id, user_id, role) values
-  ('20000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000001', 'owner'),
-  ('20000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000002', 'member'),
-  ('20000000-0000-4000-8000-000000000002', '10000000-0000-4000-8000-000000000003', 'owner');
+insert into public.workspace_members (workspace_id, user_id, seat, role) values
+  ('20000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000001', 1, 'owner'),
+  ('20000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000002', 2, 'member'),
+  ('20000000-0000-4000-8000-000000000002', '10000000-0000-4000-8000-000000000003', 1, 'owner');
 
 update public.profiles set active_workspace_id = '20000000-0000-4000-8000-000000000001'
  where id in ('10000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000002');
@@ -37,9 +37,9 @@ insert into public.tasks (id, workspace_id, owner_id, visibility, project_id, ti
   ('40000000-0000-4000-8000-000000000003', '20000000-0000-4000-8000-000000000002', '10000000-0000-4000-8000-000000000003', 'shared',  '30000000-0000-4000-8000-000000000003', 'Cara Task', '2027-02-17');
 
 -- Opportunities + dates (shared + Ana private in ws1)
-insert into public.opportunities (id, workspace_id, owner_id, visibility, title) values
-  ('50000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000001', 'shared',  'Shared Hack'),
-  ('50000000-0000-4000-8000-000000000002', '20000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000001', 'private', 'Ana Private Hack');
+insert into public.opportunities (id, workspace_id, owner_id, visibility, type, title) values
+  ('50000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000001', 'shared',  'hackathon', 'Shared Hack'),
+  ('50000000-0000-4000-8000-000000000002', '20000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000001', 'private', 'hackathon', 'Ana Private Hack');
 
 insert into public.opportunity_dates (id, opportunity_id, workspace_id, kind, all_day, on_date) values
   ('51000000-0000-4000-8000-000000000001', '50000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000001', 'submission_deadline', true, '2027-02-20'),
@@ -55,8 +55,8 @@ insert into public.messages (id, workspace_id, sender_id, body) values
   ('70000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000001', 'secret chat');
 insert into public.notes (id, workspace_id, owner_id, visibility, title, body_md) values
   ('71000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000001', 'shared', 'Shared Note', 'hello');
-insert into public.hackathons (id, title, organizer, url, end_date, mode) values
-  ('mcp-test-hack', 'MCP Test Hack', 'Org', 'https://example.com/h', '2027-03-01', 'online');
+insert into public.hackathons (id, source, title, organizer, url, end_date, mode) values
+  ('mcp-test-hack', 'devpost', 'MCP Test Hack', 'Org', 'https://example.com/h', '2027-03-01', 'online');
 
 -- Helper test role: authenticated
 set local role authenticated;
