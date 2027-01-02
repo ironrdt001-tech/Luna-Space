@@ -1045,14 +1045,14 @@ isOneToOne: false
                   ]
                 },"tasks": {
                   Row: {
-                    "assignee_id": string | null,"client_id": string | null,"completed_at": string | null,"created_at": string,"deleted_at": string | null,"deleted_by": string | null,"description": string | null,"due_at": string | null,"due_date": string | null,"due_timezone": string | null,"guest_visible": boolean,"id": string,"owner_id": string | null,"parent_task_id": string | null,"position": number,"priority": Database["public"]['Enums']["task_priority"],"project_id": string | null,"search": unknown,"status": Database["public"]['Enums']["task_status"],"tags": (string)[],"title": string,"updated_at": string,"visibility": Database["public"]['Enums']["visibility"],"workspace_id": string
+                    "assignee_id": string | null,"client_id": string | null,"client_request_id": string | null,"completed_at": string | null,"created_at": string,"deleted_at": string | null,"deleted_by": string | null,"description": string | null,"due_at": string | null,"due_date": string | null,"due_timezone": string | null,"guest_visible": boolean,"id": string,"owner_id": string | null,"parent_task_id": string | null,"position": number,"priority": Database["public"]['Enums']["task_priority"],"project_id": string | null,"search": unknown,"status": Database["public"]['Enums']["task_status"],"tags": (string)[],"title": string,"updated_at": string,"visibility": Database["public"]['Enums']["visibility"],"workspace_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "assignee_id"?: string | null,"client_id"?: string | null,"completed_at"?: string | null,"created_at"?: string,"deleted_at"?: string | null,"deleted_by"?: string | null,"description"?: string | null,"due_at"?: string | null,"due_date"?: string | null,"due_timezone"?: string | null,"guest_visible"?: boolean,"id"?: string,"owner_id"?: string | null,"parent_task_id"?: string | null,"position"?: number,"priority"?: Database["public"]['Enums']["task_priority"],"project_id"?: string | null,"search"?: never,"status"?: Database["public"]['Enums']["task_status"],"tags"?: (string)[],"title": string,"updated_at"?: string,"visibility"?: Database["public"]['Enums']["visibility"],"workspace_id": string
+                    "assignee_id"?: string | null,"client_id"?: string | null,"client_request_id"?: string | null,"completed_at"?: string | null,"created_at"?: string,"deleted_at"?: string | null,"deleted_by"?: string | null,"description"?: string | null,"due_at"?: string | null,"due_date"?: string | null,"due_timezone"?: string | null,"guest_visible"?: boolean,"id"?: string,"owner_id"?: string | null,"parent_task_id"?: string | null,"position"?: number,"priority"?: Database["public"]['Enums']["task_priority"],"project_id"?: string | null,"search"?: never,"status"?: Database["public"]['Enums']["task_status"],"tags"?: (string)[],"title": string,"updated_at"?: string,"visibility"?: Database["public"]['Enums']["visibility"],"workspace_id": string
                   }
                   Update: {
-                    "assignee_id"?: string | null,"client_id"?: string | null,"completed_at"?: string | null,"created_at"?: string,"deleted_at"?: string | null,"deleted_by"?: string | null,"description"?: string | null,"due_at"?: string | null,"due_date"?: string | null,"due_timezone"?: string | null,"guest_visible"?: boolean,"id"?: string,"owner_id"?: string | null,"parent_task_id"?: string | null,"position"?: number,"priority"?: Database["public"]['Enums']["task_priority"],"project_id"?: string | null,"search"?: never,"status"?: Database["public"]['Enums']["task_status"],"tags"?: (string)[],"title"?: string,"updated_at"?: string,"visibility"?: Database["public"]['Enums']["visibility"],"workspace_id"?: string
+                    "assignee_id"?: string | null,"client_id"?: string | null,"client_request_id"?: string | null,"completed_at"?: string | null,"created_at"?: string,"deleted_at"?: string | null,"deleted_by"?: string | null,"description"?: string | null,"due_at"?: string | null,"due_date"?: string | null,"due_timezone"?: string | null,"guest_visible"?: boolean,"id"?: string,"owner_id"?: string | null,"parent_task_id"?: string | null,"position"?: number,"priority"?: Database["public"]['Enums']["task_priority"],"project_id"?: string | null,"search"?: never,"status"?: Database["public"]['Enums']["task_status"],"tags"?: (string)[],"title"?: string,"updated_at"?: string,"visibility"?: Database["public"]['Enums']["visibility"],"workspace_id"?: string
                   }
                   Relationships: [
                     {
@@ -1372,6 +1372,12 @@ isOneToOne: false
                            },
 "mark_chat_read":
 { Args: { "p_message": string }; Returns: undefined
+                           },
+"mcp_add_todo":
+{ Args: { "p_assignee_id"?: string | null,"p_client_request_id": string,"p_description"?: string | null,"p_due_date"?: string | null,"p_priority"?: Database["public"]['Enums']["task_priority"],"p_project_id"?: string | null,"p_status"?: Database["public"]['Enums']["task_status"],"p_tags"?: (string)[],"p_title": string,"p_visibility"?: Database["public"]['Enums']["visibility"],"p_workspace_id": string }; Returns: Json
+                           },
+"mcp_update_todo":
+{ Args: { "p_patch": Json,"p_task_id": string,"p_workspace_id": string }; Returns: Json
                            },
 "my_workspaces":
 { Args: Record<PropertyKey, never>; Returns: {

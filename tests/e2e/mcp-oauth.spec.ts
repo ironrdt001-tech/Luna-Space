@@ -64,7 +64,9 @@ async function completeOAuthFlow(
   await expect(page.getByText('list_workspaces')).toBeVisible()
   await expect(page.getByText('get_deadlines')).toBeVisible()
   await expect(page.getByText('list_tasks')).toBeVisible()
-  await page.getByRole('button', { name: 'Allow read-only access' }).click()
+  await expect(page.getByText('add_todo')).toBeVisible()
+  await expect(page.getByText('update_todo')).toBeVisible()
+  await page.getByRole('button', { name: 'Allow read & to-do access' }).click()
 
   await expect.poll(() => capturedCode, { timeout: 15_000 }).not.toBe('')
   expect(capturedState).toBe(state)
@@ -114,7 +116,7 @@ async function callMcpTool(
   return { status: res.status, body: json }
 }
 
-test.describe('MCP Phase 1 OAuth 2.1 security & isolation', () => {
+test.describe('MCP Phase 2 OAuth 2.1 security, isolation & to-do writes', () => {
   test.skip(!localBackend(), 'needs the local Supabase stack')
 
   test('OAuth consent, direct Supabase 403 restrictions, isolation, privacy, and YYYY-MM-DD', async ({
@@ -342,6 +344,165 @@ test.describe('MCP Phase 1 OAuth 2.1 security & isolation', () => {
 
       const caraTasks = await callMcpTool(tokenC, 'list_tasks', { workspace_id: ws1 })
       expect((caraTasks.body.result as { isError?: boolean }).isError).toBe(true)
+
+      // PHASE 2: Direct PATCH / DELETE on public.tasks MUST stay blocked even with OAuth token.
+      const [sharedTaskRow] = await serviceRest<{ id: string }[]>(
+        `tasks?workspace_id=eq.${ws1}&title=eq.${encodeURIComponent('WS1 Shared MCP Task')}&select=id`,
+      )
+      const [privTaskRow] = await serviceRest<{ id: string }[]>(
+        `tasks?workspace_id=eq.${ws1}&title=eq.${encodeURIComponent('WS1 Ana Secret Task')}&select=id`,
+      )
+      const directPatchRes = await fetch(
+        `${backend.url}/rest/v1/tasks?id=eq.${sharedTaskRow!.id}`,
+        {
+          method: 'PATCH',
+          headers: {
+            apikey: anonKey,
+            Authorization: `Bearer ${tokenA}`,
+            'x-workspace-id': ws1,
+            Prefer: 'return=representation',
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ title: 'Direct patch blocked' }),
+        },
+      )
+      expect(await directPatchRes.json()).toEqual([])
+
+      const directDelRes = await fetch(`${backend.url}/rest/v1/tasks?id=eq.${sharedTaskRow!.id}`, {
+        method: 'DELETE',
+        headers: {
+          apikey: anonKey,
+          Authorization: `Bearer ${tokenA}`,
+          'x-workspace-id': ws1,
+          Prefer: 'return=representation',
+        },
+      })
+      expect(await directDelRes.json()).toEqual([])
+
+      // Direct RPC attack tests: delete attempt, missing header, forged foreign workspace.
+      const delRpcRes = await fetch(`${backend.url}/rest/v1/rpc/mcp_update_todo`, {
+        method: 'POST',
+        headers: {
+          apikey: anonKey,
+          Authorization: `Bearer ${tokenA}`,
+          'x-workspace-id': ws1,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          p_workspace_id: ws1,
+          p_task_id: sharedTaskRow!.id,
+          p_patch: { deleted_at: '2027-02-01T00:00:00Z' },
+        }),
+      })
+      expect(delRpcRes.status, 'mcp_update_todo deleted_at must return 403').toBe(403)
+
+      const noHdrAddRes = await fetch(`${backend.url}/rest/v1/rpc/mcp_add_todo`, {
+        method: 'POST',
+        headers: {
+          apikey: anonKey,
+          Authorization: `Bearer ${tokenA}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          p_workspace_id: ws1,
+          p_title: 'Missing header blocked',
+          p_client_request_id: 'e2e-no-hdr',
+        }),
+      })
+      expect(noHdrAddRes.status, 'mcp_add_todo without x-workspace-id must return 403').toBe(403)
+
+      const forgedWsAddRes = await fetch(`${backend.url}/rest/v1/rpc/mcp_add_todo`, {
+        method: 'POST',
+        headers: {
+          apikey: anonKey,
+          Authorization: `Bearer ${tokenA}`,
+          'x-workspace-id': ws2,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          p_workspace_id: ws2,
+          p_title: 'Forged ws2 blocked',
+          p_client_request_id: 'e2e-forged-ws2',
+        }),
+      })
+      expect(forgedWsAddRes.status, 'mcp_add_todo for foreign ws2 must return 403').toBe(403)
+
+      // MCP add_todo + idempotent retry (zero duplicate rows in Postgres).
+      const add1 = await callMcpTool(tokenA, 'add_todo', {
+        workspace_id: ws1,
+        title: 'MCP Phase 2 Created',
+        due_date: '2027-02-22',
+        client_request_id: 'e2e-idem-1',
+      })
+      expect(add1.status).toBe(200)
+      const add1Data = JSON.parse(
+        (add1.body.result as { content: Array<{ text: string }> }).content[0]!.text,
+      ) as { created: boolean; deduplicated: boolean; task: { id: string; due_date: string } }
+      expect(add1Data.created).toBe(true)
+      expect(add1Data.deduplicated).toBe(false)
+      expect(add1Data.task.due_date).toBe('2027-02-22')
+
+      const add2 = await callMcpTool(tokenA, 'add_todo', {
+        workspace_id: ws1,
+        title: 'MCP Phase 2 Created',
+        due_date: '2027-02-22',
+        client_request_id: 'e2e-idem-1',
+      })
+      const add2Data = JSON.parse(
+        (add2.body.result as { content: Array<{ text: string }> }).content[0]!.text,
+      ) as { created: boolean; deduplicated: boolean; task: { id: string } }
+      expect(add2Data.created).toBe(false)
+      expect(add2Data.deduplicated).toBe(true)
+      expect(add2Data.task.id).toBe(add1Data.task.id)
+
+      const idemRows = await serviceRest<Array<{ id: string }>>(
+        `tasks?workspace_id=eq.${ws1}&client_request_id=eq.e2e-idem-1&select=id`,
+      )
+      expect(idemRows.length).toBe(1)
+
+      // MCP update_todo: status=done populates completed_at; clear due_date to null.
+      const upd1 = await callMcpTool(tokenA, 'update_todo', {
+        workspace_id: ws1,
+        task_id: add1Data.task.id,
+        title: 'MCP Phase 2 Done',
+        status: 'done',
+        due_date: null,
+      })
+      const upd1Data = JSON.parse(
+        (upd1.body.result as { content: Array<{ text: string }> }).content[0]!.text,
+      ) as {
+        task: {
+          title: string
+          status: string
+          due_date: string | null
+          completed_at: string | null
+        }
+      }
+      expect(upd1Data.task.title).toBe('MCP Phase 2 Done')
+      expect(upd1Data.task.status).toBe('done')
+      expect(upd1Data.task.due_date).toBe(null)
+      expect(upd1Data.task.completed_at).toBeTruthy()
+
+      // Isolation: Ben cannot update Ana's private task; Cara cannot add/update in ws1.
+      const benUpdPriv = await callMcpTool(tokenB, 'update_todo', {
+        workspace_id: ws1,
+        task_id: privTaskRow!.id,
+        title: 'Ben hijack attempt',
+      })
+      expect((benUpdPriv.body.result as { isError?: boolean }).isError).toBe(true)
+
+      const caraAddWs1 = await callMcpTool(tokenC, 'add_todo', {
+        workspace_id: ws1,
+        title: 'Cara cross-ws add',
+      })
+      expect((caraAddWs1.body.result as { isError?: boolean }).isError).toBe(true)
+
+      const caraUpdWs1 = await callMcpTool(tokenC, 'update_todo', {
+        workspace_id: ws1,
+        task_id: sharedTaskRow!.id,
+        title: 'Cara cross-ws update',
+      })
+      expect((caraUpdWs1.body.result as { isError?: boolean }).isError).toBe(true)
     } finally {
       await ctxA.close()
       await ctxB.close()

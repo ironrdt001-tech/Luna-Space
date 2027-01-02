@@ -218,21 +218,38 @@ describe('MCP Phase 1 — read-only JSON-RPC tool suite', () => {
     return JSON.parse(line ? line.slice(6) : text) as Record<string, unknown>
   }
 
-  it('exposes ONLY the 3 read-only Phase 1 tools', async () => {
+  it('exposes ONLY the 5 Phase 2 tools with honest annotations', async () => {
     const out = await callMcp(
       { jsonrpc: '2.0', id: 1, method: 'tools/list', params: {} },
       mockFetch({}),
     )
     const tools = (
-      out.result as { tools: Array<{ name: string; annotations?: { readOnlyHint?: boolean } }> }
+      out.result as {
+        tools: Array<{
+          name: string
+          annotations?: {
+            readOnlyHint?: boolean
+            destructiveHint?: boolean
+            idempotentHint?: boolean
+          }
+        }>
+      }
     ).tools
     expect(tools.map((t) => t.name).sort()).toEqual([
+      'add_todo',
       'get_deadlines',
       'list_tasks',
       'list_workspaces',
+      'update_todo',
     ])
     for (const tool of tools) {
-      expect(tool.annotations?.readOnlyHint).toBe(true)
+      expect(tool.annotations?.destructiveHint).toBe(false)
+      expect(tool.annotations?.idempotentHint).toBe(true)
+      if (tool.name === 'add_todo' || tool.name === 'update_todo') {
+        expect(tool.annotations?.readOnlyHint).toBe(false)
+      } else {
+        expect(tool.annotations?.readOnlyHint).toBe(true)
+      }
     }
   })
 
@@ -291,5 +308,250 @@ describe('MCP Phase 1 — read-only JSON-RPC tool suite', () => {
       mockFetch({ rateLimited: true }),
     )
     expect((out.result as { isError?: boolean }).isError).toBe(true)
+  })
+})
+
+describe('MCP Phase 2 — add_todo and update_todo', () => {
+  function makePhase2Fetch() {
+    const seen = new Map<string, Record<string, unknown>>()
+    const rpcCalls: Array<{ url: string; body: Record<string, unknown> }> = []
+    let rateLimited = false
+    const fn: typeof fetch = async (input, init) => {
+      const url =
+        typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url
+      const json = (body: unknown, status = 200) =>
+        new Response(JSON.stringify(body), {
+          status,
+          headers: { 'Content-Type': 'application/json' },
+        })
+
+      if (url.includes('/rpc/my_workspaces')) {
+        return json([
+          {
+            id: WS_ID,
+            name: 'Crew Alpha',
+            emoji: null,
+            role: 'owner',
+            member_count: 2,
+            joined_at: '2027-01-01T00:00:00Z',
+          },
+        ])
+      }
+      if (url.includes('/rpc/mcp_add_todo')) {
+        const body = JSON.parse(String(init?.body ?? '{}')) as Record<string, unknown>
+        rpcCalls.push({ url, body })
+        if (rateLimited) {
+          return json({ message: 'Rate limit reached', hint: 'RATE_LIMITED', code: 'P0001' }, 400)
+        }
+        const key = String(body.p_client_request_id)
+        const existing = seen.get(key)
+        if (existing) return json({ created: false, task: existing })
+        const task = {
+          id: '40000000-0000-4000-8000-000000000099',
+          title: body.p_title,
+          description: body.p_description,
+          status: body.p_status,
+          priority: body.p_priority,
+          visibility: body.p_visibility,
+          project_id: body.p_project_id,
+          project_name: null,
+          assignee_id: body.p_assignee_id,
+          owner_id: USER_A,
+          due_date: body.p_due_date,
+          due_at: null,
+          due_timezone: null,
+          tags: body.p_tags ?? [],
+          completed_at: null,
+          updated_at: '2027-02-01T00:00:00Z',
+          client_request_id: key,
+        }
+        seen.set(key, task)
+        return json({ created: true, task })
+      }
+      if (url.includes('/rpc/mcp_update_todo')) {
+        const body = JSON.parse(String(init?.body ?? '{}')) as Record<string, unknown>
+        rpcCalls.push({ url, body })
+        if (rateLimited) {
+          return json({ message: 'Rate limit reached', hint: 'RATE_LIMITED', code: 'P0001' }, 400)
+        }
+        const patch = body.p_patch as Record<string, unknown>
+        return json({
+          task: {
+            id: body.p_task_id,
+            title: patch.title ?? 'Existing',
+            description: patch.description ?? null,
+            status: patch.status ?? 'todo',
+            priority: patch.priority ?? 'medium',
+            visibility: 'shared',
+            project_id: null,
+            project_name: null,
+            assignee_id: patch.assignee_id ?? null,
+            owner_id: USER_A,
+            due_date: patch.due_date ?? null,
+            due_at: null,
+            due_timezone: null,
+            tags: patch.tags ?? [],
+            completed_at: patch.status === 'done' ? '2027-02-01T00:00:00Z' : null,
+            updated_at: '2027-02-01T00:00:00Z',
+            client_request_id: null,
+          },
+        })
+      }
+      return json([])
+    }
+    return { fn, rpcCalls, setRateLimited: (v: boolean) => (rateLimited = v) }
+  }
+
+  async function callTool(name: string, args: Record<string, unknown>, fetchImpl: typeof fetch) {
+    const handler = createMcpHandler(() =>
+      createLunaMcpServer({
+        supabaseUrl: SUPA_URL,
+        supabaseAnonKey: 'anon-test-key',
+        auth: {
+          token: 'fake-oauth-jwt',
+          userId: USER_A,
+          clientId: 'mcp-client-1',
+          email: 'ana@test.local',
+          aud: 'authenticated',
+        },
+        fetchImpl,
+        now: () => new Date('2027-02-01T00:00:00Z'),
+      }),
+    )
+    const res = await handler.fetch(
+      new Request('https://luna.example/api/mcp', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json, text/event-stream',
+        },
+        body: JSON.stringify({
+          jsonrpc: '2.0',
+          id: 1,
+          method: 'tools/call',
+          params: { name, arguments: args },
+        }),
+      }),
+    )
+    const text = await res.text()
+    const line = text.split('\n').find((l) => l.startsWith('data: '))
+    return JSON.parse(line ? line.slice(6) : text) as {
+      result?: { isError?: boolean; content?: Array<{ text: string }> }
+      error?: { code?: number; message?: string }
+    }
+  }
+
+  it('deduplicates add_todo with explicit client_request_id and auto-hash fallback', async () => {
+    const mock = makePhase2Fetch()
+
+    const first = await callTool(
+      'add_todo',
+      {
+        workspace_id: WS_ID,
+        title: 'Write\u200B tests',
+        due_date: '2027-02-15',
+        client_request_id: 'req-abc',
+      },
+      mock.fn,
+    )
+    const firstJson = JSON.parse(first.result!.content![0]!.text) as {
+      created: boolean
+      deduplicated: boolean
+      task: { title: string; due_date: string }
+    }
+    expect(firstJson.created).toBe(true)
+    expect(firstJson.deduplicated).toBe(false)
+    expect(firstJson.task.title).toBe('Write tests')
+    expect(firstJson.task.due_date).toBe('2027-02-15')
+
+    const retry = await callTool(
+      'add_todo',
+      {
+        workspace_id: WS_ID,
+        title: 'Write tests',
+        due_date: '2027-02-15',
+        client_request_id: 'req-abc',
+      },
+      mock.fn,
+    )
+    const retryJson = JSON.parse(retry.result!.content![0]!.text) as {
+      created: boolean
+      deduplicated: boolean
+    }
+    expect(retryJson.created).toBe(false)
+    expect(retryJson.deduplicated).toBe(true)
+
+    // Without explicit client_request_id, deterministic auto: bucket hash deduplicates retries
+    const a1 = await callTool('add_todo', { workspace_id: WS_ID, title: 'Auto dedupe' }, mock.fn)
+    const a2 = await callTool('add_todo', { workspace_id: WS_ID, title: 'Auto dedupe' }, mock.fn)
+    expect(JSON.parse(a1.result!.content![0]!.text).created).toBe(true)
+    expect(JSON.parse(a2.result!.content![0]!.text).deduplicated).toBe(true)
+    expect(String(mock.rpcCalls[2]!.body.p_client_request_id)).toMatch(/^auto:[0-9a-f]{32}$/)
+  })
+
+  it('rejects invalid dates, private project tasks, empty patches, and extra delete fields', async () => {
+    const mock = makePhase2Fetch()
+
+    const badDate = await callTool(
+      'add_todo',
+      { workspace_id: WS_ID, title: 'Bad date', due_date: '2027-02-29' },
+      mock.fn,
+    )
+    expect(badDate.result?.isError).toBe(true)
+
+    const badProj = await callTool(
+      'add_todo',
+      {
+        workspace_id: WS_ID,
+        title: 'Priv proj',
+        project_id: '30000000-0000-4000-8000-000000000001',
+        visibility: 'private',
+      },
+      mock.fn,
+    )
+    expect(badProj.result?.isError).toBe(true)
+
+    const emptyPatch = await callTool(
+      'update_todo',
+      { workspace_id: WS_ID, task_id: '40000000-0000-4000-8000-000000000001' },
+      mock.fn,
+    )
+    expect(emptyPatch.result?.isError).toBe(true)
+
+    const tryDelete = await callTool(
+      'update_todo',
+      {
+        workspace_id: WS_ID,
+        task_id: '40000000-0000-4000-8000-000000000001',
+        deleted_at: '2027-02-01T00:00:00Z',
+      },
+      mock.fn,
+    )
+    expect(tryDelete.error || tryDelete.result?.isError).toBeTruthy()
+    expect(mock.rpcCalls.length).toBe(0)
+  })
+
+  it('updates allowed fields and surfaces rate limits cleanly', async () => {
+    const mock = makePhase2Fetch()
+    const ok = await callTool(
+      'update_todo',
+      {
+        workspace_id: WS_ID,
+        task_id: '40000000-0000-4000-8000-000000000001',
+        status: 'done',
+        due_date: null,
+      },
+      mock.fn,
+    )
+    const parsed = JSON.parse(ok.result!.content![0]!.text) as {
+      task: { status: string; due_date: string | null }
+    }
+    expect(parsed.task.status).toBe('done')
+    expect(parsed.task.due_date).toBe(null)
+
+    mock.setRateLimited(true)
+    const limited = await callTool('add_todo', { workspace_id: WS_ID, title: 'Too fast' }, mock.fn)
+    expect(limited.result?.isError).toBe(true)
+    expect(limited.result!.content![0]!.text).toContain('Rate limit')
   })
 })
