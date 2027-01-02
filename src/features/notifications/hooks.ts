@@ -54,7 +54,7 @@ export function useUnreadCount() {
     queryKey: notificationKeys.unread(user?.id),
     enabled: Boolean(user),
     queryFn: async () => {
-      if (LOCAL_MODE) {
+      if (LOCAL_MODE || isExtraTablesReady()) {
         const { count, error } = await requireSupabase()
           .from('notifications')
           .select('id', { count: 'exact', head: true })
@@ -79,7 +79,7 @@ export function useNotifications() {
     queryKey: notificationKeys.list(user?.id),
     enabled: Boolean(user),
     queryFn: async (): Promise<Notification[]> => {
-      if (LOCAL_MODE) {
+      if (LOCAL_MODE || isExtraTablesReady()) {
         const { data, error } = await requireSupabase()
           .from('notifications')
           .select('*')
@@ -105,7 +105,7 @@ export function useMarkRead() {
   const { user } = useAuth()
   return useMutation({
     mutationFn: async (id: string) => {
-      if (LOCAL_MODE) {
+      if (LOCAL_MODE || isExtraTablesReady()) {
         const { error } = await requireSupabase()
           .from('notifications')
           .update({ read_at: new Date().toISOString() })
@@ -126,7 +126,7 @@ export function useMarkUnread() {
   const { user } = useAuth()
   return useMutation({
     mutationFn: async (id: string) => {
-      if (LOCAL_MODE) {
+      if (LOCAL_MODE || isExtraTablesReady()) {
         const { error } = await requireSupabase()
           .from('notifications')
           .update({ read_at: null })
@@ -146,7 +146,7 @@ export function useMarkAllRead() {
   const { user } = useAuth()
   return useMutation({
     mutationFn: async () => {
-      if (LOCAL_MODE) {
+      if (LOCAL_MODE || isExtraTablesReady()) {
         const { error } = await requireSupabase().rpc('mark_all_notifications_read')
         if (error) throw toAppError(error)
         return
@@ -218,7 +218,7 @@ export function useNotificationsRealtime() {
           event: '*',
           schema: 'public',
           table: 'notifications',
-          filter: `user_id=eq.${user.id}`,
+          filter: `${isExtraTablesReady() ? 'recipient_id' : 'user_id'}=eq.${user.id}`,
         },
         () => void qc.invalidateQueries({ queryKey: notificationKeys.all(user.id) }),
       )

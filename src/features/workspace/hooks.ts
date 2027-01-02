@@ -161,6 +161,7 @@ export function useMembers(workspaceId: string) {
   return useQuery({
     queryKey: workspaceKeys.members(workspaceId),
     queryFn: () => fetchMembers(workspaceId),
+    enabled: Boolean(workspaceId),
   })
 }
 

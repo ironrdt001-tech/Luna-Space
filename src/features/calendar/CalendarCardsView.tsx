@@ -264,13 +264,13 @@ export function CalendarCardsView({
 
   // "Closing soon" right-rail card: next 3 hackathon & project deadlines
   const closingSoon = useMemo(() => {
-    return allItems
+    return items
       .filter((item) => isDeadlineItem(item))
       .map((item) => ({ item, atMs: itemInstantMs(item, tz) }))
       .filter(({ atMs }) => Number.isFinite(atMs) && atMs >= nowMs)
       .sort((a, b) => a.atMs - b.atMs)
       .slice(0, 3)
-  }, [allItems, tz, nowMs])
+  }, [items, tz, nowMs])
 
   // Split visibleDays into "Earlier this week" (< today when viewing current week) and main days
   const { earlierDays, mainDays } = useMemo(() => {

@@ -31,7 +31,7 @@ import { useActiveMeeting } from '@/features/projects'
 import { ChatMeetSegmentedToggle } from './ChatMeetSegmentedToggle'
 import { StudioMeetView } from './StudioMeetView'
 import { LinkCard } from './LinkCard'
-import { Sticker } from './Sticker'
+import { Sticker, StickerPicker } from './Sticker'
 import { PollCard, PollDialog } from './Poll'
 
 import { pollOf } from './polls'
@@ -52,6 +52,7 @@ import {
   useTyping,
   useReadStates,
   useSendMessage,
+  useSendSticker,
   useToggleReaction,
   type Attachment,
   type Message,
@@ -1790,6 +1791,7 @@ function Composer({
   onCustomSubmit?: (body: string) => void
 }) {
   const send = useSendMessage()
+  const sendSticker = useSendSticker()
   const [polling, setPolling] = useState(0)
 
   const edit = useEditMessage()
@@ -1923,6 +1925,22 @@ function Composer({
         />
         {editing ? null : (
           <div className="flex items-center shrink-0">
+            <StickerPicker
+              disabled={sendSticker.isPending}
+              onPick={(id) =>
+                sendSticker.mutate(
+                  { id, replyTo: replyTo?.id ?? null },
+                  {
+                    onSuccess: () => onDone(),
+                    onError: (e) =>
+                      toast.show(
+                        messageForCode(toAppError(e).code, "Couldn't send the sticker."),
+                        'error',
+                      ),
+                  },
+                )
+              }
+            />
             <button
               type="button"
               title="Start a poll"

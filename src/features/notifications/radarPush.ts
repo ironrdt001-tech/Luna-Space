@@ -1,11 +1,11 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '@/features/auth'
-import { useCurrentWorkspace, useMembers } from '@/features/workspace'
+import { useMembers, useMembership } from '@/features/workspace'
 import { daysBetween, todayIn } from '@/lib/dates'
 import { toAppError } from '@/lib/errors'
 import { LOCAL_MODE } from '@/lib/local-backend'
 import { enableRadarWebPush, showRadarOSNotification } from '@/lib/push'
-import { rawFrom, requireSupabase } from '@/lib/supabase'
+import { isExtraTablesReady, rawFrom, requireSupabase } from '@/lib/supabase'
 import { notificationKeys, type Notification } from './hooks'
 
 const RADAR_ENABLED_KEY = 'luna.notifications.radar.enabled'
@@ -34,7 +34,7 @@ export function useEnableRadarAlerts() {
   return useMutation({
     mutationFn: async () => {
       const subscription = await enableRadarWebPush()
-      if (!LOCAL_MODE && user?.id) {
+      if (!LOCAL_MODE && !isExtraTablesReady() && user?.id) {
         const { error } = await rawFrom('push_subscriptions').insert({
           user_id: user.id,
           platform: 'web',
@@ -107,7 +107,8 @@ function synthesizeFreshLocalCopy(
 
 export function usePullAndGenerateRadarAlert() {
   const { user } = useAuth()
-  const { workspaceId } = useCurrentWorkspace()
+  const membership = useMembership()
+  const workspaceId = membership.data?.workspaceId ?? ''
   const members = useMembers(workspaceId)
   const qc = useQueryClient()
 
@@ -129,7 +130,7 @@ export function usePullAndGenerateRadarAlert() {
         url: string
       }
 
-      if (LOCAL_MODE) {
+      if (LOCAL_MODE || isExtraTablesReady()) {
         const { data: matched, error: rpcErr } = await db.rpc('get_personalized_hackathons', {
           p_user_id: user.id,
         })
@@ -177,25 +178,26 @@ export function usePullAndGenerateRadarAlert() {
         recentTitles,
       )
 
-      const insertPayload = LOCAL_MODE
-        ? {
-            workspace_id: workspaceId,
-            recipient_id: user.id,
-            hackathon_id: picked.id,
-            type: 'hackathon.radar',
-            title: generated.title,
-            body: generated.body,
-            deep_link: picked.url,
-            link_path: '/opportunities?view=hackathons',
-            dedupe_key: `radar:${picked.id}:${Date.now()}`,
-          }
-        : {
-            user_id: user.id,
-            hackathon_id: picked.id,
-            title: generated.title,
-            body: generated.body,
-            is_read: false,
-          }
+      const insertPayload =
+        LOCAL_MODE || isExtraTablesReady()
+          ? {
+              workspace_id: workspaceId,
+              recipient_id: user.id,
+              hackathon_id: picked.id,
+              type: 'hackathon.radar',
+              title: generated.title,
+              body: generated.body,
+              deep_link: picked.url,
+              link_path: '/opportunities?view=hackathons',
+              dedupe_key: `radar:${picked.id}:${Date.now()}`,
+            }
+          : {
+              user_id: user.id,
+              hackathon_id: picked.id,
+              title: generated.title,
+              body: generated.body,
+              is_read: false,
+            }
 
       const { data: inserted, error: insertErr } = await rawFrom('notifications')
         .insert(insertPayload)

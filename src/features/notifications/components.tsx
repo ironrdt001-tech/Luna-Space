@@ -25,7 +25,6 @@ import { Alert } from '@/components/ui/Card'
 import { useToast } from '@/components/ui/Toast'
 import { useViewerTimeZone } from '@/features/profile'
 import {
-  useCurrentWorkspace,
   useMembers,
   useMembership,
   useMyWorkspaces,
@@ -338,7 +337,7 @@ export function NotificationBell({ to = '/notifications' }: { to?: string }) {
               <p className="text-body-sm font-medium text-text">You&apos;re all caught up</p>
             </div>
           ) : (
-            <div className="pb-1">
+            <div className="pb-1" data-testid="notification-list">
               {sections.map((section) => (
                 <div key={section.label}>
                   <p className="px-4 pt-3 pb-1 text-[11px] font-medium text-muted">
@@ -568,7 +567,9 @@ export function NotificationsPage() {
   const markAll = useMarkAllRead()
   const navigate = useNavigate()
   const tz = useViewerTimeZone()
-  const { workspaceId, workspaceName } = useCurrentWorkspace()
+  const current = useMembership().data
+  const workspaceId = current?.workspaceId ?? ''
+  const workspaceName = current?.workspaceName ?? 'Luna Space'
   const members = useMembers(workspaceId)
 
   const [filter, setFilter] = useState<FilterTab>('all')
@@ -577,7 +578,6 @@ export function NotificationsPage() {
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const rowRefs = useRef<Map<string, HTMLDivElement>>(new Map())
 
-  const current = useMembership().data
   const workspaces = useMyWorkspaces()
   const switchTo = useSwitchWorkspace()
 

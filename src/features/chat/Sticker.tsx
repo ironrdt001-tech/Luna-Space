@@ -64,7 +64,7 @@ export function StickerPicker({
           side="top"
           align="start"
           sideOffset={10}
-          className="z-50 w-[min(92vw,22rem)] rounded-2xl border border-border bg-[#15171D] p-3 shadow-2xl backdrop-blur-none"
+          className="z-50 w-[min(92vw,22rem)] rounded-2xl border border-border bg-surface p-3 shadow-2xl backdrop-blur-none"
         >
           <Menu.Label className="mb-2 px-1 text-caption font-medium text-muted">
             Luna stickers
