@@ -159,8 +159,9 @@ test.describe('authenticated button clicks/taps and touch targets', () => {
           await activate(acctTrigger, mode)
           const logoutBtn = pageA.getByRole('button', { name: 'Log out' })
           await expect(logoutBtn).toBeVisible()
-          const logoutBox = await logoutBtn.boundingBox()
-          expect(logoutBox?.height ?? 0).toBeGreaterThanOrEqual(44)
+          await expect
+            .poll(async () => (await logoutBtn.boundingBox())?.height ?? 0)
+            .toBeGreaterThanOrEqual(44)
           await activate(logoutBtn, mode)
           await expect(pageA).toHaveURL(/\/auth\/sign-in$/)
 
