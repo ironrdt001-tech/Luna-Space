@@ -95,7 +95,7 @@ test.describe('project rooms (Phase 4)', () => {
     // B sees it in My tasks with A's comment.
     await b.goto('/tasks')
     await expect(b.getByTestId('my-tasks-later')).toContainText('Record the demo video')
-    await b.getByText('Record the demo video').click()
+    await b.getByTestId('my-tasks-later').getByText('Record the demo video').click()
     await expect(b.getByTestId('comments')).toContainText('Keep it under three minutes')
     await b.getByRole('button', { name: 'Close task' }).click()
 

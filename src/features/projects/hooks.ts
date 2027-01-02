@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { useAuth } from '@/features/auth'
-import { useCurrentWorkspace } from '@/features/workspace'
+import { useCurrentWorkspace, useMembership } from '@/features/workspace'
 import { toAppError } from '@/lib/errors'
 import { LOCAL_MODE } from '@/lib/local-backend'
 import { isExtraTablesReady, requireSupabase } from '@/lib/supabase'
@@ -145,8 +145,8 @@ export function useCreateTask(projectId: string | null) {
   const qc = useQueryClient()
   const { user } = useAuth()
   const room = useOptionalRoom()
-  const { workspaceId: currentWsId } = useCurrentWorkspace()
-  const workspaceId = room?.workspaceId ?? currentWsId
+  const membership = useMembership()
+  const workspaceId = room?.workspaceId ?? membership.data?.workspaceId ?? ''
   const workspaceTasksKey = ['projects', 'workspace-tasks'] as const
   const tempId = (clientId: string) => `temp-${clientId}`
   const mutation = useMutation({
