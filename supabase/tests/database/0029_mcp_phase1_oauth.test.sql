@@ -56,7 +56,7 @@ insert into public.messages (id, workspace_id, sender_id, body) values
 insert into public.notes (id, workspace_id, owner_id, visibility, title, body_md) values
   ('71000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000001', 'shared', 'Shared Note', 'hello');
 insert into public.hackathons (id, source, title, organizer, url, end_date, mode) values
-  ('mcp-test-hack', 'devpost', 'MCP Test Hack', 'Org', 'https://example.com/h', '2027-03-01', 'online');
+  ('80000000-0000-4000-8000-000000000001', 'devpost', 'MCP Test Hack', 'Org', 'https://example.com/h', '2027-03-01', 'online');
 
 -- Helper test role: authenticated
 set local role authenticated;

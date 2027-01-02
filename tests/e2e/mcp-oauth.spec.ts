@@ -209,7 +209,7 @@ test.describe('MCP Phase 1 OAuth 2.1 security & isolation', () => {
 
       // Dynamic client registration (RFC 7591).
       const redirectUri = 'http://127.0.0.1:4173/oauth/callback-test'
-      const regRes = await fetch(`${backend.url}/auth/v1/oauth/register`, {
+      const regRes = await fetch(`${backend.url}/auth/v1/oauth/clients/register`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
