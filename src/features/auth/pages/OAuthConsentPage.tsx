@@ -140,7 +140,7 @@ export function OAuthConsentPage() {
     <AuthFrame>
       <div className="space-y-5">
         <div>
-          <p className="eyebrow">OAuth 2.1 · Read-Only Access</p>
+          <p className="eyebrow">OAuth 2.1 · Read + To-Dos</p>
           <h1 className="mt-1 font-sans text-h1">Authorize AI app</h1>
         </div>
 
@@ -163,7 +163,7 @@ export function OAuthConsentPage() {
             </div>
 
             <div className="rounded-xl border border-border bg-surface p-4 space-y-2">
-              <p className="text-body-sm font-semibold text-text">What this app can do (Phase 1)</p>
+              <p className="text-body-sm font-semibold text-text">What this app can do (Phase 2)</p>
               <ul className="list-disc space-y-1 pl-5 text-body-sm text-muted">
                 <li>
                   Read your workspaces (<code className="text-text">list_workspaces</code>)
@@ -174,11 +174,18 @@ export function OAuthConsentPage() {
                 <li>
                   Read tasks visible to you (<code className="text-text">list_tasks</code>)
                 </li>
+                <li>
+                  Create tasks in a workspace you choose (
+                  <code className="text-text">add_todo</code>)
+                </li>
+                <li>
+                  Update non-deleted tasks (<code className="text-text">update_todo</code>)
+                </li>
               </ul>
               <p className="pt-1 text-caption text-muted">
                 Enforced at the database level: this token{' '}
-                <strong className="text-text">cannot</strong> create, edit, or delete data, read
-                chat/notes/files, or change account settings.
+                <strong className="text-text">cannot</strong> delete data, modify other modules,
+                read chat/notes/files, or change account settings.
               </p>
               {scopes.length > 0 ? (
                 <p className="pt-1 text-caption text-muted">
@@ -194,7 +201,7 @@ export function OAuthConsentPage() {
                 disabled={deciding !== null}
                 onClick={() => void handleDecision('approve')}
               >
-                Allow read-only access
+                Allow read &amp; to-do access
               </Button>
               <Button
                 className="w-full"

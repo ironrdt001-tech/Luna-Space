@@ -4,7 +4,7 @@ import { TASK_STATUSES, type TaskStatus } from './constants'
 
 type Tables = Database['public']['Tables']
 export type Project = Omit<Tables['projects']['Row'], 'search'>
-export type Task = Omit<Tables['tasks']['Row'], 'search'>
+export type Task = Omit<Tables['tasks']['Row'], 'search' | 'client_request_id'>
 export type TaskComment = Tables['task_comments']['Row']
 export type FileRow = Tables['files']['Row']
 export type Checklist = Tables['checklists']['Row']

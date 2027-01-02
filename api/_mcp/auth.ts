@@ -175,7 +175,7 @@ export function buildMetadataResponse(origin: string, supabaseUrl: string): Resp
     authorization_servers: [`${normalizedSupa}/auth/v1`],
     bearer_methods_supported: ['header'],
     scopes_supported: ['openid', 'profile', 'email', 'offline_access'],
-    resource_name: 'Luna Space MCP (Phase 1 — Read-Only)',
+    resource_name: 'Luna Space MCP (Phase 2 — Read + To-Dos)',
   }
   return new Response(JSON.stringify(metadata), {
     status: 200,

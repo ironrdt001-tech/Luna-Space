@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { McpServer } from '@modelcontextprotocol/server'
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { z } from 'zod'
@@ -18,6 +19,89 @@ const READ_ONLY_ANNOTATIONS = {
   idempotentHint: true,
   openWorldHint: false,
 } as const
+
+const WRITE_TODO_ANNOTATIONS = {
+  readOnlyHint: false,
+  destructiveHint: false,
+  idempotentHint: true,
+  openWorldHint: false,
+} as const
+
+interface RawTaskResult {
+  id: string
+  title: string
+  description: string | null
+  status: string
+  priority: string
+  visibility: string
+  project_id: string | null
+  project_name: string | null
+  assignee_id: string | null
+  owner_id: string | null
+  due_date: string | null
+  due_at: string | null
+  due_timezone: string | null
+  tags: string[] | null
+  completed_at: string | null
+  updated_at: string
+  client_request_id: string | null
+}
+
+function sanitizeTaskOutput(t: RawTaskResult) {
+  return {
+    id: t.id,
+    title: sanitizeUserText(t.title, 300),
+    description: sanitizeUserText(t.description, 2000),
+    status: t.status,
+    priority: t.priority,
+    visibility: t.visibility,
+    project_id: t.project_id,
+    project_name: sanitizeUserText(t.project_name, 120),
+    assignee_id: t.assignee_id,
+    owner_id: t.owner_id,
+    due_date: t.due_date, // exact YYYY-MM-DD string, never converted through Date
+    due_at: t.due_at,
+    due_timezone: t.due_timezone,
+    tags: (t.tags ?? []).map((tag) => sanitizeUserText(tag, 50)).filter(Boolean),
+    completed_at: t.completed_at,
+    updated_at: t.updated_at,
+    client_request_id: t.client_request_id,
+  }
+}
+
+function makeAutoRequestId(
+  workspaceId: string,
+  userId: string,
+  payload: Record<string, unknown>,
+  now: Date,
+): string {
+  // 2-minute bucket prevents accidental duplicate tasks when a client retries without client_request_id.
+  const bucket = Math.floor(now.getTime() / 120_000)
+  const digest = createHash('sha256')
+    .update(JSON.stringify({ workspaceId, userId, bucket, payload }))
+    .digest('hex')
+    .slice(0, 32)
+  return `auto:${digest}`
+}
+
+function mapWriteRpcError(
+  err: { code?: string | null; hint?: string | null; message?: string | null },
+  fallback: string,
+): string {
+  if (isRateLimitError(err)) {
+    return 'Rate limit reached (10 task writes/minute). Please wait and try again.'
+  }
+  if (err.code === '42501') {
+    return 'Access denied — explicit workspace membership and allowed fields only.'
+  }
+  if (err.code === 'P0002') {
+    return err.message || 'Requested item was not found in this workspace.'
+  }
+  if (err.code === '22023') {
+    return err.message || 'Invalid task field value.'
+  }
+  return fallback
+}
 
 interface WorkspaceSummary {
   id: string
@@ -100,14 +184,14 @@ async function requireMemberWorkspace(
 }
 
 /**
- * Builds a fresh, stateless, strictly read-only MCP Phase 1 server.
- * Only exposes: list_workspaces, get_deadlines, list_tasks.
+ * Builds a fresh, stateless MCP Phase 2 server.
+ * Exposes: list_workspaces, get_deadlines, list_tasks, add_todo, update_todo (NO deleting).
  * Always queries Supabase with the anon key + caller's OAuth JWT (never service_role).
  */
 export function createLunaMcpServer(opts: CreateLunaMcpOptions): McpServer {
   const server = new McpServer({
     name: 'luna-space-mcp',
-    version: '1.0.0',
+    version: '2.0.0',
   })
 
   const getNow = opts.now ?? (() => new Date())
@@ -443,6 +527,183 @@ export function createLunaMcpServer(opts: CreateLunaMcpOptions): McpServer {
         workspace_id,
         count: tasks.length,
         tasks,
+      })
+    },
+  )
+
+  // 4. add_todo (Phase 2 — explicit workspace_id, idempotent, no deleting)
+  server.registerTool(
+    'add_todo',
+    {
+      title: 'Add To-Do',
+      description:
+        'Create a new task in a specific Luna Space workspace. Requires explicit workspace_id (no fallback). Retries with the same client_request_id return the existing task without creating duplicates.',
+      inputSchema: z
+        .object({
+          workspace_id: z.string().uuid(),
+          title: z.string().trim().min(1).max(300),
+          description: z.string().max(20000).optional(),
+          project_id: z.string().uuid().optional(),
+          visibility: z.enum(['shared', 'private']).optional().default('shared'),
+          status: z
+            .enum(['backlog', 'todo', 'in_progress', 'review', 'done'])
+            .optional()
+            .default('todo'),
+          priority: z.enum(['low', 'medium', 'high', 'urgent']).optional().default('medium'),
+          assignee_id: z.string().uuid().optional(),
+          due_date: z.string().regex(DATE_ONLY_RE, 'Use YYYY-MM-DD').optional(),
+          tags: z.array(z.string().trim().min(1).max(50)).max(20).optional().default([]),
+          client_request_id: z.string().trim().min(1).max(128).optional(),
+        })
+        .strict(),
+      annotations: WRITE_TODO_ANNOTATIONS,
+    },
+    async ({
+      workspace_id,
+      title,
+      description,
+      project_id,
+      visibility,
+      status,
+      priority,
+      assignee_id,
+      due_date,
+      tags,
+      client_request_id,
+    }) => {
+      if (due_date && !isDateOnly(due_date)) {
+        return toolErrorResult('Invalid "due_date" — use YYYY-MM-DD.')
+      }
+      if (project_id && visibility === 'private') {
+        return toolErrorResult('Project tasks must have shared visibility.')
+      }
+
+      const wsClient = makeScopedClient(opts, workspace_id)
+      const member = await requireMemberWorkspace(wsClient, workspace_id)
+      if (!member.ok) return toolErrorResult(member.message)
+
+      const requestId =
+        client_request_id ??
+        makeAutoRequestId(
+          workspace_id,
+          opts.auth.userId,
+          {
+            title,
+            description: description ?? null,
+            project_id: project_id ?? null,
+            visibility,
+            status,
+            priority,
+            assignee_id: assignee_id ?? null,
+            due_date: due_date ?? null,
+            tags,
+          },
+          getNow(),
+        )
+
+      const { data, error } = await wsClient.rpc('mcp_add_todo', {
+        p_workspace_id: workspace_id,
+        p_title: title,
+        p_client_request_id: requestId,
+        p_description: description ?? null,
+        p_project_id: project_id ?? null,
+        p_visibility: visibility,
+        p_status: status,
+        p_priority: priority,
+        p_assignee_id: assignee_id ?? null,
+        p_due_date: due_date ?? null,
+        p_tags: tags,
+      })
+
+      if (error) {
+        return toolErrorResult(mapWriteRpcError(error, 'Could not create task.'))
+      }
+
+      const payload = data as { created?: boolean; task?: RawTaskResult } | null
+      if (!payload?.task) {
+        return toolErrorResult('Could not create task.')
+      }
+      const created = Boolean(payload.created)
+      return wrapUntrustedResult({
+        workspace_id,
+        created,
+        deduplicated: !created,
+        task: sanitizeTaskOutput(payload.task),
+      })
+    },
+  )
+
+  // 5. update_todo (Phase 2 — explicit workspace_id, strict allowlist, no deleting)
+  server.registerTool(
+    'update_todo',
+    {
+      title: 'Update To-Do',
+      description:
+        'Update editable fields on an existing non-deleted task in a specific Luna Space workspace. Requires explicit workspace_id (no fallback). Deleting tasks or changing workspace/owner/visibility/project is blocked.',
+      inputSchema: z
+        .object({
+          workspace_id: z.string().uuid(),
+          task_id: z.string().uuid(),
+          title: z.string().trim().min(1).max(300).optional(),
+          description: z.string().max(20000).nullable().optional(),
+          status: z.enum(['backlog', 'todo', 'in_progress', 'review', 'done']).optional(),
+          priority: z.enum(['low', 'medium', 'high', 'urgent']).optional(),
+          due_date: z.string().regex(DATE_ONLY_RE, 'Use YYYY-MM-DD').nullable().optional(),
+          assignee_id: z.string().uuid().nullable().optional(),
+          tags: z.array(z.string().trim().min(1).max(50)).max(20).optional(),
+        })
+        .strict(),
+      annotations: WRITE_TODO_ANNOTATIONS,
+    },
+    async ({
+      workspace_id,
+      task_id,
+      title,
+      description,
+      status,
+      priority,
+      due_date,
+      assignee_id,
+      tags,
+    }) => {
+      if (typeof due_date === 'string' && !isDateOnly(due_date)) {
+        return toolErrorResult('Invalid "due_date" — use YYYY-MM-DD.')
+      }
+
+      const patch: Record<string, unknown> = {}
+      if (title !== undefined) patch.title = title
+      if (description !== undefined) patch.description = description
+      if (status !== undefined) patch.status = status
+      if (priority !== undefined) patch.priority = priority
+      if (due_date !== undefined) patch.due_date = due_date
+      if (assignee_id !== undefined) patch.assignee_id = assignee_id
+      if (tags !== undefined) patch.tags = tags
+
+      if (Object.keys(patch).length === 0) {
+        return toolErrorResult('Provide at least one field to update.')
+      }
+
+      const wsClient = makeScopedClient(opts, workspace_id)
+      const member = await requireMemberWorkspace(wsClient, workspace_id)
+      if (!member.ok) return toolErrorResult(member.message)
+
+      const { data, error } = await wsClient.rpc('mcp_update_todo', {
+        p_workspace_id: workspace_id,
+        p_task_id: task_id,
+        p_patch: patch,
+      })
+
+      if (error) {
+        return toolErrorResult(mapWriteRpcError(error, 'Could not update task.'))
+      }
+
+      const payload = data as { task?: RawTaskResult } | null
+      if (!payload?.task) {
+        return toolErrorResult('Could not update task.')
+      }
+      return wrapUntrustedResult({
+        workspace_id,
+        task: sanitizeTaskOutput(payload.task),
       })
     },
   )
