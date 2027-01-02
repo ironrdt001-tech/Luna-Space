@@ -57,7 +57,7 @@ export default defineConfig([
     },
   },
   {
-    files: ['*.{js,ts}', 'scripts/**/*.{js,mjs}', 'tests/e2e/**/*.ts'],
+    files: ['*.{js,ts}', 'scripts/**/*.{js,mjs}', 'tests/e2e/**/*.ts', 'api/**/*.ts'],
     extends: [js.configs.recommended, tseslint.configs.recommended],
     languageOptions: { globals: globals.node },
   },

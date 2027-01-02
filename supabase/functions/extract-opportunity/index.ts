@@ -7,6 +7,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.119.0'
 import { EXTRACTOR_VERSION, extractFromHtml } from '../_shared/extract/extract.ts'
 import { extractFromPastedText } from '../_shared/extract/paste.ts'
+import { isOAuthClientRequest } from '../_shared/oauth-guard.ts'
 import { robotsAllows, safeFetch } from '../_shared/safe-fetch.ts'
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!
@@ -80,6 +81,9 @@ Deno.serve(async (req) => {
   const started = Date.now()
   const authorization = req.headers.get('authorization')
   if (!authorization) return json({ ok: false, code: 'NOT_SIGNED_IN' }, 401, origin)
+  if (isOAuthClientRequest(authorization)) {
+    return json({ ok: false, code: 'OAUTH_FORBIDDEN' }, 403, origin)
+  }
 
   let url: unknown
   let text: unknown

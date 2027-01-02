@@ -39,6 +39,11 @@ const UpdatePasswordPage = lazy(() =>
     default: x.UpdatePasswordPage,
   })),
 )
+const OAuthConsentPage = lazy(() =>
+  import('@/features/auth/pages/OAuthConsentPage').then((x) => ({
+    default: x.OAuthConsentPage,
+  })),
+)
 const CalendarPage = lazy(() =>
   import('@/features/calendar/CalendarPage').then((x) => ({ default: x.CalendarPage })),
 )
@@ -180,6 +185,7 @@ function AppRoutes() {
       </Route>
       <Route path="invite/:token" element={page(<AcceptInvitePage />)} />
       <Route path="join" element={page(<JoinRoomPage />)} />
+      <Route path="oauth/consent" element={page(<OAuthConsentPage />)} />
 
       <Route path="/" element={<RootRoute />}>
         <Route element={page(<AppShell />)}>
