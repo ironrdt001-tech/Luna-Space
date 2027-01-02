@@ -5,8 +5,8 @@ import {
   getMcpCorsHeaders,
   isAllowedOrigin,
   verifyMcpAccessToken,
-} from './_mcp/auth.ts'
-import { createLunaMcpServer } from './_mcp/tools.ts'
+} from './_mcp/auth.js'
+import { createLunaMcpServer } from './_mcp/tools.js'
 
 function getAllowedOrigins(): string[] {
   return (process.env.MCP_ALLOWED_ORIGINS ?? process.env.ALLOWED_ORIGINS ?? '')

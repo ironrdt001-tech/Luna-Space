@@ -1,4 +1,4 @@
-import { buildMetadataResponse, getMcpCorsHeaders, getPublicOrigin } from './_mcp/auth.ts'
+import { buildMetadataResponse, getMcpCorsHeaders, getPublicOrigin } from './_mcp/auth.js'
 
 function getSupabaseUrl(): string | null {
   const url = (process.env.SUPABASE_URL ?? process.env.VITE_SUPABASE_URL ?? '').trim()
