@@ -2,6 +2,7 @@
 // Accepts a matched hackathon, user profile (skills + teammates), and last 5 notification titles.
 // Calls gemini-3.5-flash-lite with structured JSON output and inserts into `public.notifications`.
 import { createClient } from '@supabase/supabase-js'
+import { isOAuthClientRequest } from '../_shared/oauth-guard.ts'
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!
 const SUPABASE_ANON_KEY = Deno.env.get('SUPABASE_ANON_KEY')!
@@ -136,6 +137,9 @@ Deno.serve(async (req) => {
 
   const authHeader = req.headers.get('Authorization')
   if (!authHeader) return json(401, { error: 'missing_authorization' })
+  if (isOAuthClientRequest(authHeader)) {
+    return json(403, { error: 'oauth_client_forbidden' })
+  }
 
   const userClient = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
     global: { headers: { Authorization: authHeader } },
