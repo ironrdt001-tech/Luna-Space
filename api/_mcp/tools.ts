@@ -5,10 +5,13 @@ import type { VerifiedMcpAuth } from './auth.js'
 import {
   addDays,
   DATE_ONLY_RE,
+  daysBetween,
   expandEventOccurrences,
   instantDateInTimeZone,
   isDateOnly,
   todayInTimeZone,
+  utcIsoToZonedLocal,
+  zonedLocalToUtcIso,
 } from './dates.js'
 import { sanitizeUserText, toolErrorResult, wrapUntrustedResult } from './sanitize.js'
 
@@ -35,6 +38,7 @@ interface DeadlineEntry {
   title: string | null
   kind: string
   date: string
+  end_date: string | null
   all_day: boolean
   starts_at: string | null
   timezone: string | null
@@ -186,6 +190,9 @@ export function createLunaMcpServer(opts: CreateLunaMcpOptions): McpServer {
         return toolErrorResult('"from" date must be on or before "to" date.')
       }
 
+      const startIso = zonedLocalToUtcIso(`${start}T00:00`, timezone)
+      const endIso = zonedLocalToUtcIso(`${addDays(end, 1)}T00:00`, timezone)
+
       const [oppRes, taskRes, projRes, eventRes] = await Promise.all([
         wsClient
           .from('opportunities')
@@ -193,20 +200,23 @@ export function createLunaMcpServer(opts: CreateLunaMcpOptions): McpServer {
             'id, title, visibility, dates:opportunity_dates(id, kind, all_day, on_date, at_time, source_timezone)',
           )
           .is('deleted_at', null)
-          .limit(300),
+          .limit(500),
         wsClient
           .from('tasks')
           .select('id, project_id, title, due_date, due_at, due_timezone, visibility, status')
           .is('deleted_at', null)
           .neq('status', 'done')
-          .or('due_date.not.is.null,due_at.not.is.null')
+          .or(
+            `and(due_date.gte.${start},due_date.lte.${end}),and(due_at.gte.${startIso},due_at.lt.${endIso})`,
+          )
           .limit(500),
         wsClient
           .from('projects')
           .select('id, name, end_date, visibility, stage')
           .is('deleted_at', null)
-          .not('end_date', 'is', null)
-          .limit(200),
+          .gte('end_date', start)
+          .lte('end_date', end)
+          .limit(300),
         include_events
           ? wsClient
               .from('calendar_events')
@@ -214,7 +224,15 @@ export function createLunaMcpServer(opts: CreateLunaMcpOptions): McpServer {
                 'id, title, kind, all_day, start_date, end_date, starts_at, ends_at, timezone, rrule, exdates, visibility',
               )
               .is('deleted_at', null)
-              .limit(300)
+              .or(
+                [
+                  `and(start_date.gte.${start},start_date.lte.${end})`,
+                  `and(start_date.lt.${start},end_date.gte.${start})`,
+                  `and(starts_at.gte.${startIso},starts_at.lt.${endIso})`,
+                  'rrule.not.is.null',
+                ].join(','),
+              )
+              .limit(500)
           : Promise.resolve({ data: [], error: null }),
       ])
 
@@ -238,8 +256,8 @@ export function createLunaMcpServer(opts: CreateLunaMcpOptions): McpServer {
         }>
       }>) {
         for (const d of opp.dates ?? []) {
-          const itemTz = d.source_timezone || timezone
-          const day = d.on_date ?? (d.at_time ? instantDateInTimeZone(d.at_time, itemTz) : null)
+          // Place timed items on the viewer's local date, matching Luna's itemDates(item, viewerTz).
+          const day = d.on_date ?? (d.at_time ? instantDateInTimeZone(d.at_time, timezone) : null)
           if (!day || day < start || day > end) continue
           entries.push({
             source_type: 'opportunity_date',
@@ -248,6 +266,7 @@ export function createLunaMcpServer(opts: CreateLunaMcpOptions): McpServer {
             title: sanitizeUserText(`${opp.title} — ${d.kind.replace(/_/g, ' ')}`, 300),
             kind: d.kind,
             date: day,
+            end_date: null,
             all_day: Boolean(d.all_day),
             starts_at: d.at_time,
             timezone: d.source_timezone,
@@ -265,8 +284,7 @@ export function createLunaMcpServer(opts: CreateLunaMcpOptions): McpServer {
         due_timezone: string | null
         visibility: string
       }>) {
-        const itemTz = t.due_timezone || timezone
-        const day = t.due_date ?? (t.due_at ? instantDateInTimeZone(t.due_at, itemTz) : null)
+        const day = t.due_date ?? (t.due_at ? instantDateInTimeZone(t.due_at, timezone) : null)
         if (!day || day < start || day > end) continue
         entries.push({
           source_type: 'task',
@@ -275,6 +293,7 @@ export function createLunaMcpServer(opts: CreateLunaMcpOptions): McpServer {
           title: sanitizeUserText(t.title, 300),
           kind: 'task_due',
           date: day,
+          end_date: null,
           all_day: t.due_at === null,
           starts_at: t.due_at,
           timezone: t.due_timezone,
@@ -296,6 +315,7 @@ export function createLunaMcpServer(opts: CreateLunaMcpOptions): McpServer {
           title: sanitizeUserText(`${p.name} — project end`, 300),
           kind: 'milestone',
           date: p.end_date,
+          end_date: null,
           all_day: true,
           starts_at: null,
           timezone: null,
@@ -310,36 +330,120 @@ export function createLunaMcpServer(opts: CreateLunaMcpOptions): McpServer {
           kind: string
           all_day: boolean
           start_date: string | null
+          end_date: string | null
           starts_at: string | null
+          ends_at: string | null
           timezone: string | null
           rrule: string | null
           exdates: string[] | null
           visibility: string
         }>) {
-          const itemTz = e.timezone || timezone
-          const anchor =
-            e.start_date ?? (e.starts_at ? instantDateInTimeZone(e.starts_at, itemTz) : null)
-          if (!anchor) continue
-          const dates = expandEventOccurrences(anchor, e.rrule, e.exdates, start, end, 30)
-          for (const day of dates) {
-            entries.push({
-              source_type: 'calendar_event',
-              id: e.id,
-              parent_id: null,
-              title: sanitizeUserText(e.title, 300),
-              kind: e.kind,
-              date: day,
-              all_day: Boolean(e.all_day),
-              starts_at: e.rrule ? null : e.starts_at,
-              timezone: e.timezone,
-              visibility: e.visibility,
-            })
+          if (e.all_day && e.start_date) {
+            const evEnd = e.end_date && e.end_date > e.start_date ? e.end_date : e.start_date
+            if (!e.rrule) {
+              if (e.start_date <= end && evEnd >= start) {
+                entries.push({
+                  source_type: 'calendar_event',
+                  id: e.id,
+                  parent_id: null,
+                  title: sanitizeUserText(e.title, 300),
+                  kind: e.kind,
+                  date: e.start_date,
+                  end_date: evEnd > e.start_date ? evEnd : null,
+                  all_day: true,
+                  starts_at: null,
+                  timezone: e.timezone,
+                  visibility: e.visibility,
+                })
+              }
+            } else {
+              const span = evEnd > e.start_date ? daysBetween(e.start_date, evEnd) : 0
+              for (const d of expandEventOccurrences(
+                e.start_date,
+                e.rrule,
+                e.exdates,
+                addDays(start, -span),
+                end,
+              )) {
+                const occEnd = span > 0 ? addDays(d, span) : d
+                if (d <= end && occEnd >= start) {
+                  entries.push({
+                    source_type: 'calendar_event',
+                    id: e.id,
+                    parent_id: null,
+                    title: sanitizeUserText(e.title, 300),
+                    kind: e.kind,
+                    date: d,
+                    end_date: span > 0 ? occEnd : null,
+                    all_day: true,
+                    starts_at: null,
+                    timezone: e.timezone,
+                    visibility: e.visibility,
+                  })
+                }
+              }
+            }
+          } else if (e.starts_at) {
+            if (!e.rrule) {
+              const day = instantDateInTimeZone(e.starts_at, timezone)
+              if (day >= start && day <= end) {
+                entries.push({
+                  source_type: 'calendar_event',
+                  id: e.id,
+                  parent_id: null,
+                  title: sanitizeUserText(e.title, 300),
+                  kind: e.kind,
+                  date: day,
+                  end_date: null,
+                  all_day: false,
+                  starts_at: e.starts_at,
+                  timezone: e.timezone,
+                  visibility: e.visibility,
+                })
+              }
+            } else {
+              // Expand timed series in the event's own zone (preserving wall-clock across DST),
+              // then place each occurrence on the viewer's local calendar day.
+              const evTz = e.timezone || timezone
+              const local = utcIsoToZonedLocal(e.starts_at, evTz)
+              const anchor = local.slice(0, 10)
+              const time = local.slice(11)
+              for (const d of expandEventOccurrences(
+                anchor,
+                e.rrule,
+                e.exdates,
+                addDays(start, -1),
+                addDays(end, 1),
+              )) {
+                const occStartsAt = zonedLocalToUtcIso(`${d}T${time}`, evTz)
+                const viewerDay = instantDateInTimeZone(occStartsAt, timezone)
+                if (viewerDay >= start && viewerDay <= end) {
+                  entries.push({
+                    source_type: 'calendar_event',
+                    id: e.id,
+                    parent_id: null,
+                    title: sanitizeUserText(e.title, 300),
+                    kind: e.kind,
+                    date: viewerDay,
+                    end_date: null,
+                    all_day: false,
+                    starts_at: occStartsAt,
+                    timezone: e.timezone,
+                    visibility: e.visibility,
+                  })
+                }
+              }
+            }
           }
         }
       }
 
       entries.sort((a, b) =>
-        a.date < b.date ? -1 : a.date > b.date ? 1 : a.id.localeCompare(b.id),
+        a.date < b.date
+          ? -1
+          : a.date > b.date
+            ? 1
+            : (a.starts_at ?? '').localeCompare(b.starts_at ?? '') || a.id.localeCompare(b.id),
       )
       const sliced = entries.slice(0, limit)
 
