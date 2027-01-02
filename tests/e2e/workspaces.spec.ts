@@ -33,7 +33,8 @@ test.describe('several workspaces (ADR 0018)', () => {
 
     // The new workspace starts empty: the club's note is not here.
     await a.goto('/notes')
-    await expect(a.getByText('No notes yet.', { exact: false })).toBeVisible()
+    await expect(a.getByRole('heading', { name: 'Your shared notepad' })).toBeVisible()
+    await expect(a.getByText('Club roadmap')).toHaveCount(0)
 
     // Ben joins only the study workspace and sees just that one.
     const b = await (await browser.newContext()).newPage()

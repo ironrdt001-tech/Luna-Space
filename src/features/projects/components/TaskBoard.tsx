@@ -306,7 +306,15 @@ function SortableTask({
   canEdit: boolean
   marks: boolean
 }) {
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    setActivatorNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({
     id: task.id,
     disabled: !canEdit,
   })
@@ -324,6 +332,7 @@ function SortableTask({
       data-task-id={task.id}
     >
       <div
+        ref={setActivatorNodeRef}
         {...attributes}
         {...listeners}
         data-testid="task-card"

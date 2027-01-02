@@ -79,7 +79,7 @@ export function ProfileCard({
         <RadixDialog.Overlay className="fixed inset-0 z-40 bg-black/65 backdrop-blur-sm" />
         <RadixDialog.Content
           aria-describedby={undefined}
-          className="fixed top-1/2 left-1/2 z-50 w-[min(92vw,24rem)] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-2xl border border-border bg-[#15171D] shadow-2xl backdrop-blur-none"
+          className="fixed top-1/2 left-1/2 z-50 w-[min(92vw,24rem)] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-2xl border border-border bg-surface shadow-2xl backdrop-blur-none"
         >
           <CardBody userId={userId} />
         </RadixDialog.Content>
@@ -107,7 +107,7 @@ function CardBody({ userId }: { userId: string }) {
             src={p?.avatar_path}
             name={p?.display_name}
             size="xl"
-            className="ring-4 ring-[#15171D] shadow-lg"
+            className="ring-4 ring-surface shadow-lg"
           />
         </div>
         {profile.isPending ? (

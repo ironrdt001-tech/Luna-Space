@@ -28,6 +28,7 @@ import { AtmosphericCover } from '@/components/patterns/AtmosphericCover'
 import { useAuth } from '@/features/auth'
 import { useChatRealtime, useChatUnread } from '@/features/chat'
 import { NotificationBell } from '@/features/notifications'
+import { CommandPalette } from '@/features/search'
 import { MissionBar } from '@/features/mission'
 import { LiveMeetingBottomStrip, useMyTasks } from '@/features/projects'
 import { pushState } from '@/lib/push'
@@ -182,6 +183,7 @@ export function AppShell() {
                 Luna Space
               </Link>
               <div className="flex items-center gap-3">
+                <CommandPalette shortcut />
                 <NotificationBell />
                 <AccountMenu wide />
               </div>

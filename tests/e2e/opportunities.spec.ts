@@ -60,7 +60,7 @@ test.describe('opportunities core (Phase 2)', () => {
     // B sets a Los Angeles time zone; date-only values must still show the same calendar date.
     await b.goto('/settings/profile')
     await selectCustomOption(b, 'Time zone', 'America/Los Angeles')
-    await b.getByRole('button', { name: 'Save', exact: true }).click()
+    await b.getByRole('button', { name: 'Save', exact: true }).first().click()
     await expect(b.getByRole('status').filter({ hasText: 'Profile updated' })).toBeVisible()
 
     // B sees the shared one with the same calendar date, and not the private one.

@@ -74,7 +74,7 @@ export function CommandPalette({ shortcut = false }: { shortcut?: boolean }) {
         <RadixDialog.Overlay className="fixed inset-0 z-40 bg-black/65 backdrop-blur-sm" />
         <RadixDialog.Content
           aria-describedby={undefined}
-          className="fixed top-[12dvh] left-1/2 z-50 w-[min(94vw,38rem)] -translate-x-1/2 overflow-hidden rounded-2xl border border-border bg-[#15171D] shadow-2xl backdrop-blur-none"
+          className="fixed top-[12dvh] left-1/2 z-50 w-[min(94vw,38rem)] -translate-x-1/2 overflow-hidden rounded-2xl border border-border bg-surface shadow-2xl backdrop-blur-none"
         >
           <RadixDialog.Title className="sr-only">Search and commands</RadixDialog.Title>
           {open ? <Palette close={() => setOpen(false)} /> : null}

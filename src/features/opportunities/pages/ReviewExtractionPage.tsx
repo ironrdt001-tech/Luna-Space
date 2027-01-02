@@ -319,7 +319,7 @@ function Review({
                   {rows.map((r) => (
                     <label
                       key={r.candidate_no}
-                      className={`flex items-start gap-3 rounded-xl border p-3 text-body-sm cursor-pointer transition-colors ${
+                      className={`relative flex items-start gap-3 rounded-xl border p-3 text-body-sm cursor-pointer transition-colors ${
                         s.choice === r.candidate_no
                           ? 'border-primary/50 bg-primary/10'
                           : 'border-border/60 bg-surface-raised/40 hover:bg-surface-raised'
@@ -332,10 +332,10 @@ function Review({
                         onChange={() =>
                           set(k, { choice: r.candidate_no, value: toEditorValue(k, r.value, tz) })
                         }
-                        className="sr-only"
+                        className="peer absolute inset-0 z-10 m-0 h-full w-full cursor-pointer opacity-0"
                       />
                       <span
-                        className={`size-4.5 rounded-full border-2 flex items-center justify-center shrink-0 mt-0.5 transition-colors ${
+                        className={`pointer-events-none size-4.5 rounded-full border-2 flex items-center justify-center shrink-0 mt-0.5 transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-primary peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-surface ${
                           s.choice === r.candidate_no
                             ? 'border-primary bg-primary'
                             : 'border-muted/50 bg-surface'
@@ -346,7 +346,7 @@ function Review({
                           <span className="size-2 rounded-full bg-white" />
                         )}
                       </span>
-                      <span className="flex-1 min-w-0">
+                      <span className="pointer-events-none flex-1 min-w-0">
                         <strong className="text-text block font-semibold">
                           {previewValue(k, r.value)}
                         </strong>
@@ -357,7 +357,7 @@ function Review({
                     </label>
                   ))}
                   <label
-                    className={`flex items-center gap-3 rounded-xl border p-3 text-body-sm cursor-pointer transition-colors ${
+                    className={`relative flex items-center gap-3 rounded-xl border p-3 text-body-sm cursor-pointer transition-colors ${
                       s.choice === 'other'
                         ? 'border-primary/50 bg-primary/10'
                         : 'border-border/60 bg-surface-raised/40 hover:bg-surface-raised'
@@ -370,10 +370,10 @@ function Review({
                       onChange={() =>
                         set(k, { choice: 'other', value: toEditorValue(k, null, tz) })
                       }
-                      className="sr-only"
+                      className="peer absolute inset-0 z-10 m-0 h-full w-full cursor-pointer opacity-0"
                     />
                     <span
-                      className={`size-4.5 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors ${
+                      className={`pointer-events-none size-4.5 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-primary peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-surface ${
                         s.choice === 'other'
                           ? 'border-primary bg-primary'
                           : 'border-muted/50 bg-surface'
@@ -382,7 +382,7 @@ function Review({
                     >
                       {s.choice === 'other' && <span className="size-2 rounded-full bg-white" />}
                     </span>
-                    <span className="text-text font-medium">
+                    <span className="pointer-events-none text-text font-medium">
                       Enter another value or leave empty
                     </span>
                   </label>

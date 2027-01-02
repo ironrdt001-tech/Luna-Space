@@ -77,11 +77,11 @@ export function Switch({
               onChange?.(e.target.checked)
             }
           }}
-          className="sr-only"
+          className="peer absolute inset-0 z-10 m-0 h-full w-full cursor-pointer opacity-0"
           {...rest}
         />
         <div
-          className={`relative inline-flex h-[34px] w-[56px] shrink-0 items-center rounded-full p-[2px] transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] focus-within:ring-2 focus-within:ring-[var(--color-primary)] focus-within:ring-offset-2 focus-within:ring-offset-[var(--color-surface)] ${
+          className={`pointer-events-none relative inline-flex h-[34px] w-[56px] shrink-0 items-center rounded-full p-[2px] transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] peer-focus-visible:ring-2 peer-focus-visible:ring-[var(--color-primary)] peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-[var(--color-surface)] ${
             checked
               ? 'bg-[var(--color-primary)] border border-[var(--color-primary)]'
               : 'border border-[var(--color-border)] bg-[var(--color-surface-hover)]'

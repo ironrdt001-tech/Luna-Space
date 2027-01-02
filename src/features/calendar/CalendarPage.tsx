@@ -121,7 +121,7 @@ export function CalendarPage() {
   const { enabled: soundsEnabled } = useCompletionSounds(user?.id)
 
   const [savedPrefs, setSavedPrefs] = useState<CalendarViewPrefs>(() => readCalendarPrefs(user?.id))
-  const [weeksShown, setWeeksShown] = useState(1)
+  const [weeksShown, setWeeksShown] = useState(2)
   const [staggerKey, setStaggerKey] = useState(0)
   const [completingTaskIds, setCompletingTaskIds] = useState<Record<string, boolean>>({})
   const [nowTickMs, setNowTickMs] = useState(() => Date.now())
@@ -551,7 +551,7 @@ export function CalendarPage() {
               Try again
             </button>
           </Alert>
-        ) : isEmpty ? (
+        ) : isEmpty && effectiveView === 'cards' ? (
           <div className="panel">
             <EmptyState
               title="Nothing scheduled yet"

@@ -20,14 +20,16 @@ test.describe('profiles, stickers, polls and the team finder (ADR 0021)', () => 
 
     // Ana fills in her bio, skills and links (pasted in messy forms).
     await a.goto('/settings/profile')
+    await a.getByLabel('Username').fill('https://github.com/ana-dev')
+    await a.getByRole('button', { name: 'Save', exact: true }).first().click()
+    await expect(a.getByRole('status').filter({ hasText: 'Profile updated' })).toBeVisible()
     await a.getByLabel('Bio').fill('Builds lunar rovers on weekends')
     await a.getByLabel('Skills').fill('Robotics, React')
-    await a.getByLabel('GitHub').fill('https://github.com/ana-dev')
     await a.getByLabel('LinkedIn').fill('linkedin.com/in/ana-dev')
-    await a.getByLabel('Website').fill('ana.dev')
-    await a.getByLabel('Devpost').fill('@ana_dev')
-    await a.getByRole('button', { name: 'Save', exact: true }).click()
-    await expect(a.getByText('Profile updated')).toBeVisible()
+    await a.getByLabel('Personal Website').fill('ana.dev')
+    await a.getByLabel('Devpost Profile').fill('@ana_dev')
+    await a.getByRole('button', { name: 'Save', exact: true }).nth(1).click()
+    await expect(a.getByRole('status').filter({ hasText: 'Profile updated' })).toBeVisible()
 
     // Ben opens Ana's card from the team card on Home.
     await b.reload()

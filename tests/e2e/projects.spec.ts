@@ -82,8 +82,14 @@ test.describe('project rooms (Phase 4)', () => {
       await a.keyboard.press(overDone ? 'ArrowLeft' : 'ArrowRight')
       await expect(a.getByText('Over Review.')).toBeAttached({ timeout: 1000 })
     }).toPass({ timeout: 10_000 })
-    await a.keyboard.press('Space')
-    await expect(a.getByTestId('column-review').getByText('Record the demo video')).toBeVisible()
+    await expect(async () => {
+      if ((await card.getAttribute('aria-pressed')) === 'true') {
+        await a.keyboard.press('Space')
+      }
+      await expect(a.getByTestId('column-review').getByText('Record the demo video')).toBeVisible({
+        timeout: 2000,
+      })
+    }).toPass({ timeout: 10_000 })
     await expect(b.getByTestId('column-review').getByText('Record the demo video')).toBeVisible()
 
     // B sees it in My tasks with A's comment.

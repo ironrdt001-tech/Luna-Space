@@ -1568,6 +1568,7 @@ function Bubble({
                   }`}
                 >
                   {replyName(reply.sender_id)}
+                  <span className="sr-only">: </span>
                 </span>
                 <span className="line-clamp-2 overflow-hidden text-ellipsis opacity-90 block">
                   {reply.deleted_at

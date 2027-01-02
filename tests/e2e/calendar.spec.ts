@@ -18,7 +18,7 @@ async function pair(browser: Browser): Promise<{ a: Page; b: Page }> {
   await expect(b.getByRole('heading', { level: 1, name: /, Ben/ })).toBeVisible()
   await b.goto('/settings/profile')
   await selectCustomOption(b, 'Time zone', 'America/Los Angeles')
-  await b.getByRole('button', { name: 'Save', exact: true }).click()
+  await b.getByRole('button', { name: 'Save', exact: true }).first().click()
   return { a, b }
 }
 
@@ -65,6 +65,7 @@ test.describe('calendar and notifications (Phase 5)', () => {
     // B sees the shared event and the deadline on the same date, but not A's private event.
     await b.goto(`/calendar?view=agenda&date=${isoIn(1)}`)
     const agenda = b.getByTestId('calendar-agenda')
+    await b.getByRole('button', { name: 'Show next week' }).click()
     await expect(agenda).toContainText('Team sync')
     await expect(agenda).toContainText('Aurora Hack — registration deadline')
     await expect(agenda).not.toContainText('Dentist')
@@ -77,7 +78,7 @@ test.describe('calendar and notifications (Phase 5)', () => {
 
     // Clicking a derived item opens its source (FR-CAL-03).
     await b.getByRole('button', { name: 'Deadlines' }).click()
-    await agenda.getByText('Aurora Hack — registration deadline').click()
+    await deadlineDay.getByText('Aurora Hack — registration deadline').click()
     await expect(b.getByRole('heading', { name: 'Aurora Hack' })).toBeVisible()
 
     // A assigns B a task; B's bell updates live and the notification links to the task.
